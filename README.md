@@ -13,7 +13,7 @@ This repository holds only the work on the papers.
 
 | | Working title | Folder | Status |
 |---|---|---|---|
-| 1 | How Much Do the THEMIS Global Mosaics of Mars Say About Thermal Inertia? | [`papers/p1-thermal`](papers/p1-thermal) | seeded from the report; to be cut and rewritten |
+| 1 | How Much Do the THEMIS Global Mosaics of Mars Say About Thermal Inertia? | [`papers/p1-thermal`](papers/p1-thermal) | first trim done (14 pages): own abstract, introduction, scoring method, limits and conclusions |
 | 2 | A Landform Map of Mars at ±60° from a Co-registered Visible, Thermal-Infrared and Elevation Stack | [`papers/p2-landforms`](papers/p2-landforms) | seeded from the report; to be cut and rewritten |
 
 Paper 1 covers the thermal-infrared finding: the THEMIS day and night mosaics are 8-bit products stretched region by
@@ -55,6 +55,11 @@ python tools/build.py p1-thermal   # one paper
 ```
 
 It prints each paper's page count and any undefined citation or reference, and fails where CI would.
+
+`python tools/check_numbers.py` checks that every number in a paper's text is one the report states. A number that is
+new on purpose goes in `papers/<paper>/new-numbers.txt` with the script or log it comes from. CI runs this check
+too. It matches numbers, not the sentences they appear in, so it catches a mistyped or invented figure but not one
+copied into the wrong sentence.
 
 ## Licence and citation
 
