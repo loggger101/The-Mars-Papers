@@ -21,14 +21,14 @@
 \shorttitle{THEMIS mosaics and thermal inertia}
 \shortauthors{Edwards}
 \journalinfo{Draft, paper 1 of The Mars Papers}   % replaces the class's "Draft version <date>" (KB §69.177)
-\hypersetup{pdftitle={How Much Do the THEMIS Global Mosaics of Mars Say About Thermal Inertia?},
+\hypersetup{pdftitle={The THEMIS Global Mosaics of Mars Hold Thermal Inertia Only as Local Contrast},
   pdfauthor={Logan M Edwards}, pdfsubject={Draft, paper 1 of The Mars Papers},
   pdfkeywords={Mars, Planetary surfaces, Planetary geology, Volcanism, Remote sensing, Astronomy image processing,
     Cross-validation}}   % the PDF's own title and author (KB §69.179)
 
 \begin{document}
 
-\title{How Much Do the THEMIS Global Mosaics of Mars Say About Thermal Inertia?}   % WORKING TITLE
+\title{The THEMIS Global Mosaics of Mars Hold Thermal Inertia Only as Local Contrast}   % the author's choice, 2026-12-05
 
 \author{Logan M Edwards}
 \affiliation{Florida Institute of Technology, Melbourne, FL 32901, USA}
@@ -88,7 +88,7 @@ thermal inertia at distances from 10~km tiles to the whole planet; the thermal b
 calibrated material labels; and the first hypothesis of the project, H1, that day infrared shows lava-flow margins
 under dust that Viking misses, is tested at Athabasca Valles. The landform maps made from the same stack, and the
 project's other hypotheses, are the subject of a companion paper, \paperII. Each test wrote its prediction and verdict
-rule into its script before it ran. %% KB §14.1, §47, §69.132; rewritten for this paper 2026-12-05 (the report's
+rule into its script before it ran (Appendix~\ref{app:predictions}). %% KB §14.1, §47, §69.132; rewritten for this paper 2026-12-05 (the report's
 %% landform-mapping paragraph and its goals and hypotheses H2--H4 and Q1--Q6 went to Paper II)
 
 %% ====================================================================================================
@@ -368,7 +368,7 @@ The four-class landform map of \paperII, a support vector machine trained on 512
 steep or windy hills, lava tube and Normal Ground, was the project's first attempt at lava flows. %% KB §29.2, §31.3;
 %% sentence added 2026-12-05 so Paper I says which classification it tests
 Its lava-tube class does not find lava plains. Against SIM~3292 unit groups, expressed as enrichment
-$P(\mathrm{class}\mid\mathrm{group})/P(\mathrm{class})$ (Figure~\ref{fig:t8}), lava tube is slightly depleted on volcanic
+$P(\mathrm{class}\mid\mathrm{group})/P(\mathrm{class})$ (\paperII), lava tube is slightly depleted on volcanic   %% was Figure~\ref{fig:t8}, moved to Paper II 2026-12-05
 plains ($\times0.84$) and enriched on volcanic edifices ($\times3.30$) and aprons ($\times4.29$): steep volcano flanks.
 Normal Ground covers 76\% of the volcanic plains. The other classes sit where the geologic map says they should, so the
 map is coherent as a terrain map but is not a lava-flow map. %% KB §43.2, §57.1
@@ -384,13 +384,6 @@ the class costs the others accuracy even where it is hand-drawn. Keeping the fou
 as a fifth (D), which the author allowed if it helped, lowers the three to 64.6\%, and only 30\% of what the fifth class calls
 volcanic is, below its 38\% share of the test blocks. No fifth class was added and no map rerun; lava flows in this
 study come from the geologic map's volcanic units. %% KB §43.3
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.85\textwidth]{figures/t8_enrichment.png}
-\caption{The four-class landform map against the unit groups of SIM~3292: how much more often each class occurs in a
-group than across \pmsixty\ ($\times1$: no association). \label{fig:t8}}
-\end{figure*}
 
 \begin{figure*}[t]
 \centering
@@ -489,11 +482,8 @@ nor the classifier decides this. Over three sets of inertia edges and four of un
 and with gradient-boosted trees, the thermal bands add 0.26 to 1.85 points of accuracy across held-out blocks and pass
 the rule in 2 of the 14 runs, both on one setting (inertia classes split at 100 and 300~tiu); the trees score higher
 on every label set, by 2.5 to 7.7 balanced points, but not through the thermal pair, and duricrust gains at most 1.7
-points from it. The landform maps themselves carry little of this material information: crossed with the units on the
-TES grid (Figure~\ref{fig:mapsunits}), the U-Net's classes remove 4.5\% of the uncertainty about a cell's unit and the support vector machine's
-6.4\% (Cram\'er's $V$ 0.220 and 0.257, the difference resolved, narrowly). Where they lean, the lean is physical:
-fluvial channels and craters sit on dark, high-inertia ground, the U-Net's apron and lava tube on dust (median inertia
-94 and 78~tiu). %% KB §69.133--§69.136
+points from it. The landform maps of \paperII\ themselves carry little of this material information.
+%% KB §69.133--§69.136; the maps-on-units result and its figure moved to Paper II, 2026-12-05
 
 A third calibrated label, independent of inertia and albedo, gives the same answer. The TES dust cover index
 \citep{Ruff2002}, read from its colour steps into dusty (below 0.94), transitional and clear ($\ge0.96$) ground
@@ -523,12 +513,6 @@ thermal inertia, as local contrast within about 10~km, and lose it beyond, where
 material signal; a classifier that must name a surface from its pixel values across regions has little to learn from
 them. %% KB §69.144
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/maps_on_units.png}
-\caption{The lead maps crossed with the thermophysical units on the TES grid: each class's share of each unit over the
-unit's share of \pmsixty\ (1 is no lean; the class's share of the area beside its name). \label{fig:mapsunits}}
-\end{figure*}
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/material_thermal_gain.png}
@@ -603,6 +587,50 @@ readings described in \paperII; the author directed the work and is responsible 
 \facilities{Mars Odyssey (THEMIS), Viking Orbiter, MGS (MOLA, TES), Mars Express (HRSC)}
 
 \software{ArcGIS Pro \citep{ArcGISPro}, GDAL \citep{GDAL}, NumPy \citep{Harris2020}, Matplotlib \citep{Hunter2007}}   % PyTorch, for the U-Net, went to Paper II
+
+\appendix
+
+\section{Predictions written before each test, and their outcomes} \label{app:predictions}
+
+Each test of the material labels and of where the thermal signal lies had its predictions, and where a choice
+hung on it a rule, written into its script before it ran; nothing was adjusted afterwards, and each prediction is
+reported held or not held whichever way it fell. The two groups are copied unchanged from the project's list,
+which \paperII\ gives in full; T13 is about \paperII's maps on the thermophysical units. %% KB §69.133--§69.144;
+%% the groups are the report's appendix verbatim (source/mars_global_mosaic.tex), added 2026-12-05
+
+\emph{Material labels} (twenty-two; eighteen held). T10 on inertia classes, T11 on thermophysical units, T12 across
+edges and classifiers, T16 on dust cover; across held-out blocks unless stated.
+\begin{enumerate}
+\item[T10] Thermal adds under 3 points; more within blocks than across; Viking costs more than thermal; the stack
+reaches 43.3\% balanced. \emph{All four held}: $+0.5$; $+0.54$ against $+0.51$; 8.5 against 0.4; 59.3\%.
+\item[T11] The same four, and duricrust gains most from thermal. \emph{Three held}; \emph{not held}: more within
+blocks ($+0.8$ against $+1.5$) and duricrust ($-0.7$).
+\item[T12] Thermal does not help on any of the five new label settings with maximum likelihood (\emph{not held}: it
+helps on inertia 100/300); under 3 points in all 14 runs (\emph{held}: at most 1.85); the trees at least as good on
+five of seven (\emph{held}: seven); thermal helps with the trees on at most two (\emph{held}: one); duricrust gains
+under 2 points in all eight unit runs (\emph{held}: at most 1.7).
+\item[T13] The U-Net's edifice is dust-rich (\emph{not held}: 1.32); its craters and channels lean to sand and rock
+(\emph{held}); Cram\'er's $V$ under 0.30 on both maps (\emph{held}); the support vector machine's higher
+(\emph{held}, narrowly).
+\item[T16] On dust cover thermal does not help across blocks, helps within, costs less than Viking, and the stack
+reaches 43.3\% balanced. \emph{All four held}.
+\end{enumerate}
+
+\emph{Where the thermal signal is} (fifteen; nine held). T14 on duricrust against dust within windows, T15 with map
+coordinates, the block-size check, T17 against THEMIS inertia.
+\begin{enumerate}
+\item[T14] Night infrared is higher on duricrust within 2$^{\circ}$ windows (\emph{held}: 0.556); pooled it is under
+0.55 (\emph{held}: 0.516); it beats Viking red within windows (\emph{held}, narrowly); day infrared is lower on
+duricrust (\emph{not held}: 0.508).
+\item[T15] With coordinates the trees' thermal gain within blocks shrinks on both label sets (\emph{not held}: not on the
+inertia classes' accuracy) and still helps (\emph{not held}: on neither); coordinates alone reach 43.3\% on the units
+(\emph{held}: 80.5\%); thermal does not help across blocks with coordinates (\emph{held}).
+\item[B] Errors decorrelate within 890~km (\emph{not held}: 2,400~km for the inertia classes); 30$^{\circ}$ blocks
+widen the intervals by under half (\emph{held}); the verdicts are the same (\emph{held}).
+\item[T17] Night infrared tracks inertia over each whole window, $\rho$ above 0.3 (\emph{not held}: $+0.185$ at
+Athabasca); more within 10~km tiles (\emph{held}: $+0.603$ and $+0.509$); more than the diurnal-contrast index
+(\emph{held}); Viking red's $|\rho|$ below night infrared's (\emph{not held}: $-0.493$ at Athabasca).
+\end{enumerate}
 
 \bibliography{../../bib/references}{}   % the shared, editable copy of source/references.bib
 \bibliographystyle{aasjournalv7}
