@@ -7,10 +7,11 @@ authors:
     given-names: Logan M
     affiliation: "Florida Institute of Technology"
 abstract: >-
-  Drafts of two journal papers split from the final report of OCN 4704 Remote Sensing (Fall 2026),
+  Drafts of three journal papers split from the final report of OCN 4704 Remote Sensing (Fall 2026),
   "A Co-registered Visible, Thermal-Infrared and Elevation Stack of Mars at ±60°: What It Maps and What It
   Cannot". Paper 1 asks how much the THEMIS global day and night mosaics say about thermal inertia; paper 2 is
-  the ±60° landform map built from the co-registered visible, thermal-infrared and elevation stack.
+  the ±60° landform map built from the co-registered visible, thermal-infrared and elevation stack; paper 3 the
+  detection of craters, closed depressions and channels from the elevation model and image gradients.
 repository-code: "https://github.com/loggger101/The-Mars-Papers"
 license:
   - CC-BY-4.0

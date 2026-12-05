@@ -83,3 +83,13 @@ to be trimmed in each.
     paragraph) moved to Paper II; Paper I cites Paper II for them.
   - The Ius Chasma classes: **resolved 2026-12-05** by a short paragraph in Paper I's Methods.
   - Paper I has its own predictions appendix since 2026-12-05: the report's two material-label groups, verbatim.
+
+## Paper III (2026-12-05)
+
+The author decided to split paper 2 further. `tools/split_paper3.py` moved three units out of paper 2 into a new
+`papers/p3-detectors/p3-detectors.tex`: *Closed depressions and channels* (Methods), *Craters* and *Channels*
+(Results), with their figures. Paper III also got copies of paper 2's Introduction, Data, Methods heading,
+Co-registration, Results and Discussion headings, *The hypotheses and questions*, Limits, Conclusions and Data
+availability, to be trimmed. Every reference to a label that now lives in another paper names that paper
+(`\paperI`/`\paperII`/`\paperIII`), and the old label is kept in a comment; comments themselves were not rewritten.
+Paper II: 36 pages, 30 figures. Paper III: 16 pages, 14 figures.

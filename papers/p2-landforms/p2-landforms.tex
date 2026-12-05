@@ -16,6 +16,7 @@
 %% the report label it used to point to (docs/split-map.md).
 \newcommand{\paperI}{Paper~I}
 \newcommand{\paperII}{Paper~II}
+\newcommand{\paperIII}{Paper~III}   % p3-detectors, from 2026-12-05
 \hyphenation{Volcanism}   % kept whole in the keyword line (KB §69.160)
 
 \shorttitle{Landforms of Mars at $\pm60^{\circ}$}
@@ -241,31 +242,6 @@ do not correspond between panels. The share of pixels on a class boundary falls 
 and 6.4\% as the segmentation is made coarser; the lower left setting was adopted. \label{fig:segsweep}}
 \end{figure*}
 
-\subsection{Closed depressions and channels}
-
-The \texttt{Fill} operation \citep{Jenson1988} floods every closed depression, which is what a fresh crater is
-topographically, so fill depth is a crater detector. A depression is kept if it is deeper than 20~m, at least 1~km
-across (about ten 100~m pixels, the resolving rule used throughout), no more than twice as long as wide, and fills at
-least 0.55 of its bounding box. The thresholds were tuned on two named craters near Ius Chasma: Perrotin (82.8~km) is
-found at 77.0~km ($-7.1\%$) and ranks first of 1,321 candidates; Oudemans (124.2~km) is missed, because it is breached
-into the canyon and its lowest rim point lies 33~m below its floor (Figure~\ref{fig:craterlimit}). Across \pmsixty\
-the detector runs at two scales: the whole extent at 1.6~km for basins $\ge20$~km, and 8,192-pixel tiles of G200 with a
-1,024-pixel (205~km) halo for depressions $\ge1$~km. %% KB §26.2, §26.3, §26.4, §28.6
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/crater_limit.png}
-\caption{The closed-depression detector on the two named craters it was tuned on. Grey, the HRSC/MOLA elevation; in
-colour, every closed depression deeper than 20~m by its depth below the filled surface; dashed, the IAU rim. Perrotin
-is a closed basin and is found at 77.0~km; Oudemans is breached into the canyon, its lowest rim point 33~m below its
-floor, so filling leaves it empty and the detector cannot see it. \label{fig:craterlimit}}
-\end{figure*}
-%% KB §26.3, §69.50; build\make_fig_crater_limit.py
-
-Channel centrelines come from D8 flow routing on the filled surface \citep{OCallaghan1984, Jenson1988} with a 5,000-cell (50~km$^2$)
-accumulation threshold, ordered after \citet{Strahler1957}. Because \texttt{Fill} turns closed basins into synthetic
-lakes, only stream cells where the fill raised the surface by at most 1~m are kept. %% KB §25.1, §25.2
-
 \subsection{Supervised classification and its score}
 
 Five hundred and twelve polygons were drawn by hand in four landform classes across the planet: 302 Crater, 44 steep or
@@ -444,242 +420,6 @@ else has checked them. %% KB §69.51, §69.52, §69.53, §69.55, §69.105
 
 %% ====================================================================================================
 \section{Results} \label{sec:results}
-
-\subsection{Craters} \label{sec:craters}
-
-The basin pass finds 217,622 closed depressions at 1.6~km in 48~s, 5,144 of them $\ge20$~km, including Hellas
-(2,697~km across, 7,857~m deep), Utopia (2,093~km) and Isidis (1,026~km). Of the 117 named IAU craters $\ge100$~km
-inside $\pm58^{\circ}$, 88 (75\%) have a closed depression near their centre and 79 (68\%) one whose diameter is within
-50\%; on those the median diameter error is $+2.2\%$ (10th and 90th percentiles $-12.6\%$ and $+20.8\%$)
-(Figure~\ref{fig:basins}). H4 named image gradients, not fill depth, so it was tested as written as well: around each of
-the 117 craters the mean gradient of an input in rings 0.05 crater radii wide, a rim found when the strongest ring
-between 0.5 and 1.5 radii lies at 0.8 to 1.2 and stands out from the rings inside and outside it by more than at
-95\% of 1,000 rings of the same sizes placed at random, so that chance is under 5\%. On the 109 craters with the
-whole ring in the stack, the gradient of the five spectral bands together finds 104 (95.4\%, chance 4.7\%), its rim
-peaks at a median 0.975 radii; each Viking band finds 101, day infrared 103, slope 104, and night infrared only 38.
-H4 holds as stated, and image gradients find rims that fill depth misses because a breached crater's walls still
-shade. They do so largely through topography: the Viking mosaic was normalised so equal slopes show equal contrast,
-day infrared carries the heating of sunward slopes, and the least topographic band, night infrared, finds a third.
-Below 100~km the same rule on 400 Robbins craters drawn at random per size bin finds 62.3\% of the rims of 20--30~km
-craters, 77.3\% at 30--50~km and 79.4\% at 50--100~km, against 4.3 to 4.7\% by chance; slope finds more below 50~km (75.7 and 81.5\%) and about as many at 50--100~km (77.0\%),
-night infrared 26.4 to 34.6\%, and the misses are the degraded rims, found at 52 to 69\% where the freshest are found
-at 85 to 100\%. The basins follow the dichotomy: they crowd
-the southern highlands and Arabia Terra and thin out over Tharsis, Elysium and the northern plains, as the cratering
-record does. A red ring with no blue symbol inside it is a named crater the pass missed, most of them degraded or
-breached. %% KB §28.11, §69.132, §69.140
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/07_global60_basins.png}
-\caption{The 5,144 closed depressions of at least 20~km from the basin pass over \pmsixty, sized by diameter, on
-shaded relief; red rings, the IAU named craters larger than 100~km. Candidates, not a crater count.
-\label{fig:basins}}
-\end{figure*}
-
-The fine pass at 200~m, 11~h on the workstation, yields 465,354 closed depressions $\ge1$~km with clean tile seams
-(density across seams 0.990 and 0.979 of mid-tile). Against Robbins (Figure~\ref{fig:robbins}), a candidate matches if
-its centre lies within half the catalogued diameter and its diameter within a factor of two; a chance baseline shifts
-every candidate east by three of its own diameters. Each set is cut at the minimum diameter only where it is scored:
-recall counts catalogued craters $\ge D$ matched by any depression, precision depressions $\ge D$ matching any
-catalogued crater. Precision rises from 15.3\% at $\ge1$~km to 63.2\% at $\ge5$~km and 87.4\% at $\ge20$~km, against
-chance below 14\% at every size. Recall levels off near one half (52.4\% at $\ge5$~km), and the catalogue's own
-degradation states \citep{Robbins2012} show why: from the most degraded rims to the freshest, 38.4, 49.2, 71.7 and
-83.1\% of craters $\ge5$~km are found, and fresh rims $\ge10$~km 90--100\%; craters whose rim is only partly traced
-are found at 41.3\%, against 63.9\% for full rims. Breached and degraded craters are not closed. In the type areas
-the same rule gives a precision of 11\% (Ius) and 13\% (Athabasca) at $\ge1$~km. %% KB §53.4, §54.4, §42.3, §69.45, §69.47; logs\crater_recall_by_state.json
-
-The size-frequency distributions say the same in one picture (Figure~\ref{fig:sfd}). Counted cumulatively at
-$\sqrt{2}$ steps of diameter, the 465,354 closed depressions outnumber the 352,796 catalogued craters by 1.32 at
-1~km and 1.20 at 2~km, cross them near 2.8~km (0.99) and fall to 0.81 at 4~km and 0.68 at 5.7~km; from 8 to 128~km
-the ratio stays between 0.52 and 0.60. The cumulative slope from 1 to 5~km is $-1.73$ for the depressions against
-$-1.36$ for the catalogue, and from 5 to 50~km $-1.42$ against $-1.32$. Both predictions written before the count
-held: a ratio above 1 at 1~km that crosses between 2 and 5~km and lies in 0.45--0.80 from 10 to 100~km, and a slope
-steeper than the catalogue's by 0.37 below 5~km and within 0.10 of it above. The detector over-counts small
-depressions that are not craters, and above about 5~km its distribution has the catalogue's shape at about half its
-height: it finds about half of the craters at every size, which is the recall of Figure~\ref{fig:robbins} seen as a
-distribution. In the type areas the review's precision rises with diameter, from 5.5\% at 1--2~km to 38.9\% at
-5--10~km at Ius Chasma and from 7.2\% to 72.2\% at Athabasca Valles, and the accepted rims of 5~km and more are 33 of
-the catalogue's 52 in the Ius window and 32 of 60 at Athabasca. %% KB §69.35 (A10)
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/depressions_vs_robbins.png}
-\caption{The 465,354 closed depressions $\ge1$~km against the Robbins and Hynek crater database
-\citep{Robbins2012} by minimum diameter: (A) precision, (B) recall, each beside a chance baseline made by shifting
-every candidate three of its diameters east; each set is cut at the minimum diameter only where it is scored.
-\label{fig:robbins}}
-\end{figure*}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.94\textwidth]{figures/crater_sfd.png}
-\caption{Cumulative size-frequency distributions: craters of at least diameter $D$ per km$^2$, over \pmsixty\ and in
-the two type areas. Orange, the closed depressions; blue, the crater database \citep{Robbins2012}; green, the
-depressions accepted in the review. \label{fig:sfd}}
-\end{figure*}
-
-Mapped by density (Figure~\ref{fig:depmaps}), the small candidates do not follow the craters: per 0.5$^{\circ}$ cell their log density correlates
-with that of Robbins at $r=-0.11$, nearly flat across latitude bands while Robbins doubles, and their pattern shows
-north--south stripes where the HRSC/MOLA blend is sharpest. Below about 5~km the detector maps the elevation model's
-resolution as much as the craters. Relative crater density per geologic unit, which needs no detector, ranks the units
-as expected: on \lAv\ Robbins counts 1,122 craters $\ge1$~km per $10^6$~km$^2$, against 1,760 and 2,183 on the older
-units of the Athabasca window; the detector reverses the order (4,966 on \lAv) by counting non-crater pits on flat lava.
-These densities are relative and are not converted to ages \citep{Hartmann2005}. %% KB §53.6, §42.2
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/11_global60_depressions.png}
-\caption{Closed depressions of at least 1~km in the 200~m elevation model (top, 465,354) and craters of at least 1~km
-in the crater database \citep{Robbins2012} (bottom, 352,796), counted per 0.5$^{\circ}$ cell of true area, per
-$10^4$~km$^2$. The detector's density does not follow the catalogue's (log densities, $r=-0.11$): it hardly changes
-from the smooth north to the cratered south, and its north--south stripes and blocks follow the elevation model's
-makeup, not the geology. \label{fig:depmaps}}
-\end{figure*}
-
-Figure~\ref{fig:t2} gives every unit of at least 20,000~km$^2$ in the two windows. At Athabasca the catalogue's order
-is the stratigraphic one, \lAv\ (184,458~km$^2$, 207 craters) below the Amazonian and Hesperian volcanic unit (1,760)
-and the Hesperian and Noachian transition unit (2,183); the young unit is at about half the density of the next, not
-far below it, because at 1:20\,M its polygon spans more ground than the flood lava itself. The detector counts 916
-depressions on \lAv, 4,966 per $10^6$~km$^2$, more than on the older volcanic unit (2,944). At Ius Chasma the two
-disagree as widely: the catalogue runs from 190 on the Hesperian transition unit to 7,383 on the Late Hesperian
-volcanic unit, the detector from 2,015 to 7,260, and it ranks the two highland units (7,017 and 7,260) above the
-volcanic plateau the catalogue puts first. The detector cannot rank surfaces by crater density. %% KB §42.2
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.92\textwidth]{figures/t2_density.png}
-\caption{Test T2: craters of 1~km and more per $10^6$~km$^2$ on each SIM~3292 unit of at least 20,000~km$^2$ in the
-two type areas. Blue, the crater database \citep{Robbins2012}; orange, the closed depressions. The catalogue puts the
-flood-lava unit \lAv\ lowest at Athabasca Valles; the detector does not. Relative densities, not ages. \label{fig:t2}}
-\end{figure*}
-
-\subsection{Channels} \label{sec:channels}
-
-At Ius Chasma, \texttt{Fill} raised 21.7\% of the scene by more than 1~m and the canyon floor by up to 2,077~m, and
-56.1\% of the first routed network ran across that synthetic surface (Figure~\ref{fig:fill}). It looked plausible:
-long, smooth, dendritic trunks down the chasma. With the fill mask, 2,610 candidates (15,428~km) remain; 64\% lie on
-plateau under $2^{\circ}$ where routing follows noise, and 188 are steep ($\ge5^{\circ}$) and rock-floored (index
-$<-0.15$), the subset worth review. %% KB §25.1, §25.2
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/ius_channel_candidates.png}
-\caption{Channel candidates at Ius Chasma. (A) The 2,610 centrelines kept after the fill mask, coloured by the
-diurnal-contrast index. (B) Where \texttt{Fill} flooded the surface: 21.7\% of the scene raised by more than 1~m, up to
-2,077~m; 56.1\% of the first network ran across it and was discarded. \label{fig:fill}}
-\end{figure}
-
-At \pmsixty\ the fill mask discards 60.5\% of stream cells and leaves 969,822 segments (6.17 million km;
-orders 1--5: 564,882, 360,236, 41,442, 3,165 and 97; Figure~\ref{fig:channels}). Of 40,410 sampled midpoints, 89.8\%
-lie on ground under $2^{\circ}$, and 96.7\% of those of order 3 and higher: the long high-order paths gather on smooth
-ground where the DEM holds few pits, and their length per cell correlates negatively with the density of 1--2~km
-depressions ($r=-0.35$). Of the two global valley maps, \citet{Hynek2010} and \citet{Alemanno2018}, the second is the
-reference: against its lines, 2.8\% of the order-$\ge3$ length lies within 5~km of a mapped valley and 2.0\% of the
-valley length within 5~km of such a segment, no better than the valley map rotated in longitude (precision 1.2 to
-4.7\%, median 3.3\%; Figure~\ref{fig:valleys}). Precision is 10.3\% for the largest trunks (order $\ge5$) and 18.0\% from $45^{\circ}$ to
-$60^{\circ}$S, and 0.1\% from the equator to $30^{\circ}$N, where 46\% of the order-$\ge3$ length lies and few valleys
-are mapped. The routed network is the elevation model's drainage, not a valley map. %% KB §54.4, §55.4, §53.6, §68.5, §69.50 (A1)
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/12_global60_channels.png}
-\caption{Routed channels of Strahler order 3 to 5 over the \pmsixty\ hillshade (orders 1 and 2 are not drawn). Most
-high-order paths lie on plains under $2^{\circ}$ and follow the DEM's makeup as much as real drainage. \label{fig:channels}}
-\end{figure*}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/19_channels_vs_valleys.png}
-\caption{Routed segments of Strahler order 3 and higher against the valley lines of \citet{Alemanno2018}: a segment is
-green when at least half its length lies within 5~km of a mapped valley, orange when it lies farther. (A) \pmsixty:
-2.8\% of the order-$\ge3$ length lies within 5~km, against 3.3\% (1.2 to 4.7\%) for the valley map rotated in
-longitude; most of that length runs across the low-latitude volcanic plains, where no valleys are mapped. (B) The
-southern highlands, $90^{\circ}$W to $0^{\circ}$, $30^{\circ}$ to $60^{\circ}$S, where the match is closest: 18.0\%
-from $45^{\circ}$ to $60^{\circ}$S. Of the 44,704 order-$\ge3$ segments, 1,329 lie mostly within 5~km of a
-valley. \label{fig:valleys}}
-\end{figure*}
-
-How many tributary orders the 100~m stack resolves (test T7) has no answer the elevation model supports. Over
-thresholds from 1 to 500~km$^2$ at Ius Chasma, the highest order falls from 5 to 2, about one order per tenfold rise in
-the threshold, while only 30.8--36.7\% of first-order cells lie on slopes $\ge2^{\circ}$ (53.3\% of the window does); the
-rule set in advance (first-order streams at least half on $\ge2^{\circ}$) is met by no threshold. %% KB §47.4
-
-Table~\ref{tab:t7} and Figure~\ref{fig:t7} give the sweep. The highest-order streams lie almost wholly on flat
-ground at every threshold (0 to 7\% of their cells on slopes $\ge2^{\circ}$): they are the trunks routed across the
-plateau. A lower threshold adds orders without moving the first-order streams onto real slopes, so the order count
-reports the setting. %% KB §47.4
-
-\begin{table}[t]
-\centering
-\caption{Test T7 at Ius Chasma: the channel network against the catchment threshold \label{tab:t7}}
-\small
-\begin{tabular}{rrrr}
-\hline\hline
-Threshold & Highest & Order 1 on & Highest order \\
-(km$^2$) & order & $\ge2^{\circ}$ (\%) & on $\ge2^{\circ}$ (\%) \\
-\hline
-1 & 5 & 36.7 & 7 \\
-2.5 & 5 & 35.0 & 4 \\
-5 & 4 & 35.0 & 3 \\
-10 & 4 & 36.0 & 2 \\
-20 & 4 & 36.1 & 0 \\
-50 & 3 & 35.5 & 2 \\
-100 & 3 & 34.3 & 0 \\
-200 & 3 & 32.9 & 0 \\
-500 & 2 & 30.8 & 3 \\
-\hline
-\end{tabular}
-\end{table}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.85\textwidth]{figures/t7_orders.png}
-\caption{Test T7 at Ius Chasma. Left: the highest Strahler order against the catchment threshold. Right: the share of
-first-order stream cells on slopes of $2^{\circ}$ and more; the rule set in advance asked for half, and 53.3\% of the
-window is that steep. \label{fig:t7}}
-\end{figure*}
-
-H2 was tested at a first stage with the window standing in for origin (Ius fluvial, Athabasca volcanic). The volcanic
-window's 3,272 candidates are shallower, not steeper, than Ius's 2,588 (median 1.4 against 10.2~m~km$^{-1}$, difference
-$-8.85$~m~km$^{-1}$, interval $-15.69$ to $-5.76$), and the thermal z-score separates the two no better than chance (AUC
-0.50, against 0.81 for gradient). What separates them is the setting, chasma walls against lava plains, so stage one
-cannot settle H2. Stage two, the origins compared within one window, needs fluvial and volcanic channels in the same
-area, and neither type area holds both: Ius Chasma was chosen for water-cut channels, and the outflow forms of
-Athabasca Valles are draped by lava, their origin debated \citep{Burr2002, Jaeger2007}. %% KB §51.1, §69.63
-
-Figure~\ref{fig:t4} shows both cuts of the test. Gradient is the straight-line drop over the routed length on the
-100~m elevation model, the thermal response is each candidate's index as a z-score against 200,000 background pixels
-of its own window, the intervals come from a bootstrap over 50~km cells and the AUC is cross-validated five-fold. Kept
-to Strahler order 2 and higher (1,009 candidates at Ius, 1,803 at Athabasca), the medians are 3.8 and
-0.9~m~km$^{-1}$, a difference of $-2.87$~m~km$^{-1}$ ($-4.87$ to $-1.91$), and the AUC is 0.76 for gradient, 0.53 for
-the thermal response and 0.77 for both. The thermal difference between the windows is $d=-0.02$ ($-0.12$ to $+0.08$)
-on all candidates and $-0.08$ ($-0.20$ to $+0.04$) at order 2 and higher, and neither window's candidates differ from
-their own background (mean z $+0.04$ and $+0.03$): channels routed on the elevation model carry no thermal signature
-of their own in these mosaics. %% KB §51.1
-
-The second stage was run on channels whose origin geologists mapped. The geologic map's structure layer
-\citep{Tanaka2014} draws 18 rilles, which it reads as volcanic, and 576 channel axes and outflow channels, read as
-fluvial, and five 15$^{\circ}$ blocks hold both. Each line was sampled every kilometre, its floor taken as the lowest
-200~m elevation within 1~km of the drawn line, and cut into 10~km pieces; the thermal response is each piece's mean
-index as a z-score against its own block, and intervals come from resampling whole lines 2,000 times, so the pieces of
-one line are not counted as independent. In the five blocks (210 fluvial pieces on 14 lines, 89 volcanic on 7) the
-rilles are steeper by median, 8.70 against 5.45~m~km$^{-1}$, the direction H2 names, but the difference, $+3.25$ ($-3.20$
-to $+6.80$), is not resolved with seven rilles. They sit lower on the thermal index, $d=-0.49$ ($-1.08$ to $-0.04$),
-just short of the 0.5 that the rule, unchanged from the first stage, asked for. Over every mapped piece within
-60$^{\circ}$ (12,525 fluvial, 261 volcanic) the medians are 4.70 and 5.20~m~km$^{-1}$, unresolved, and $d=-0.41$. H2 is
-not supported at the second stage either; the thermal difference is the closest it has come. Neither setting decides
-it: with floor windows of 0.6, 1.0 and 2.0~km and pieces of 5, 10 and 20~km the rilles are the steeper in all nine
-settings, by $+3.25$ to $+5.30$~m~km$^{-1}$, never resolved, and $d$ runs from $-0.47$ to $-0.55$ while the gradient
-part still fails. Seven rilles could have resolved a difference of about twice the one observed: a shift of
-$+3.25$~m~km$^{-1}$ added to every volcanic piece is the least that lifts the interval above zero. %% KB §69.133, §69.137
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.88\textwidth]{figures/t4_channels.png}
-\caption{Test T4 (H2), stage one: the window stands in for origin. Left: the median gradient of the channel candidates
-at Ius Chasma and Athabasca Valles; H2 expected the volcanic window steeper. Right: how well gradient, the thermal
-response and both tell the two windows' candidates apart (cross-validated AUC; 0.5 is chance). \label{fig:t4}}
-\end{figure*}
 
 \subsection{The landform classification} \label{sec:landforms}
 
@@ -1300,12 +1040,12 @@ orange, composites. \label{fig:t6}}
 \subsection{The hypotheses and questions} \label{sec:hypdisc}
 
 Table~\ref{tab:hyp} collects the verdicts. One of the four hypotheses is supported as stated, H4, that image
-gradients recover most of the large named craters (Section~\ref{sec:craters}); the other three are not. H3 failed outright (Section~\ref{sec:h3}): Iso
+gradients recover most of the large named craters (\paperIII{}); the other three are not. H3 failed outright (Section~\ref{sec:h3}): Iso   %% was Section \ref{sec:craters}
 Cluster partitions trained on the west and east halves of Ius Chasma agree less for the four-band composite (adjusted
 Rand index 0.40, \citealt{Hubert1985}) than for any single input (0.61 to 0.89), although the composite gives the most
 coherent maps; a one-band clustering is close to a density slice and reproduces easily. H1 was tested on the geologic map's contacts and on margins traced on CTX, and is supported on neither; H2 was tested on stand-ins (windows),
 and then on the geologic map's own rilles and channels in the five blocks that hold both, and is not supported at
-either (Section~\ref{sec:channels}); a second stand-in, the third of its three stages, agrees. That stand-in,
+either (\paperIII{}); a second stand-in, the third of its three stages, agrees. That stand-in,   %% was Section \ref{sec:channels}
 origin taken from the valley map and the geologic map over the whole network, gives the same answer: the 155,236
 order-$\ge2$ segments on volcanic units are shallower than the 10,799 on mapped valleys (median 2.4 against
 13.9~m~km$^{-1}$), and the two differ little on the thermal index (Cohen's $d=-0.21$; \citealt{Cohen1988}). %% KB §47.3, §47.5, §69.50 (A7)
@@ -1728,7 +1468,7 @@ E3 held (1.0 and 0.0 points from the lead model); E4 held (6.7\%, below all thre
 %% KB §69.125, §69.126
 
 \emph{The tests run after the maps}. The hypotheses and questions of
-Sections~\ref{sec:craters}, \ref{sec:channels} and \ref{sec:hypdisc}, the material-label tests of \paperI, and the maps of the thermal   %% was ... and \ref{sec:material}
+Section~\ref{sec:hypdisc}, the crater and channel tests of \paperIII, the material-label tests of \paperI, and the maps of the thermal   %% was Sections~\ref{sec:craters}, \ref{sec:channels} and \ref{sec:hypdisc} ... and \ref{sec:material}
 bands' effect in Section~\ref{sec:landforms}, wrote their predictions the same way, before each first run, as did the
 checks of their own settings. %% KB §69.132--§69.144, §69.148, §69.149
 
