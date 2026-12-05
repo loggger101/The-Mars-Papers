@@ -13,7 +13,7 @@ This repository holds only the work on the papers.
 
 | | Working title | Folder | Status |
 |---|---|---|---|
-| 1 | How Much Do the THEMIS Global Mosaics of Mars Say About Thermal Inertia? | [`papers/p1-thermal`](papers/p1-thermal) | first trim done (14 pages): own abstract, introduction, scoring method, limits and conclusions |
+| 1 | The THEMIS Global Mosaics of Mars Hold Thermal Inertia Only as Local Contrast | [`papers/p1-thermal`](papers/p1-thermal) | trimmed (14 pages, 11 figures): own title, abstract, introduction, scoring method, limits, conclusions and predictions appendix |
 | 2 | A Landform Map of Mars at ±60° from a Co-registered Visible, Thermal-Infrared and Elevation Stack | [`papers/p2-landforms`](papers/p2-landforms) | seeded from the report; to be cut and rewritten |
 
 Paper 1 covers the thermal-infrared finding: the THEMIS day and night mosaics are 8-bit products stretched region by

@@ -79,4 +79,7 @@ to be trimmed in each.
   - Paper I's diurnal-contrast result at Ius Chasma uses the object-based classes whose method is in Paper II
     (`sec:segments`). Either describe the classes briefly in Paper I or cite Paper II for them.
   - Paper II compares its seven-class map with SIM 3292 units as "the seven-class form of" `fig:t8`, a figure that
-    went to Paper I with the lava-flow section. Consider giving Paper II its own copy of that figure.
+    went to Paper I with the lava-flow section. **Resolved 2026-12-05:** `fig:t8` and `fig:mapsunits` (with its
+    paragraph) moved to Paper II; Paper I cites Paper II for them.
+  - The Ius Chasma classes: **resolved 2026-12-05** by a short paragraph in Paper I's Methods.
+  - Paper I has its own predictions appendix since 2026-12-05: the report's two material-label groups, verbatim.

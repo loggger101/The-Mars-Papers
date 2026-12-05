@@ -1,6 +1,6 @@
 # Paper 1: the THEMIS mosaics and thermal inertia
 
-**Working title:** How Much Do the THEMIS Global Mosaics of Mars Say About Thermal Inertia?
+**Title:** The THEMIS Global Mosaics of Mars Hold Thermal Inertia Only as Local Contrast (chosen 2026-12-05)
 
 The report's thermal-infrared material: the classification stack, the diurnal-contrast index, the mosaic and the case
 for fusion, what the thermal pair can and cannot do, lava flows, Athabasca Valles, the thermal infrared at four

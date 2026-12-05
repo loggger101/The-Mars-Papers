@@ -1082,14 +1082,14 @@ U-Net map, and 3 on the other, and only 30.5\% of the U-Net's edifice lies on th
 accuracy is 8.0\% on the 237 polygons and 18.3\% on the 1,652. A larger majority filter does not help the support vector
 machine: its accuracy falls from 37.4\% raw to 36.3\% at 13 pixels and 33.2\% at 127. %% KB §69.80, §69.81
 
-Against the unit groups of SIM~3292 (Figure~\ref{fig:geomapv3}, the seven-class form of a figure in \paperI) two of   %% was Figure~\ref{fig:t8}
+Against the unit groups of SIM~3292 (Figure~\ref{fig:geomapv3}, the seven-class form of Figure~\ref{fig:t8}) two of   %% fig t8 moved here from Paper I 2026-12-05
 the matches are built in: the rules placed volcanic edifice labels on edifice units and apron labels on apron units.
 That the U-Net then calls 78.4\% of the edifice units edifice ($\times4.29$) and 89.3\% of the apron units apron
 ($\times21.08$), and the support vector machine 51.6\% and 25.4\% ($\times4.04$, $\times7.15$), shows only that each
 map carries its training units across \pmsixty, the U-Net more completely. What the rules did not place reads more
 plainly. Lava tube, whose labels come from the named catenae and not from any unit, is enriched on the U-Net map on
 volcanic plains ($\times2.81$) and volcanic fields ($\times2.89$), with 67.3\% of it on the three volcanic groups,
-where the four-class map's lava tube was slightly depleted on the plains ($\times0.84$, \paperI); on   %% was Section~\ref{sec:lava}
+where the four-class map's lava tube was slightly depleted on the plains ($\times0.84$, Figure~\ref{fig:t8}); on   %% was Section~\ref{sec:lava}; the figure moved here 2026-12-05
 the support vector machine map it gathers instead on edifice and apron units ($\times5.20$, $\times3.41$), with
 24.9\% on the volcanic groups. The U-Net's lean is not a lava-flow map: its lava tube covers 5.2\% of the volcanic
 plains, and its user's accuracy is the 8.0\% above. Steep/windy hills is most enriched on the undivided highland
@@ -1097,6 +1097,27 @@ plains, and its user's accuracy is the 8.0\% above. Steep/windy hills is most en
 U-Net calls 78.2\% of the massifs Crater. Normal Ground holds 93.9\% of the lowland on the U-Net map and 78.8\% on the
 other. Two errors show plainly: the U-Net calls 21.4\% of the highland group edifice, and the support vector
 machine's fluvial channel covers 45.5\% of it ($\times1.43$), far more ground than any valley map holds. %% KB §69.146; logs\geomap_check_global60_landforms_unet_v3_200m_seamfix.json, logs\geomap_check_v3.json
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/t8_enrichment.png}
+\caption{The four-class landform map against the unit groups of SIM~3292: how much more often each class occurs in a
+group than across \pmsixty\ ($\times1$: no association). \label{fig:t8}}
+\end{figure*}
+
+The maps carry little of the surface's material, measured as \paperI\ measures it, on the thermophysical units of
+\citet{Mellon2000}: dust, duricrust, and sand and rock, from TES inertia and albedo. Crossed with the units on the
+TES grid (Figure~\ref{fig:mapsunits}), the U-Net's classes remove 4.5\% of the uncertainty about a cell's unit and the support vector machine's
+6.4\% (Cram\'er's $V$ 0.220 and 0.257, the difference resolved, narrowly). Where they lean, the lean is physical:
+fluvial channels and craters sit on dark, high-inertia ground, the U-Net's apron and lava tube on dust (median inertia
+94 and 78~tiu). %% KB §69.136; moved from Paper I with its figure 2026-12-05, the first sentence new
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/maps_on_units.png}
+\caption{The lead maps crossed with the thermophysical units on the TES grid: each class's share of each unit over the
+unit's share of \pmsixty\ (1 is no lean; the class's share of the area beside its name). \label{fig:mapsunits}}
+\end{figure*}
 
 
 The retraining against the extra volcanic edifice was judged first on its validation blocks and then on the held-out
