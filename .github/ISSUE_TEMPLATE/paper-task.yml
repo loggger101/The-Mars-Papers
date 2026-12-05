@@ -1,0 +1,26 @@
+name: Paper task
+description: A piece of work on one of the papers (cutting, writing, a figure, a check, submission)
+labels: []
+body:
+  - type: dropdown
+    id: paper
+    attributes:
+      label: Paper
+      options:
+        - "Paper 1: THEMIS mosaics and thermal inertia"
+        - "Paper 2: the ±60° landform map"
+        - Both
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What needs doing
+      description: The section(s), figure(s) or check involved, and what done looks like.
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source of any numbers
+      description: KB section (coursework repo at 48cf014, or name the commit), script or log each new or changed number comes from.

@@ -1,0 +1,70 @@
+# The split of the report into papers
+
+Written by `tools/split_report.py` on 2026-12-05 from `source/mars_global_mosaic.tex` (the report at
+coursework commit 48cf014). Lines are the report's. Shared units were copied into both papers and are
+to be trimmed in each.
+
+| Report lines | Unit | Paper 1 | Paper 2 |
+|---|---|:-:|:-:|
+| 57–94 | `section{Introduction}` | ✓ | ✓ |
+| 95–96 | `section{Data}` | ✓ | ✓ |
+| 97–127 | `subsection{The source mosaics}` | ✓ | ✓ |
+| 128–142 | `subsection{Reference data}` | ✓ | ✓ |
+| 143–186 | `subsection{The analysis extent and the type areas}` | ✓ | ✓ |
+| 187–194 | `section{Methods}` | ✓ | ✓ |
+| 195–215 | `subsection{Co-registration on one grid}` | ✓ | ✓ |
+| 216–224 | `subsection{The classification stack}` | ✓ |  |
+| 225–232 | `subsection{The diurnal-contrast index}` | ✓ |  |
+| 233–256 | `subsection{Object-based classes at the type area}` |  | ✓ |
+| 257–281 | `subsection{Closed depressions and channels}` |  | ✓ |
+| 282–373 | `subsection{Supervised classification and its score}` |  | ✓ |
+| 374–387 | `subsection{Deep learning}` |  | ✓ |
+| 388–395 | `subsection{Uncertainty}` |  | ✓ |
+| 396–424 | `subsection{Predictions, checks and what repeats}` |  | ✓ |
+| 425–458 | `subsection{Who judged what}` |  | ✓ |
+| 459–460 | `section{Results}` | ✓ | ✓ |
+| 461–496 | `subsection{The mosaic and the case for fusion}` | ✓ |  |
+| 497–591 | `subsection{What the thermal pair can and cannot do}` | ✓ |  |
+| 592–699 | `subsection{Craters}` |  | ✓ |
+| 700–827 | `subsection{Channels}` |  | ✓ |
+| 828–887 | `subsection{Lava flows}` | ✓ |  |
+| 888–1075 | `subsection{The landform classification}` |  | ✓ |
+| 1076–1131 | `subsection{Seven classes}` |  | ✓ |
+| 1132–1208 | `subsection{Deep learning}` |  | ✓ |
+| 1209–1362 | `subsection{The third label set: the lead maps}` |  | ✓ |
+| 1363–1391 | `subsection{Where the two methods agree}` |  | ✓ |
+| 1392–1434 | `subsection{A probability sample}` |  | ✓ |
+| 1435–1480 | `subsection{Whether the composite's classes repeat (H3)}` |  | ✓ |
+| 1481–1482 | `section{Discussion}` | ✓ | ✓ |
+| 1483–1534 | `subsection{The hypotheses and questions}` |  | ✓ |
+| 1535–1556 | `subsection{The question at Athabasca Valles}` | ✓ |  |
+| 1557–1573 | `subsection{The thermal infrared at four distances}` | ✓ |  |
+| 1574–1650 | `subsection{What the thermal bands carry: calibrated material labels}` | ✓ |  |
+| 1651–1677 | `subsection{What each score measures}` |  | ✓ |
+| 1678–1698 | `subsection{Against earlier automated mapping}` |  | ✓ |
+| 1699–1776 | `subsection{Limits}` | ✓ | ✓ |
+| 1777–1792 | `subsection{Future work}` |  | ✓ |
+| 1793–1837 | `section{Conclusions}` | ✓ | ✓ |
+| 1838–1860 | `section*{Data availability}` | ✓ | ✓ |
+| 1861–1862 | `appendix` |  | ✓ |
+| 1863–1943 | `section{The rules of the third label set}` |  | ✓ |
+| 1944–2117 | `section{Predictions written before each run, and their outcomes}` |  | ✓ |
+| 2118–2189 | `section{The U-Net trainings class by class and block by block}` |  | ✓ |
+
+## p1-thermal.tex
+
+14 figures, 27 labels. References to labels that are now in the other paper or gone (5), each to be rewritten or removed:
+
+- `sec:hypdisc`
+- `sec:landforms`
+- `sec:segments`
+- `sec:v3`
+- `sec:who`
+
+## p2-landforms.tex
+
+39 figures, 67 labels. References to labels that are now in the other paper or gone (3), each to be rewritten or removed:
+
+- `fig:t8`
+- `sec:lava`
+- `sec:material`

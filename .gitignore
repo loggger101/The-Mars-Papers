@@ -1,0 +1,14 @@
+# LaTeX build output (CI keeps the PDFs as run artifacts)
+papers/**/*.aux
+papers/**/*.bbl
+papers/**/*.blg
+papers/**/*.log
+papers/**/*.out
+papers/**/*.fls
+papers/**/*.fdb_latexmk
+papers/**/*.synctex.gz
+papers/**/*.pdf
+__pycache__/
+*.pyc
+# OneDrive conflict copies
+*-DESKTOP-PJS73RO.*

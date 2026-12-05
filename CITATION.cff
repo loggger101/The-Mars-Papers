@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "Please cite this work as below. For the maps, models and scripts, cite the coursework repository."
+title: "The Mars Papers"
+type: software
+authors:
+  - family-names: Edwards
+    given-names: Logan M
+    affiliation: "Florida Institute of Technology"
+abstract: >-
+  Drafts of two journal papers split from the final report of OCN 4704 Remote Sensing (Fall 2026),
+  "A Co-registered Visible, Thermal-Infrared and Elevation Stack of Mars at ±60°: What It Maps and What It
+  Cannot". Paper 1 asks how much the THEMIS global day and night mosaics say about thermal inertia; paper 2 is
+  the ±60° landform map built from the co-registered visible, thermal-infrared and elevation stack.
+repository-code: "https://github.com/loggger101/The-Mars-Papers"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - Mars
+  - remote sensing
+  - THEMIS
+  - thermal infrared
+  - thermal inertia
+  - landform classification
+  - planetary science
+  - U-Net
+references:
+  - type: dataset
+    title: "Mars Global Mosaic: Mapping Lava Flows, Fluvial Channels, and Impact Craters in Visible and Infrared"
+    authors:
+      - family-names: Edwards
+        given-names: Logan M
+        affiliation: "Florida Institute of Technology"
+    repository-code: "https://github.com/loggger101/Mars_Terrestrial_GlobalMosaic_GIS-Data"
+    year: 2026

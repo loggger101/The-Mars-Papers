@@ -1,0 +1,56 @@
+# The Mars Papers
+
+Journal papers drawn from *A Co-registered Visible, Thermal-Infrared and Elevation Stack of Mars at ±60°: What It
+Maps and What It Cannot*, the final report (51 pages, 50 figures) for OCN 4704 Remote Sensing at the Florida Institute
+of Technology, Fall 2026. The report is too long and covers too much for one journal paper, so it is split into two
+papers here.
+
+The report itself, and the data, models and scripts behind every number in it, stay in the coursework repository
+[loggger101/Mars_Terrestrial_GlobalMosaic_GIS-Data](https://github.com/loggger101/Mars_Terrestrial_GlobalMosaic_GIS-Data).
+This repository holds only the work on the papers.
+
+## The papers
+
+| | Working title | Folder | Status |
+|---|---|---|---|
+| 1 | How Much Do the THEMIS Global Mosaics of Mars Say About Thermal Inertia? | [`papers/p1-thermal`](papers/p1-thermal) | seeded from the report; to be cut and rewritten |
+| 2 | A Landform Map of Mars at ±60° from a Co-registered Visible, Thermal-Infrared and Elevation Stack | [`papers/p2-landforms`](papers/p2-landforms) | seeded from the report; to be cut and rewritten |
+
+Paper 1 covers the thermal-infrared finding: the THEMIS day and night mosaics are 8-bit products stretched region by
+region, so they track calibrated thermal inertia only weakly. It also holds the lava-flow and Athabasca Valles results.
+Paper 2 is the ±60° landform map: the support vector machine and U-Net classifications, the crater and channel
+candidates, and the open data release. [`docs/split-map.md`](docs/split-map.md) lists which section of the report went
+to which paper. Neither venue is chosen yet; progress is tracked in the
+[issues](https://github.com/loggger101/The-Mars-Papers/issues) and one milestone per paper.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `source/` | A frozen, byte-exact copy of the report's paper folder at coursework commit `48cf014`: `.tex`, `.bib`, `.bbl`, PDF and figures. Never edited; CI checks it against `source/SHA256SUMS`. |
+| `papers/p1-thermal/`, `papers/p2-landforms/` | One folder per paper, each with its own `.tex`. Figures in a paper's own `figures/` take precedence over `source/figures/`. |
+| `bib/references.bib` | The shared bibliography, started as a copy of the report's. |
+| `tools/split_report.py` | The script that seeded both papers from `source/` (run once, 2026-12-05). `--check` proves the seed. |
+| `docs/split-map.md` | Which report section went where, and the cross-references each paper has lost. |
+
+## Where the numbers come from
+
+Every number in the report has a comment beside it naming the section of the coursework repository's knowledge base
+(`KB §…`, in `Mars Remote Sensing Project/PROJECT-KNOWLEDGE.md`) it is quoted from. The papers keep those comments.
+They refer to the coursework repository **at commit `48cf014`**, so each number can still be checked against its
+source.
+
+## Building
+
+The papers use AASTeX 7 (`aastex701.cls`). On every push, GitHub Actions compiles both papers in a pinned TeX Live
+image and keeps the PDFs as run artifacts; PDFs of the papers are not committed. To build locally you need AASTeX 7
+(`tlmgr install aastex`), then from a paper's folder:
+
+```
+pdflatex p1-thermal && bibtex p1-thermal && pdflatex p1-thermal && pdflatex p1-thermal
+```
+
+## Licence and citation
+
+Text, figures and data are under [CC BY 4.0](LICENSE-CC-BY-4.0.txt); code is under the [MIT licence](LICENSE). To
+cite this work, use [`CITATION.cff`](CITATION.cff); for the maps, models and scripts, cite the coursework repository.

@@ -1,0 +1,695 @@
+%% p1-thermal.tex: Draft, paper 1 of The Mars Papers. AASTeX 7 (aastex701.cls). WORKING TITLE.
+%% Seeded on 2026-12-05 by tools/split_report.py from source/mars_global_mosaic.tex, the final report as committed in
+%% loggger101/Mars_Terrestrial_GlobalMosaic_GIS-Data at 48cf014. Every "KB §" comment refers to that repository's
+%% Mars Remote Sensing Project/PROJECT-KNOWLEDGE.md at that commit. Figures not in ./figures come from source/figures.
+\documentclass[twocolumn]{aastex701}
+
+\usepackage{amsmath}
+\graphicspath{{./}{../../source/}}   % own figures first, then the report's
+
+\newcommand{\pmsixty}{$\pm60^{\circ}$}
+\newcommand{\kap}{$\kappa$}
+\newcommand{\lAv}{\textit{lAv}}
+\hyphenation{Volcanism}   % kept whole in the keyword line (KB §69.160)
+
+\shorttitle{THEMIS mosaics and thermal inertia}
+\shortauthors{Edwards}
+\journalinfo{Draft, paper 1 of The Mars Papers}   % replaces the class's "Draft version <date>" (KB §69.177)
+\hypersetup{pdftitle={How Much Do the THEMIS Global Mosaics of Mars Say About Thermal Inertia?},
+  pdfauthor={Logan M Edwards}, pdfsubject={Draft, paper 1 of The Mars Papers},
+  pdfkeywords={Mars, Planetary surfaces, Planetary geology, Craters, Volcanism, Remote sensing, Astronomy image processing,
+    Support vector machine, Convolutional neural networks, Cross-validation}}   % the PDF's own title and author (KB §69.179)
+
+\begin{document}
+
+\title{How Much Do the THEMIS Global Mosaics of Mars Say About Thermal Inertia?}   % WORKING TITLE
+
+\author{Logan M Edwards}
+\affiliation{Florida Institute of Technology, Melbourne, FL 32901, USA}
+\email{ledwards2024@my.fit.edu}
+
+\begin{abstract}
+%% TODO: the whole report's abstract, to be rewritten for this paper alone.
+Viking MDIM~2.1 visible colour, THEMIS day and night thermal-infrared mosaics and the HRSC/MOLA blended elevation
+model were co-registered on one grid spanning \pmsixty\ latitude, 86.6\% of Mars, to map impact craters, fluvial
+channels and lava flows. The THEMIS mosaics are 8-bit products stretched region by region: dusty and rocky provinces
+differ by 47.67~DN in Viking red but by $-0.19$ and $+0.02$~DN in day and night infrared, and against TES
+thermal inertia the THEMIS pair keeps only a weak local signal ($|r|\approx0.1$) while Viking colour tracks inertia
+planet-wide ($r=-0.36$). On three calibrated material labels, classes of TES inertia, thermophysical units and
+dust cover, the thermal pair adds under two points across held-out blocks, a gain resolved in accuracy and balanced
+accuracy together in 2 of 15 runs, both on one choice of class edges, and in none once map coordinates are given;
+against 100~m THEMIS inertia the night mosaic ranks the ground within 10~km tiles ($\rho\approx0.5$--0.6) but less
+closely across a whole type area ($\rho=0.44$ and 0.19). Fill depth yields 465,354 closed depressions $\ge1$~km; 63.2\% of those $\ge5$~km are
+catalogued craters, and most craters missed are degraded or breached. Of 969,822 routed channel segments 89.8\%
+lie on slopes under $2^{\circ}$. A support vector machine trained on hand-drawn polygons and scored in whole
+$15^{\circ}$ blocks it never saw reaches a balanced accuracy of 66.7\% (73.8\% overall), against 61.3\% for the nearest
+training polygon's class; the thermal bands add 1.4 to 2.0 points overall but none by balanced accuracy. Revised to
+seven classes on a third, rule-made label set, a U-Net scores 87.6\% on 237 held-out polygons, 86.6\% and 85.4\% on two
+draws of other blocks, and 49.6\% on a probability sample. No band separates the geologic map's lava contacts or traced margins at Athabasca Valles much better than chance, so lava flows are taken from that map. Three of four hypotheses are not
+supported; the fourth is: image gradients find the rims of 104 of 109 large named craters.
+\end{abstract}
+
+%% Unified Astronomy Thesaurus 6.0.0 concepts (astrothesaurus/UAT, UAT_list.json, checked 2026-11-23), written as
+%% \uat{Term}{id} with commas, as in the asteroid-belt-gradient paper (KB §69.160).
+\keywords{\uat{Mars}{1007}, \uat{Planetary surfaces}{2113}, \uat{Planetary geology}{2288}, \uat{Craters}{2282},
+\uat{Volcanism}{2174}, \uat{Remote sensing}{2191}, \uat{Astronomy image processing}{2306},
+\uat{Support vector machine}{1936}, \uat{Convolutional neural networks}{1938}, \uat{Cross-validation}{1909}}
+
+%% ====================================================================================================
+\section{Introduction} \label{sec:intro}
+
+Athabasca Valles, a young channel system south of Elysium, was read for decades as an outflow channel carved by
+water released from the Cerberus Fossae \citep{Burr2002, Plescia2003}. High-resolution imaging later showed the
+channel floor draped by a single turbulent flood of lava \citep{Jaeger2007, Jaeger2010}, and the USGS geologic map
+places it in the Late Amazonian volcanic unit \lAv\ \citep{Tanaka2014}. The case makes the question of this project
+concrete: can a co-registered visible and thermal-infrared mosaic separate lava, water and impact landforms, and how
+much of the answer comes from the thermal infrared? %% KB §14.4, §41
+
+Thermal infrared is the natural candidate. Rock and coarse debris hold heat through the night while dust cools
+quickly, so the diurnal temperature contrast follows thermal inertia, a property of particle size and induration
+\citep{Mellon2000, Fergason2006, Putzig2007}. Visible albedo also separates bright dust from dark basalt
+\citep{Ruff2002}, and topography carries the morphology of craters, channels and flow fronts. The global mosaics that
+hold each of these quantities have been available for years \citep{Archinal2003, Edwards2011, Fergason2018}, but
+they come on three different coordinate frames, and a usable stack of them is not a given.
+
+Automated mapping of Mars has mostly taken one landform at a time. Crater detection has moved from handcrafted
+image features to convolutional neural networks \citep{DeLatte2019}, which find craters in lunar elevation models
+\citep{Silburt2019} and in Mars data \citep{Lee2019}; valley networks were mapped across the planet by an algorithm
+that recognises valleys in topography, its output then edited by eye \citep{Luo2009}. Landform classes have been
+mapped without labels, from topographic attributes \citep{Bue2006}, and with a convolutional network trained on
+fifteen landforms in Context Camera images \citep{Wilhelm2020}. Here the visible, thermal-infrared and elevation
+mosaics are stacked first, and the three families are mapped from the one stack. %% KB §69.40
+
+This paper reports the stack, the landform products made from it and the tests run on them. The goals were (1) one
+co-registered stack of Viking visible colour, THEMIS day and night infrared and HRSC/MOLA topography on a single grid;
+(2) maps of the three landform families, first in a type area and then across the whole extent; (3) a test of whether
+the thermal infrared separates surfaces that visible light cannot; and (4) a score for every product against
+something it never saw. Four hypotheses were set when the project was proposed: H1, that day infrared shows
+lava-flow margins under dust that Viking misses; H2, that fluvial channels have shallower gradients than volcanic ones
+and the two separate on gradient against thermal response; H3, that the multi-band composite gives more stable
+unsupervised classes than any single input; and H4, that crater rims found from image gradients recover most of the
+141 named craters larger than 100~km. The plan that followed asked six narrower questions, Q1 to Q6, from whether
+projecting the elevation model changes slope to whether image gradients reveal unit boundaries beyond any one source;
+Section~\ref{sec:hypdisc} answers each. Each test below wrote its prediction and verdict rule into its script before it
+ran. %% KB §14.1, §47, §51.1, §69.132
+
+%% ====================================================================================================
+\section{Data} \label{sec:data}
+
+\subsection{The source mosaics}
+
+Four global or near-global products were used (Table~\ref{tab:data}). The THEMIS mosaics \citep{Christensen2004,
+Edwards2011} are single-band 8-bit display products: the night mosaic's label gives a base of 0 and a multiplier of 1,
+with no scaling to radiance or temperature, and the two mosaics were stretched independently (2nd and 98th percentiles
+of 35 and 205~DN by day, 58 and 203~DN by night over Ius Chasma). Calibrated thermal inertia cannot be derived from
+them. Viking MDIM~2.1 has every one of its 4.25 billion pixels valid, but it is not calibrated albedo either: its
+images were high-pass filtered at about 50~km to remove regional albedo and normalised so that equal slopes show equal
+contrast, and the colour product is an older colourised mosaic blended over it \citep{Archinal2003, USGS2009Viking}. The Viking bands therefore carry
+topographic shading and local albedo under an uncalibrated colour, called Viking colour here. The HRSC/MOLA blend
+\citep{Smith2001, Jaumann2007, Fergason2018} is signed 16-bit metres on a geographic grid. %% KB §3, §24.1, §69.50 (W5)
+
+\begin{table*}[t]
+\centering
+\caption{The source mosaics, as held \label{tab:data}}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lcccl}
+\hline\hline
+Product & Cell & Size (px) & Frame & Holds \\
+\hline
+Viking MDIM 2.1 colour & 231.5 m & $92{,}160\times46{,}080\times3$ & cylindrical, CM $0^{\circ}$ & visible colour, RGB \\
+THEMIS Day IR v12 & 100 m & $213{,}390\times106{,}696$ & cylindrical, CM $180^{\circ}$ & day brightness, 8-bit \\
+THEMIS Night IR v14 & 100 m & $213{,}388\times71{,}130$ & cylindrical, CM $180^{\circ}$, \pmsixty & night brightness, 8-bit \\
+HRSC/MOLA blend DEM v2 & $0.0033741^{\circ}$ & $106{,}694\times53{,}347$ & geographic, degrees & elevation, $-8.5$ to $+21.2$ km \\
+\hline
+\end{tabular}
+\par\vspace{3pt}\noindent\parbox{\textwidth}{\footnotesize Note: THEMIS 6.8--14.9~$\mu$m. All four are uncompressed and stored one scanline per block; together about 62~GB. The DEM cell is 199.99999~m on the 3,396,190~m sphere.}
+\end{table*}
+%% KB §3, §15, §28.2, §45
+
+\subsection{Reference data}
+
+Seven independent references score the products \citep{Congalton1991}. The USGS Geologic Map of Mars, SIM~3292
+\citep{Tanaka2014}, supplies 1,311 unit polygons and is the lava-flow reference. The Robbins and Hynek database
+\citep{Robbins2012}, 2020 release, holds 385,049 craters $\ge1$~km. TES thermal inertia \citep{Christensen2001, Putzig2007}, dayside and
+nightside at 20 pixels per degree, is the only calibrated thermal product. TES Lambert albedo
+\citep{Christensen2001}, from the USGS Astrogeology mosaic at 8 pixels per degree (7,410~m, values 0.06 to 0.32,
+fetched for the material-label tests), is crossed with it to give thermophysical units. Two more enter only those
+tests: the TES dust cover index \citep{Ruff2002}, as the colour map at 16 pixels per degree that Arizona State
+University serves (mars.asu.edu), and the 100~m quantitative THEMIS thermal inertia mosaic \citep{Fergason2006} of the
+USGS Astrogeology Science Center, read over the two type areas only. The IAU gazetteer \citep{Gazetteer} names
+141 craters larger than 100~km. Every IAU crater larger than 100~km matches a Robbins crater with a median centre
+offset of 1.0\% of its diameter, and the Athabasca Valles floor falls in unit \lAv\ of the geologic map, as
+published. %% KB §41, §6, §69.134
+
+\subsection{The analysis extent and the type areas}
+
+No global THEMIS night mosaic exists: coverage stops at $\pm60^{\circ}$. The analysis stack was therefore bounded at
+\pmsixty, which removes a third of the rows of a simple cylindrical grid but only 13.4\% of the surface: 86.6\% of
+Mars lies within \pmsixty. Relief inside the band equals global relief (29,754~m, Hellas Planitia to Olympus Mons); the
+polar layered deposits and ice caps, none of them a target landform, are lost. Two type areas prove methods before
+they run at \pmsixty: Ius Chasma ($271$--$286^{\circ}$E, $6$--$13^{\circ}$S), a canyon with the Louros Valles
+tributaries, and Athabasca Valles ($150$--$162^{\circ}$E, $4$--$14^{\circ}$N), the flood lava (Figures~\ref{fig:locator}
+and \ref{fig:athabasca}). %% KB §14.3, §15.4, §16, §42.1
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/10_global60_locator.png}
+\caption{The analysis extent (\pmsixty) over Viking MDIM~2.1 colour, the two type areas, and the volcanic units of the
+USGS geologic map SIM~3292 \citep{Tanaka2014} in orange, the lava-flow reference of this study. Geographic
+coordinates, centred on $0^{\circ}$E. \label{fig:locator}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{figures/15_athabasca_type_area.png}
+\caption{The Athabasca Valles type area on the 100~m stack: (A) Viking colour, (B) THEMIS night infrared, (C) THEMIS
+day infrared, (D) the HRSC/MOLA elevation model ($-4{,}495$ to $1{,}945$~m) over hillshade. The orange outline is unit
+\lAv, Late Amazonian volcanic, of SIM~3292. \label{fig:athabasca}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/pipeline.pdf}
+\caption{The processing chain. Four mosaics in three frames go onto one \pmsixty\ grid; terrain, the seven-band stack
+and the diurnal-contrast index are built on it, and closed depressions and channels are taken from the elevation model
+as candidates for review by hand, of which 3,791 of 9,287 were reviewed; the accepted ones fill the digitising classes
+(202 channels, 381 crater rims), beside 86 lava margins traced on CTX, none drawn from scratch. A support vector machine and a U-Net are
+trained on three rounds of labels (round 1: 512 hand-drawn in four classes; round 2: 971 in seven classes, proposed
+from the geologic map, the IAU names and the valley map, then reviewed; round 3, the lead: 11,921 placed by rule from
+round 2 and the reference data, Section~\ref{sec:v3}) and scored on whole $15^{\circ}$ blocks, 14 of 39 held out.
+Scores are area-weighted accuracy and \kap\ on the held-out polygons: for seven classes the lead maps on the 237
+second-round polygons, for four classes on 183, so the two lines in a box are not directly comparable. Run again
+without the two THEMIS bands, the four-class SVM changes class over 14.9\% of \pmsixty, against 1.4 points of
+held-out accuracy (Section~\ref{sec:results}). \label{fig:pipeline}}
+\end{figure*}
+%% KB §69.38 (the diagram, docs/pipeline.svg, rendered by build\make_fig_pipeline.py); scores §69.24, §69.25, §57, §66.8; boxes updated §69.155 (§69.148, §69.152)
+
+%% ====================================================================================================
+\section{Methods} \label{sec:methods}
+
+All processing ran headless through \texttt{arcpy} in ArcGIS Pro~3.7 \citep{ArcGISPro}, with GDAL \citep{GDAL} and
+NumPy \citep{Harris2020} for raster arithmetic, on a workstation with an Intel i7-8700K, 64~GB of memory and an NVIDIA
+RTX~2080~Ti; figures were drawn with Matplotlib \citep{Hunter2007} or exported from the project's map layouts. Every
+product and figure has a script that regenerates it \citep{Edwards2026data}. Figure~\ref{fig:pipeline} outlines the
+chain from the source mosaics to the maps. %% KB §2.1, §2.4, §12.1, §69.38
+
+\subsection{Co-registration on one grid}
+
+The four sources span three frames: THEMIS on a central meridian of $180^{\circ}$ (longitudes $0$--$360^{\circ}$E),
+Viking on $0^{\circ}$ ($-180$ to $180^{\circ}$E), and the DEM in geographic degrees. A THEMIS window read at face value
+lands half a planet away, and elevation derivatives computed on the degree grid carry an undefined vertical factor. A
+global Composite Bands run on the unharmonised sources was cancelled four times by 13 September (and a fifth time on 24
+September); projected first and bounded to the type area, the same composite took 8.8~s. %% KB §4, §8, §18
+
+The common grid is read from the night mosaic itself: equidistant cylindrical, central meridian $180^{\circ}$, sphere
+radius 3,396,190~m \citep{Archinal2018}, at 100~m (G100, $213{,}388\times71{,}130$, 15.18 billion pixels) and as its
+exact $2\times2$ aggregation at 200~m (G200, $106{,}694\times35{,}565$). The day mosaic sits on the night grid at an
+offset of exactly $+1$ and $+17{,}783$ pixels, so neither THEMIS mosaic is ever resampled. The DEM cell is
+199.99999~m on this sphere, so a nearest-neighbour warp to G200 reproduces 262,144 of 262,144 sampled source pixels
+exactly, where a cubic warp alters 36\% of them by up to 28~m; terrain is therefore computed on G200 and imagery on
+G100. Slope, aspect and hillshade are computed by Horn's method \citep{Horn1981} in metres on the projected grid, which removes the vertical-factor
+warning of the degree-grid products. %% KB §28.1, §28.2, §20
+
+The DEM's last column proved defective (nodata in 24,335 rows and wrong values elsewhere; the file also ends 0.46
+pixel short of $+180^{\circ}$), which painted a 2~km stripe of spurious classes along $180^{\circ}$. It was replaced
+by the mean of its two neighbours and the affected products were recomputed over that column only. %% KB §54
+
+\subsection{The classification stack}
+
+The seven-band stack for classification is on G200 with 97.33\% of pixels valid in every band: Viking R, G and B
+(bilinear from 231.5~m), THEMIS night and day infrared ($2\times2$ averages on their own grid), slope in degrees, and
+local relief in a $9\times9$ window (1.8~km). Every band is stretched from its 1st and 99th percentiles over \pmsixty\
+to 1--255. Elevation itself is excluded: a raw elevation band beside 8-bit bands dominates any distance-based classifier,
+and an earlier map built with one was 62\% reproducible from elevation alone. The Viking bands still carry its
+shading (Section~\ref{sec:data}). %% KB §31.2, §30.3, §14.2, §69.50 (W5)
+
+\subsection{The diurnal-contrast index}
+
+Since calibrated inertia is unavailable, a relative index was formed: each THEMIS band is scaled by its own 2nd and
+98th percentiles to $[0,1]$ and night is subtracted from day, giving a dimensionless value in $[-1,1]$ that is high for
+a large diurnal swing (dust-like) and low for a damped one (rock and coarse debris). It is valid only within the area
+over which it was stretched. Over Ius Chasma its mean is $+0.0757$ (s.d.\ 0.279), and it is nearly independent of
+topography ($r=+0.108$ with elevation, $-0.248$ with slope). %% KB §24.2, §24.3
+
+\section{Results} \label{sec:results}
+
+\subsection{The mosaic and the case for fusion}
+
+Figure~\ref{fig:mosaic} shows the four layers on the common grid. Over Ius Chasma all five bands are valid on 100\% of
+pixels, and their correlations (Table~\ref{tab:corr}) give the measured case for the fusion: the three Viking bands are
+one dimension, day infrared is anticorrelated with visible ($r\approx-0.49$; bright dust is cool by day), and night
+infrared is the most independent band. The effective dimensionality is about three. At Athabasca Valles the pattern
+repeats (night $|r|\le0.15$ against every band). At \pmsixty\ the registration was confirmed between Viking red and day
+infrared: the strongest correlation within $\pm19$~km lies at zero shift ($r=-0.147$), and none survives a
+$180^{\circ}$ roll. %% KB §18.3, §42.1, §31.2
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/08_global60_mosaic.png}
+\caption{The co-registered mosaic at \pmsixty, drawn from the 200~m stack: (A) Viking visible colour, (B) THEMIS day
+infrared, (C) THEMIS night infrared, (D) HRSC/MOLA topography over hillshade. Both THEMIS panels look nearly uniform at
+this scale because the mosaics are contrast-stretched region by region (Section~\ref{sec:thermal}). \label{fig:mosaic}}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Band correlation over Ius Chasma ($8{,}891\times4{,}150$ pixels at 100~m) \label{tab:corr}}
+\small
+\begin{tabular}{lccccc}
+\hline\hline
+ & R & G & B & Day & Night \\
+\hline
+Viking R & 1 & 0.960 & 0.925 & $-0.486$ & $-0.121$ \\
+Viking G & & 1 & 0.993 & $-0.496$ & $-0.085$ \\
+Viking B & & & 1 & $-0.488$ & $-0.068$ \\
+Day IR & & & & 1 & 0.105 \\
+Night IR & & & & & 1 \\
+\hline
+\end{tabular}
+\end{table}
+%% KB §18.1, §18.3
+
+\subsection{What the thermal pair can and cannot do} \label{sec:thermal}
+
+Inside one area the diurnal-contrast index behaves as a material signal should. On the object-based classes of Ius
+Chasma (Section~\ref{sec:segments}), the steep canyon wall (mean slope $21.5^{\circ}$) and the mantled chasma floor ($17.0^{\circ}$) are the two
+steepest units, yet differ by 0.46 in the index at opposite signs, and fresh crater ejecta come out damped against the
+plateau (Figure~\ref{fig:iusindex}). The nine classes run from $-0.467$ on wall outcrop (2.6\% of the window) and
+$-0.443$ on the lower wall and floor bedrock (3.8\%) to $+0.202$ on the dust-mantled plateau, which is 43.4\% of the
+window, and $+0.261$ on the highest ground (3.4\%). The order is what the canyon's materials would give, rock damped
+and mantle swinging, and slope does not produce it: the index correlates with slope at $-0.248$, and the wall and the
+floor take opposite signs at nearly one steepness. That is as far as the evidence goes. Nothing calibrated resolves
+these units, and at the 3~km the Thermal Emission Spectrometer does resolve, the index does not follow inertia in
+this window (below). %% KB §24.3, §42.4
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.68\textwidth]{figures/ius_thermal_contrast.png}
+\caption{The diurnal-contrast index at Ius Chasma. (A) The index, red for a large day--night swing and blue for a damped
+one. (B) Its mean in each of the nine object-based classes, with the class's share of the window. (C) The class means
+against mean slope: the two steepest classes, at $21.5^{\circ}$ and $17.0^{\circ}$ mean slope, lie 0.46 apart in the index at opposite
+signs. A relative index from 8-bit values, not calibrated thermal inertia. \label{fig:iusindex}}
+\end{figure*}
+
+Across \pmsixty\ the signal does not survive (Figure~\ref{fig:provinces}). Over seven provinces whose thermal-inertia
+contrast is well known \citep{Mellon2000, Putzig2007}, the dusty group (Arabia Terra, Amazonis, Tharsis) and the rocky group (Syrtis Major, Acidalia,
+Hellas floor, Valles Marineris) differ in the index by $-0.0009$, against a scatter of 0.13 to 0.23 inside each
+province. The sources show why: every province reproduces the mosaic-wide THEMIS mean and spread
+($125.75\pm34.36$~DN by day), so dusty and rocky provinces differ by $-0.19$~DN by day and $+0.02$~DN by night, while
+Viking red, which is not stretched that way, separates them by 47.67~DN. TES measures a fivefold contrast between the
+same groups (dayside medians of 45 and 246 tiu). The THEMIS DN are local contrast, not radiance. %% KB §28.10, §41
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/global60_thermal.png}
+\caption{(A) The diurnal-contrast index over seven provinces: dusty and rocky provinces differ by $-0.0009$. (B) The
+source DN of four provinces: the THEMIS mosaics repeat the mosaic-wide mean and spread everywhere, while Viking red
+keeps a 47.67~DN difference. \label{fig:provinces}}
+\end{figure*}
+
+Calibrated inertia agrees (Figure~\ref{fig:tes}). Averaged into TES cells ($\sim3$~km), Viking red tracks log thermal
+inertia across \pmsixty\ ($r=-0.31$ dayside, $-0.36$ nightside), much less within a $15^{\circ}$ block (median
+$-0.06$, $-0.10$): a regional signal, the dust provinces. Night infrared and the index carry a weak local signal in the
+physical direction (median within-block $r=+0.11$ and $-0.08$ against nightside inertia, quartiles of one sign) that
+vanishes planet-wide, as region-by-region stretching predicts; day infrared carries none. In the type areas the index
+tracks nightside inertia weakly at Ius ($r=-0.22$) and not at all at Athabasca ($-0.01$), where Viking colour does
+($-0.64$). The prediction that the index would track inertia clearly in both windows fails. %% KB §43.1, §42.4
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/tes_check.png}
+\caption{Correlation of each \pmsixty\ layer with log TES nightside thermal inertia \citep{Putzig2007} in measured
+cells ($\sim3$~km): across the whole extent (blue) and the median within $15^{\circ}$ blocks with its interquartile
+range (orange). \label{fig:tes}}
+\end{figure}
+
+A smaller block does not uncover a stronger signal (Figure~\ref{fig:tesscale}). In blocks of 15, 10, 5, 2, 1 and
+$0.5^{\circ}$ the pooled within-block correlation of night infrared with log nightside inertia rises from $+0.089$ at
+$15^{\circ}$ to $+0.116$ at $2^{\circ}$ and falls to $+0.032$ at $0.5^{\circ}$; the index goes from $-0.067$ to
+$-0.092$ and back to $-0.030$. The prediction written before the run, $|r|$ of 0.15--0.2 at $5^{\circ}$, failed.
+Viking red shrinks steadily with the block, from $-0.125$ to $-0.006$, as a regional signal should. With each layer
+shifted $180^{\circ}$ in longitude the pooled correlation stays within 0.021 of zero at every size. Below $2^{\circ}$
+a block holds few TES cells (100 at $0.5^{\circ}$) and a narrower range of inertia, so whether the THEMIS mosaics track
+inertia below about 100~km cannot be tested with TES. %% KB §69.29, §69.30; D38
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/tes_block_scale.png}
+\caption{The correlation with log TES nightside thermal inertia against block size. Left: the pooled within-block
+correlation, the physical direction up (night infrared positive, the index and Viking red negative), and in grey the
+same with each layer shifted $180^{\circ}$ in longitude. Right: the share of blocks whose correlation has the physical
+sign. \label{fig:tesscale}}
+\end{figure*}
+
+Mapped block by block at $5^{\circ}$, the weak signal is nearly everywhere and of one sign
+(Figure~\ref{fig:tesblocks}). All 1,728 blocks of \pmsixty\ hold enough measured TES cells; night infrared has the
+physical sign in 97\% of them and the index in 93\%. The pair tracks inertia best on high-inertia southern ground, the
+cratered highlands and the row of Valles Marineris, and least on the dusty northern provinces, where the few
+opposite-sign blocks lie. A block's signed correlation rises with its mean log inertia (rank correlation $+0.25$ for
+night infrared, $+0.31$ for the index) and the median is higher in the south than in the north ($+0.141$ against
+$+0.094$, and $+0.134$ against $+0.067$). A wider range of inertia inside a block does not explain it, the rank
+correlation with the block's spread being slightly negative ($-0.13$, $-0.16$). One reading, not tested, is that a
+dust mantle evens out both the night temperature and its relation to inertia. Viking red does the reverse, its
+within-block signal lying in the north ($+0.071$ against $+0.029$). The two type areas sit at the two ends: along the
+row of Ius Chasma night infrared reaches $+0.31$ to $+0.48$ and the index $-0.18$ to $-0.31$, among the strongest on
+the planet, while over Athabasca Valles they are $+0.06$ to $+0.16$ and $-0.12$ to $+0.02$ and Viking red reaches
+$-0.65$. One block's value rests on about 10,000 strongly autocorrelated cells, so the pattern can be read and a single
+block cannot. %% KB §69.29, §69.30
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/18_t3_tes_blocks.png}
+\caption{The correlation with log TES nightside thermal inertia in each $5^{\circ}$ block of \pmsixty: (A) night
+infrared, (B) the diurnal-contrast index. Blue is the physical direction on both panels (night infrared positive,
+the index negative), red the opposite, grey none. Black outlines, the two type areas. \label{fig:tesblocks}}
+\end{figure*}
+
+\subsection{Lava flows} \label{sec:lava}
+
+The classification's lava-tube class does not find lava plains. Against SIM~3292 unit groups, expressed as enrichment
+$P(\mathrm{class}\mid\mathrm{group})/P(\mathrm{class})$ (Figure~\ref{fig:t8}), lava tube is slightly depleted on volcanic
+plains ($\times0.84$) and enriched on volcanic edifices ($\times3.30$) and aprons ($\times4.29$): steep volcano flanks.
+Normal Ground covers 76\% of the volcanic plains. The other classes sit where the geologic map says they should, so the
+map is coherent as a terrain map but is not a lava-flow map. %% KB §43.2, §57.1
+
+Whether a class taught from the geologic map would do better was tested four ways before any map was rerun
+(Figure~\ref{fig:relabel}), with the Gaussian classifier of test T1 at 1.6~km on the held-out blocks and volcanic
+samples taken from SIM~3292's volcanic units outside every hand-drawn polygon. With the four hand-drawn classes (A)
+the Crater, hills and Normal Ground polygons score 70.2\%, and lava tube is found on 36\% of its own held-out area.
+Renaming lava tube to a volcanic class drawn from the map (B) leaves the three at 70.2\% and gives a poor class
+(producer's accuracy 21\%, user's 30\%): 75\% of the volcanic plains come out Normal Ground, because in these bands a
+lava plain is not separable from any other plain. Dropping lava tube altogether (C) raises the three to 79.0\%, so
+the class costs the others accuracy even where it is hand-drawn. Keeping the four and adding the map's volcanic class
+as a fifth (D), which the author allowed if it helped, lowers the three to 64.6\%, and only 30\% of what the fifth class calls
+volcanic is, below its 38\% share of the test blocks. No fifth class was added and no map rerun; lava flows in this
+study come from the geologic map's volcanic units. %% KB §43.3
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/t8_enrichment.png}
+\caption{The four-class landform map against the unit groups of SIM~3292: how much more often each class occurs in a
+group than across \pmsixty\ ($\times1$: no association). \label{fig:t8}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/lava_relabel.png}
+\caption{The lava-tube relabel, four variants: held-out accuracy on the Crater, steep/windy hills and Normal Ground
+polygons with the Gaussian classifier at 1.6~km. A volcanic class taken from the geologic map does not help as a
+replacement (B) or as a fifth class (D); leaving lava tube out (C) helps the other three. \label{fig:relabel}}
+\end{figure*}
+
+H1 was tested on the 14 internal contacts (2,764~km) between the five SIM~3292 units of the Athabasca window. Profiles
+every 2~km, $\pm20$~km perpendicular to each contact, count as separating when the contrast across them exceeds the 90th
+percentile of 2,000 random profiles, so chance is 10\% (Figure~\ref{fig:t5}). Across the 905 profiles on the ten
+contacts of \lAv, day infrared separates 21.0\% (interval 3.3--38.4\%), Viking red 12.3\%, night infrared 11.7\% and
+the index 13.0\%. Day infrared leans toward H1 by $+8.7$ points over Viking red, but the interval ($-1.7$ to $+18.1$)
+includes zero, so by the rule set in advance H1 is not supported. A map at 1:20\,M generalises contacts by kilometres, so the test was repeated on lava-flow margins traced on the
+Context Camera (CTX) mosaic \citep{Malin2007,Dickson2024}: 86 margins (1,476~km) along the \lAv\ boundaries, on 126 plates
+that showed CTX alone, by a rule written before any plate was viewed. The margins were traced by an automated process
+and read again by it on the same views, blind to the confidence it had given each; no one
+else has checked them. Across 633 profiles on 78 of them, day infrared
+separates 19.7\% (13.1--27.2\%), Viking red 14.8\%, night infrared 14.5\% and the index 10.0\%. Day infrared leads
+Viking red by $+4.9$ points, interval $-2.7$ to $+13.1$, so H1 is again not supported (Figure~\ref{fig:t5}): the
+traced margins narrow the interval, 15.8 points wide against 19.8, but leave zero inside it. The second reading kept
+56 of the 85 margins it decided (65.9\%) as following a flow edge along most of their length, and 81 at least in part;
+on the 56 day infrared leads by $+3.3$ points ($-7.2$ to $+13.8$), on the 81 by $+4.6$ ($-3.4$ to $+12.6$), so the
+verdict does not rest on the doubtful lines. %% KB §47.2, §69.52, §69.79, §69.105
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/t5_traced.png}
+\caption{Test T5 (H1): the share of profiles that each band separates across the geologic map's \lAv\ contacts at
+1:20\,M (open) and across 86 lava-flow margins traced on CTX (filled) at Athabasca Valles, with bootstrap intervals
+over contacts and margins; 10\% is chance by construction. \label{fig:t5}}
+\end{figure*}
+
+\section{Discussion} \label{sec:discussion}
+
+\subsection{The question at Athabasca Valles} \label{sec:athabasca}
+
+The introduction asked whether the stack can tell lava, water and impact landforms apart at Athabasca Valles, and
+how much of the answer the thermal infrared carries. In this stack the flood lava is told apart by three things, and
+none of them is thermal. The first is the geologic map: the channel floor lies in unit \lAv, and no band reproduces
+that unit's contacts or the margins traced on Context Camera images much above chance (day infrared separates 19.7\%
+of the profiles across the traced margins and Viking red 14.8\%, where chance is 10\%). The second is crater density
+from the catalogue, which puts \lAv\ lowest of the window's units, at 1,122 craters $\ge1$~km per $10^6$~km$^2$
+against 1,760 and 2,183; the closed-depression detector reverses that order by counting pits on flat lava, so the
+evidence of youth comes from the catalogue and not from this study's detector. The third is form: the window's
+channel candidates are shallow, a median of 1.4~m~km$^{-1}$ against 10.2 at Ius Chasma, which is the setting of a
+lava plain and says nothing of what cut the channels. %% KB §42.2, §47.2, §51.1, §69.52
+
+The thermal pair adds least exactly here. The diurnal-contrast index does not follow calibrated inertia in the
+window ($r=-0.01$) while Viking colour does ($-0.64$); the window's $5^{\circ}$ blocks lie at the weak end of the
+planet for night infrared ($+0.06$ to $+0.16$); and the channel candidates carry no thermal signature against their
+own background. So the answer to the question as posed is no for these mosaics: they do not separate lava from
+water-cut ground at Athabasca Valles, and what the study can say of the flood lava it takes from the map and the
+crater catalogue. That is a statement about 8-bit display mosaics stretched region by region, not about thermal
+infrared, and the calibrated products named under Future work are the test the question deserves.
+%% KB §42.4, §51.1, §69.30
+
+\subsection{The thermal infrared at four distances} \label{sec:scales}
+
+What the thermal pair is worth depends on the distance it is asked at. At one pixel it adds little: 1.4 to 2.0
+points of accuracy to the four-class support vector machine, and none by balanced accuracy. Inside one area it
+orders surfaces as their materials would: the nine classes of Ius Chasma run from $-0.467$ on wall outcrop to
+$+0.261$ on the highest ground, and slope does not produce that order. Against calibrated inertia the signal is
+real, weak and local, of the physical sign in 97\% of the $5^{\circ}$ blocks for night infrared at
+$|r|\approx0.1$, and gone across the planet, where dusty and rocky provinces differ by $-0.19$ and $+0.02$~DN.
+With 51~km of surroundings the bands carry 8.0 points for a support vector machine and 6.4 to 7.6 for the U-Net,
+but map coordinates given in their place recover most or all of that, as a contrast stretch set region by region
+would have it: at that distance the mosaics tell a classifier where it is. These are one fact seen four times. The
+mosaics keep contrast within a region and discard it between regions, so they sharpen boundaries that a classifier
+already has from terrain and cannot, alone, say what a surface is made of. Classes of calibrated inertia used as
+labels show the same: the pair adds half a point within blocks and nothing resolved across them, and
+nothing to duricrust, the unit only inertia can tell from dust.
+%% KB §24.3, §28.10, §43.1, §56.1, §69.29, §69.86, §69.99--§69.101, §69.133, §69.134
+
+\subsection{What the thermal bands carry: calibrated material labels} \label{sec:material}
+
+The landform labels cannot say whether the thermal bands map materials, since slope and relief predict them alone.
+The geologic map's unit groups \citep{Tanaka2014} are no material
+labels either: on a 4~km lattice of the stack they are predicted no better than by their commonest group, with or
+without the thermal bands, which add at most a point. A measured material property does better as a label. On the
+same lattice and held-out blocks, TES nightside inertia \citep{Putzig2007} in three classes fixed before the run
+(below 150, 150 to 349, and 350~tiu and above, where TES measured) is predicted at 59.3\% balanced accuracy, against
+33.3\% for chance. Without the Viking bands that falls 8.5 points; without the thermal bands, 0.4 (interval 0.0 to
+1.2), with accuracy $+0.5$ ($-0.0$ to $+1.1$), so by the rule they do not help across blocks. Within blocks they add
+0.5 points of accuracy and 0.6 balanced, both resolved. The thermal pair alone reaches 44.5\%, so it holds some of
+the material signal, nearly all of it also in the Viking colour. Crossing inertia with TES albedo
+\citep{Christensen2001} at 0.20 gives the thermophysical units of \citet{Mellon2000}: dust (low inertia, bright),
+duricrust (high inertia, bright) and sand and rock (high inertia, dark). Duricrust is the test case, since only inertia
+tells it from dust. The stack predicts the three units at 68.7\% balanced accuracy across held-out blocks, and leaving
+out Viking costs 26.1 points; leaving out the thermal bands costs 1.5 points of accuracy ($+0.1$ to $+3.4$) and 0.9
+balanced ($-0.3$ to $+2.3$), so again they do not help across blocks by the rule, and duricrust, found 53.5\% of the
+time, gains nothing from them ($-0.7$, interval $-3.9$ to $+2.2$). On two calibrated label sets, then, the display
+mosaics add about a point and do not carry the inertia contrast that separates crust from dust. Neither the edges
+nor the classifier decides this. Over three sets of inertia edges and four of unit edges, each with maximum likelihood
+and with gradient-boosted trees, the thermal bands add 0.26 to 1.85 points of accuracy across held-out blocks and pass
+the rule in 2 of the 14 runs, both on one setting (inertia classes split at 100 and 300~tiu); the trees score higher
+on every label set, by 2.5 to 7.7 balanced points, but not through the thermal pair, and duricrust gains at most 1.7
+points from it. The landform maps themselves carry little of this material information: crossed with the units on the
+TES grid (Figure~\ref{fig:mapsunits}), the U-Net's classes remove 4.5\% of the uncertainty about a cell's unit and the support vector machine's
+6.4\% (Cram\'er's $V$ 0.220 and 0.257, the difference resolved, narrowly). Where they lean, the lean is physical:
+fluvial channels and craters sit on dark, high-inertia ground, the U-Net's apron and lava tube on dust (median inertia
+94 and 78~tiu). %% KB §69.133--§69.136
+
+A third calibrated label, independent of inertia and albedo, gives the same answer. The TES dust cover index
+\citep{Ruff2002}, read from its colour steps into dusty (below 0.94), transitional and clear ($\ge0.96$) ground
+before any model ran, agrees with the thermophysical units without being the same label (Cram\'er's $V$ 0.629). The
+stack predicts it at 58.9\% balanced accuracy across held-out blocks; leaving out the Viking bands costs 18.8
+points, the thermal bands 0.2 (accuracy $+0.1$, interval $-0.1$ to $+0.3$), so they do not help by the rule; within
+blocks they add half a point. Three calibrated label sets, then, agree (Figure~\ref{fig:material}a).
+%% KB §69.142
+
+Where, then, is the inertia contrast the night mosaic ought to hold? It is local. Within 2$^{\circ}$ windows the night
+mosaic is warmer on duricrust than on dust, with the physical sign in 77\% of them, but weakly (area under the curve
+0.556, where 0.5 is none); pooled over \pmsixty\ it is 0.516, while Viking red separates the two across the planet
+(0.328, duricrust darker) and hardly within windows (Figure~\ref{fig:material}b). The day mosaic shows no sign of it
+(0.508). The small gain the thermal bands give within blocks does not survive map coordinates either: with latitude
+and longitude added to both band sets, on the inertia classes and the units, with either classifier, at either split,
+the thermal bands help in none of the eight runs, where without coordinates they helped within blocks in three of
+the four (boosted trees on the inertia classes gained no accuracy, $+0.00$ points). Where they helped, they were
+telling the classifier where it was, as at 51~km on the landform labels (Section~\ref{sec:landforms}). %% KB §69.138, §69.139
+
+Calibrated THEMIS inertia \citep{Fergason2006} measures this at the mosaics' own resolution. Read over the two type
+areas from the 100~m quantitative mosaic, without downloading its 2.5~GB tiles whole, log inertia ranks with the night
+mosaic at Spearman's $\rho=+0.603$ (Ius Chasma) and $+0.509$ (Athabasca Valles) within 10~km tiles, positive in 99\%
+and 97\% of them, the strongest local relation of any input; the diurnal-contrast index is weaker, and day infrared,
+Viking red and slope carry almost none within tiles. Across each whole window the night mosaic falls to $+0.442$ and
+$+0.185$, and at Athabasca Viking red tracks inertia more closely ($-0.493$). The display mosaics therefore do carry
+thermal inertia, as local contrast within about 10~km, and lose it beyond, where the colour of dust carries the
+material signal; a classifier that must name a surface from its pixel values across regions has little to learn from
+them. %% KB §69.144
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/maps_on_units.png}
+\caption{The lead maps crossed with the thermophysical units on the TES grid: each class's share of each unit over the
+unit's share of \pmsixty\ (1 is no lean; the class's share of the area beside its name). \label{fig:mapsunits}}
+\end{figure*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/material_thermal_gain.png}
+\caption{What the thermal pair adds on calibrated material labels. (a) The gain in accuracy from adding the night and
+day mosaics to the five other bands, across held-out blocks with 95\% intervals from resampling whole blocks, for
+three sets of inertia edges and four of unit edges with maximum likelihood and boosted trees, the dust cover classes,
+and the inertia classes and units with map coordinates added (grey). (b) The night mosaic and Viking red separating
+duricrust from dust: area under the curve within 1, 2 and 5$^{\circ}$ windows (median, 95\%) and pooled over
+\pmsixty. \label{fig:material}}
+\end{figure*}
+%% KB §69.135, §69.138, §69.139, §69.142, §69.143
+
+%% KB §69.136, §69.143
+
+\subsection{Limits}
+
+The central limit is in the data held. The THEMIS mosaics used here are display products, stretched region by region,
+so they carry local contrast and texture; planet-wide material discrimination needs calibrated products such as the
+TES inertia map, at the cost of resolution (3~km), or THEMIS-derived inertia \citep{Fergason2006} where it exists. In
+this study the Viking colour carries the regional material signal, and it is not calibrated albedo.
+
+The labels limit what the classification can show. The four hand-drawn classes are landforms, and slope and relief
+alone predict them as well as the full stack. Calibrated material labels are better, and what the thermal bands add to them is the subject of
+Section~\ref{sec:material}: about a point, and once location is known it passes the rule across held-out blocks in no
+run (one balanced-accuracy gain, $+1.6$ points with boosted trees on the inertia classes, is resolved on its own while
+accuracy falls).
+%% KB §69.133--§69.144
+Lava tube, with 44 polygons, is too thin a class for a planet-scale map; the U-Net makes it
+usable only as a province.
+
+An audit of the 512 labels found no two classes sharing ground, but five Crater polygons drawn around volcanoes (Arsia,
+Pavonis and Ascraeus Mons, Tharsis and Ulysses Tholus) and six lava-tube polygons beside fluvial valleys. Arsia Mons
+alone is 31\% of the held-out Crater area, so part of the Crater score, and of the U-Net's Crater province, measures
+volcanic shields. A seven-class scheme follows from the audit: Crater narrowed to impact craters, with volcanic edifice,
+apron and fluvial channel as new classes. Its 971 labels (734 training, 237 held out in the same 14 blocks) were
+applied on 27 October. Every relabel, check and new edifice outline was reviewed by eye; the 172 apron and 276
+fluvial-strip proposals were screened by a rule written before it ran (a strip kept only where its median height lies
+at least 20~m below that of a 4.8~km flank ring and under half of it lies on volcanic plains; an apron only where its
+median slope is at least $1^{\circ}$ and under half of it lies inside crater rims), not inspected one by one; and
+hills fall short of the training minimum, in two training blocks against three. Both seven-class maps failed the
+rule set before they ran, on the four original classes, and are presented for what they name rather than for that
+score: the support vector machine over-predicts fluvial channel and the U-Net volcanic edifice. On the third label
+set the U-Net's edifice falls to 18.0\% of \pmsixty, while the support vector machine's fluvial channel stays at 31.9\%.
+Off Tharsis the edifice class is weak: on six polygons an automated process drew at the calderas of Nili and Meroe Paterae
+on Syrtis Major, in a held-out block, the U-Net calls 7.7\% of the ground volcanic edifice (1.4--20.5\%,
+resampling the polygons) and the support vector machine 0.6\%, so the U-Net's edifice score is Tharsis ground;
+the process could not tell lobate debris aprons from talus on the views it had, so apron was not scored there.
+%% KB §68.1--§68.4, §69.8, §69.24--§69.26, §69.81, §69.105
+
+The detectors are elevation-model products. Closed depressions miss breached craters by construction, and below about
+5~km their density follows the sharpness of the HRSC/MOLA blend. Channels inherit the same dependence, and the fill
+mask that removes synthetic lakes also breaks networks where the DEM is pitted.
+
+Every polygon score in this paper is taken where a class is clear, which flatters five of the six maps sampled, all but
+the support vector machine on the third label set. The probability sample shows the size of that, but on
+automated labels, which failed their check; unbiased accuracies and class areas
+need the same points labelled by an analyst who passes it. %% KB §69.40, §69.55
+The U-Net maps are firmer as scores than as pixels: the third label set's model, run again over the held-out windows
+on chips placed differently, scores 87.54\% against 87.62\% on the 237 polygons, yet about one pixel in ten changes
+class, so a single pixel of a U-Net map should not be read alone. %% KB §69.83
+Nor do the polygon scores fix the class areas. Trained a second time with every setting the same, the U-Net scores
+within a point of the first on both polygon sets, but over the held-out windows its volcanic edifice covers 8.7\% of
+the ground against 16.3\%, the difference going mostly to Crater and Normal Ground. At the 39 labelled sample points
+inside the windows the second training's map calls 4 volcanic edifice against 10, nearer the automated labels' 1, too
+few points to choose between them. The edifice share of \pmsixty\ (18.0\%) is one training's. Normal Ground
+squares placed on the extra edifice bring it to 6.7\% off the edifice units in a training at a fixed learning rate,
+at no resolved cost in score, but they move Crater, fluvial channel and apron as well, and that training was decided
+after the first with the squares was read (Section~\ref{sec:v3}). %% KB §69.106, §69.125, §69.126
+
+The held-out blocks have now been used three times, by the four-class models, the seven-class ones and those on the
+third label set. That set was requested after the seven-class scores were read, so any gain on it is not a fresh test,
+and its held-out crater discs come from the catalogue the crater results are checked against, so that class partly
+measures agreement with it. Fourteen other blocks, drawn at random, give a retrained U-Net 86.6\%, and a second draw 85.4\%,
+so its score is not tied to the first 14, though on the second its lead over the nearest training polygon is resolved
+only once weighted to the first 14 blocks' class mix; the four- and seven-class scores still rest on the first 14.
+%% KB §69.84, §69.96, §69.102
+Any further tuning, of the deep-learning models above all, would
+turn the 14 held-out blocks into a validation set; a next round needs validation blocks of its own. The retraining
+against the extra edifice was judged on validation blocks of its own before the held-out ones, the first run here to
+be. For its first training they gave the same verdict as the held-out blocks did afterwards; for its second they
+were the stricter, 3.4 points below the control where the held-out blocks showed no loss, a reminder that one draw of
+14 blocks holds its own class mix. Finally, the manual review of the 9,287 type-area candidates (2,610 and 3,283 channels, 1,685 and 1,709
+depressions) has reached 3,791, with a precision (accepts over accepts and rejects) of 54\% on the 188 steep,
+rock-floored Ius channels, 50\% on 209 rock-floored Athabasca channels, and 10\% and 13\% on the closed depressions
+of the two areas. An automated process read the other 200 rock-floored Athabasca channels on CTX, at the author's
+decision, and accepted 3 (186 rejected, 11 unsure); on 48 lines the author had reviewed, the same reading accepted 3
+against the author's 22 and agreed with the author no better than chance ($\kappa=0.14$), so the channel precisions
+are each reading's standard, not ground truth. The digitised classes hold 202 channels (199 accepted by the author, 3 by
+the automated process) and 381 crater rims, and the 86 traced lava margins, so the machine products are presented as
+candidates with measured recall and precision. %% KB §66.5, §6, §69.33, §69.52, §69.55, NEXT-STEPS §6
+
+%% ====================================================================================================
+\section{Conclusions} \label{sec:conclusions}
+
+\begin{enumerate}
+\item Four global products now share one co-registered grid over \pmsixty, 86.6\% of Mars, with the THEMIS pair never
+resampled and the elevation model reproduced exactly at 200~m.
+\item Viking colour, day infrared and night infrared span about three dimensions locally, night infrared nearly independent of the others, but the held THEMIS
+mosaics carry local contrast only; calibrated thermal inertia follows Viking colour across the planet. Their gradients
+mark the geologic map's unit contacts only faintly, the five bands together a little more than any one (Q6).
+On classes of TES inertia, thermophysical units and TES dust cover as labels, the thermal pair adds at most 1.85
+points across held-out blocks and passes the rule in 2 of 15 runs, and with map coordinates in none; duricrust,
+which only inertia tells from dust, gains nothing. Against 100~m THEMIS inertia the night mosaic ranks the ground at
+$\rho=+0.603$ and $+0.509$ within 10~km tiles but $+0.442$ and $+0.185$ across the two type areas: it holds inertia
+as local contrast, which a classifier across regions cannot use.
+\item Image gradients find the rims of 104 of 109 large named craters (H4), largely through the topography the
+Viking and day-infrared mosaics carry, against 38 for night infrared; fill depth sizes 68\% of the 117 such craters within $\pm58^{\circ}$ to within half their diameter and gives 465,354 closed depressions $\ge1$~km whose precision
+against Robbins rises from 15.3\% to 63.2\% at 5~km; recall, 52.4\% at 5~km, falls with rim degradation, from 83.1\%
+for the freshest rims to 38.4\% for the most degraded, and breached craters stay invisible. Below 100~km image
+gradients still find 62.3 to 79.4\% of the Robbins rims, fewer as craters shrink and degrade.
+\item Routed channels are dominated by the elevation model at \pmsixty\ (89.8\% under $2^{\circ}$) and meet the mapped
+valleys no more often than a rotated valley map; stream order is a parameter, not a measurement.
+\item The four-class landform map scores a balanced accuracy of 66.7\% (73.8\%, \kap\,0.58 overall) on blocks it never
+saw, where geography alone, the nearest training polygon's class, gives 61.3\% (83.2\% overall); the thermal bands add
+a resolved 1.4 to 2.0 points of overall accuracy and none by balanced accuracy, yet without them 14.9\% of the map
+changes class, against 28.9\% when only slope and relief are kept. A seven-class U-Net trained once
+without them scores 6.4 to 7.6 points lower, a difference not resolved by block but larger than a second
+training's under one point; a support vector machine given 51~km
+of surroundings loses 8.0 points without them, a resolved difference that the point's map coordinates largely make up. A U-Net reaches 98.9\% as a
+terrain-province map.
+\item Revised to seven classes, the maps separate impact craters from volcanoes and name volcanic edifices, aprons
+and fluvial channels: the U-Net scored 69.0\%, \kap\,0.606 and the support vector machine 42.5\% on 237 held-out
+polygons, below the four-class maps on the original classes.
+\item On a third label set of more and smaller polygons the U-Net scores 87.6\%, \kap\,0.844 on the same polygons and
+49.6\% against 21.7\% on a probability sample, a resolved gain on both, though the sample's labels failed their check and
+the set was asked for after the earlier scores were read; on two draws of 14 other blocks, held out from retrained models,
+it scores 86.6\% and 85.4\%, and its gain over the second label set comes about equally from cutting the polygons and from adding
+new ones. The support vector machine gains nothing resolved (39.1\%,
+\kap\,0.288; 40.2\% on the sample) and fails the rule set for it, held by one pixel's seven bands rather than by its
+sample of 1,000 pixels a class or by its labels; both lead this paper. A retraining of the U-Net with Normal Ground
+squares on its extra volcanic edifice failed four of five predictions (73.0\% on the 1,652 polygons) in a training
+that went unlike the others; trained again at the control's learning rate it keeps its score (88.5\% and 86.4\%)
+and brings the extra edifice from 15.4\% to 6.7\% of the ground off the edifice units, but misses the validation bound
+by 0.4 points and halves Crater, so both are reported as tests.
+\item Lava flows are not separable in these bands; the geologic map remains the lava-flow reference; H1 is not supported on 1,476~km of margins traced on CTX either, and H2 is not supported on the geologic map's own rilles and channels either.
+\end{enumerate}
+
+\section*{Data availability}
+
+The $\pm60^{\circ}$ landform maps, the type-area products, the candidate and label layers, the trained models, every
+build script and the project record are published at \citet{Edwards2026data}: the scripts, the record and the vector
+layers in the repository, the rasters and models as the files of its release \texttt{data-2026-11-12}; the code under
+the MIT licence and everything else under CC~BY~4.0. A script there regenerates every product and figure, and the
+repository lists the software and versions that each machine ran. The source mosaics, the elevation model, the
+geologic map, the thermal-inertia, albedo and dust-cover maps, the THEMIS inertia mosaic and the crater database are public from the sources cited in
+Section~\ref{sec:data}. %% KB §69.105 (D23)
+
+\begin{acknowledgments}
+This work was carried out for OCN~4704 Remote Sensing at the Florida Institute of Technology. The THEMIS mosaics are
+products of the Arizona State University Mars Space Flight Facility; the Viking, HRSC/MOLA and geologic-map products are
+distributed by the USGS Astrogeology Science Center; TES thermal inertia by the Planetary Science Institute; and the
+crater database by S.~J.\ Robbins. An AI assistant was used in writing the analysis code and in the automated
+readings of Section~\ref{sec:who}; the author directed the work and is responsible for its content.
+\end{acknowledgments}
+
+\facilities{Mars Odyssey (THEMIS), Viking Orbiter, MGS (MOLA, TES), Mars Express (HRSC)}
+
+\software{ArcGIS Pro \citep{ArcGISPro}, GDAL \citep{GDAL}, NumPy \citep{Harris2020}, Matplotlib \citep{Hunter2007},
+PyTorch \citep{Paszke2019}}
+
+\bibliography{../../bib/references}{}   % the shared, editable copy of source/references.bib
+\bibliographystyle{aasjournalv7}
+
+\end{document}

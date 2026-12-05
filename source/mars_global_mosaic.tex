@@ -1,0 +1,2193 @@
+%% Mars Global Mosaic: the final paper, AASTeX 7 (aastex701.cls).
+%% Every number is quoted from Mars Remote Sensing Project\PROJECT-KNOWLEDGE.md (the KB) or the log it cites;
+%% the KB section of each is kept in a comment beside it so it can be rechecked. Figures are copied into
+%% figures\ by build\build_final_paper.py, which also compiles this file.
+\documentclass[twocolumn]{aastex701}
+
+\usepackage{amsmath}
+
+\newcommand{\pmsixty}{$\pm60^{\circ}$}
+\newcommand{\kap}{$\kappa$}
+\newcommand{\lAv}{\textit{lAv}}
+\hyphenation{Volcanism}   % kept whole in the keyword line (KB §69.160)
+
+\shorttitle{Mars Global Mosaic}
+\shortauthors{Edwards}
+\journalinfo{Final report, OCN 4704 Remote Sensing, Fall 2026}   % replaces the class's "Draft version <date>" (KB §69.177)
+\hypersetup{pdftitle={A Co-registered Visible, Thermal-Infrared and Elevation Stack of Mars at ±60°: What It Maps and What It Cannot},
+  pdfauthor={Logan M Edwards}, pdfsubject={Final report, OCN 4704 Remote Sensing, Fall 2026},
+  pdfkeywords={Mars, Planetary surfaces, Planetary geology, Craters, Volcanism, Remote sensing, Astronomy image processing,
+    Support vector machine, Convolutional neural networks, Cross-validation}}   % the PDF's own title and author (KB §69.179)
+
+\begin{document}
+
+\title{A Co-registered Visible, Thermal-Infrared and Elevation Stack of Mars at $\pm60^{\circ}$: What It Maps and What It Cannot}
+
+\author{Logan M Edwards}
+\affiliation{Florida Institute of Technology, OCN 4704 Remote Sensing, Melbourne, FL 32901, USA}
+\email{ledwards2024@my.fit.edu}
+
+\begin{abstract}
+Viking MDIM~2.1 visible colour, THEMIS day and night thermal-infrared mosaics and the HRSC/MOLA blended elevation
+model were co-registered on one grid spanning \pmsixty\ latitude, 86.6\% of Mars, to map impact craters, fluvial
+channels and lava flows. The THEMIS mosaics are 8-bit products stretched region by region: dusty and rocky provinces
+differ by 47.67~DN in Viking red but by $-0.19$ and $+0.02$~DN in day and night infrared, and against TES
+thermal inertia the THEMIS pair keeps only a weak local signal ($|r|\approx0.1$) while Viking colour tracks inertia
+planet-wide ($r=-0.36$). On three calibrated material labels, classes of TES inertia, thermophysical units and
+dust cover, the thermal pair adds under two points across held-out blocks, a gain resolved in accuracy and balanced
+accuracy together in 2 of 15 runs, both on one choice of class edges, and in none once map coordinates are given;
+against 100~m THEMIS inertia the night mosaic ranks the ground within 10~km tiles ($\rho\approx0.5$--0.6) but less
+closely across a whole type area ($\rho=0.44$ and 0.19). Fill depth yields 465,354 closed depressions $\ge1$~km; 63.2\% of those $\ge5$~km are
+catalogued craters, and most craters missed are degraded or breached. Of 969,822 routed channel segments 89.8\%
+lie on slopes under $2^{\circ}$. A support vector machine trained on hand-drawn polygons and scored in whole
+$15^{\circ}$ blocks it never saw reaches a balanced accuracy of 66.7\% (73.8\% overall), against 61.3\% for the nearest
+training polygon's class; the thermal bands add 1.4 to 2.0 points overall but none by balanced accuracy. Revised to
+seven classes on a third, rule-made label set, a U-Net scores 87.6\% on 237 held-out polygons, 86.6\% and 85.4\% on two
+draws of other blocks, and 49.6\% on a probability sample. No band separates the geologic map's lava contacts or traced margins at Athabasca Valles much better than chance, so lava flows are taken from that map. Three of four hypotheses are not
+supported; the fourth is: image gradients find the rims of 104 of 109 large named craters.
+\end{abstract}
+
+%% Unified Astronomy Thesaurus 6.0.0 concepts (astrothesaurus/UAT, UAT_list.json, checked 2026-11-23), written as
+%% \uat{Term}{id} with commas, as in the asteroid-belt-gradient paper (KB §69.160).
+\keywords{\uat{Mars}{1007}, \uat{Planetary surfaces}{2113}, \uat{Planetary geology}{2288}, \uat{Craters}{2282},
+\uat{Volcanism}{2174}, \uat{Remote sensing}{2191}, \uat{Astronomy image processing}{2306},
+\uat{Support vector machine}{1936}, \uat{Convolutional neural networks}{1938}, \uat{Cross-validation}{1909}}
+
+%% ====================================================================================================
+\section{Introduction} \label{sec:intro}
+
+Athabasca Valles, a young channel system south of Elysium, was read for decades as an outflow channel carved by
+water released from the Cerberus Fossae \citep{Burr2002, Plescia2003}. High-resolution imaging later showed the
+channel floor draped by a single turbulent flood of lava \citep{Jaeger2007, Jaeger2010}, and the USGS geologic map
+places it in the Late Amazonian volcanic unit \lAv\ \citep{Tanaka2014}. The case makes the question of this project
+concrete: can a co-registered visible and thermal-infrared mosaic separate lava, water and impact landforms, and how
+much of the answer comes from the thermal infrared? %% KB §14.4, §41
+
+Thermal infrared is the natural candidate. Rock and coarse debris hold heat through the night while dust cools
+quickly, so the diurnal temperature contrast follows thermal inertia, a property of particle size and induration
+\citep{Mellon2000, Fergason2006, Putzig2007}. Visible albedo also separates bright dust from dark basalt
+\citep{Ruff2002}, and topography carries the morphology of craters, channels and flow fronts. The global mosaics that
+hold each of these quantities have been available for years \citep{Archinal2003, Edwards2011, Fergason2018}, but
+they come on three different coordinate frames, and a usable stack of them is not a given.
+
+Automated mapping of Mars has mostly taken one landform at a time. Crater detection has moved from handcrafted
+image features to convolutional neural networks \citep{DeLatte2019}, which find craters in lunar elevation models
+\citep{Silburt2019} and in Mars data \citep{Lee2019}; valley networks were mapped across the planet by an algorithm
+that recognises valleys in topography, its output then edited by eye \citep{Luo2009}. Landform classes have been
+mapped without labels, from topographic attributes \citep{Bue2006}, and with a convolutional network trained on
+fifteen landforms in Context Camera images \citep{Wilhelm2020}. Here the visible, thermal-infrared and elevation
+mosaics are stacked first, and the three families are mapped from the one stack. %% KB §69.40
+
+This paper reports the stack, the landform products made from it and the tests run on them. The goals were (1) one
+co-registered stack of Viking visible colour, THEMIS day and night infrared and HRSC/MOLA topography on a single grid;
+(2) maps of the three landform families, first in a type area and then across the whole extent; (3) a test of whether
+the thermal infrared separates surfaces that visible light cannot; and (4) a score for every product against
+something it never saw. Four hypotheses were set when the project was proposed: H1, that day infrared shows
+lava-flow margins under dust that Viking misses; H2, that fluvial channels have shallower gradients than volcanic ones
+and the two separate on gradient against thermal response; H3, that the multi-band composite gives more stable
+unsupervised classes than any single input; and H4, that crater rims found from image gradients recover most of the
+141 named craters larger than 100~km. The plan that followed asked six narrower questions, Q1 to Q6, from whether
+projecting the elevation model changes slope to whether image gradients reveal unit boundaries beyond any one source;
+Section~\ref{sec:hypdisc} answers each. Each test below wrote its prediction and verdict rule into its script before it
+ran. %% KB §14.1, §47, §51.1, §69.132
+
+%% ====================================================================================================
+\section{Data} \label{sec:data}
+
+\subsection{The source mosaics}
+
+Four global or near-global products were used (Table~\ref{tab:data}). The THEMIS mosaics \citep{Christensen2004,
+Edwards2011} are single-band 8-bit display products: the night mosaic's label gives a base of 0 and a multiplier of 1,
+with no scaling to radiance or temperature, and the two mosaics were stretched independently (2nd and 98th percentiles
+of 35 and 205~DN by day, 58 and 203~DN by night over Ius Chasma). Calibrated thermal inertia cannot be derived from
+them. Viking MDIM~2.1 has every one of its 4.25 billion pixels valid, but it is not calibrated albedo either: its
+images were high-pass filtered at about 50~km to remove regional albedo and normalised so that equal slopes show equal
+contrast, and the colour product is an older colourised mosaic blended over it \citep{Archinal2003, USGS2009Viking}. The Viking bands therefore carry
+topographic shading and local albedo under an uncalibrated colour, called Viking colour here. The HRSC/MOLA blend
+\citep{Smith2001, Jaumann2007, Fergason2018} is signed 16-bit metres on a geographic grid. %% KB §3, §24.1, §69.50 (W5)
+
+\begin{table*}[t]
+\centering
+\caption{The source mosaics, as held \label{tab:data}}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lcccl}
+\hline\hline
+Product & Cell & Size (px) & Frame & Holds \\
+\hline
+Viking MDIM 2.1 colour & 231.5 m & $92{,}160\times46{,}080\times3$ & cylindrical, CM $0^{\circ}$ & visible colour, RGB \\
+THEMIS Day IR v12 & 100 m & $213{,}390\times106{,}696$ & cylindrical, CM $180^{\circ}$ & day brightness, 8-bit \\
+THEMIS Night IR v14 & 100 m & $213{,}388\times71{,}130$ & cylindrical, CM $180^{\circ}$, \pmsixty & night brightness, 8-bit \\
+HRSC/MOLA blend DEM v2 & $0.0033741^{\circ}$ & $106{,}694\times53{,}347$ & geographic, degrees & elevation, $-8.5$ to $+21.2$ km \\
+\hline
+\end{tabular}
+\par\vspace{3pt}\noindent\parbox{\textwidth}{\footnotesize Note: THEMIS 6.8--14.9~$\mu$m. All four are uncompressed and stored one scanline per block; together about 62~GB. The DEM cell is 199.99999~m on the 3,396,190~m sphere.}
+\end{table*}
+%% KB §3, §15, §28.2, §45
+
+\subsection{Reference data}
+
+Seven independent references score the products \citep{Congalton1991}. The USGS Geologic Map of Mars, SIM~3292
+\citep{Tanaka2014}, supplies 1,311 unit polygons and is the lava-flow reference. The Robbins and Hynek database
+\citep{Robbins2012}, 2020 release, holds 385,049 craters $\ge1$~km. TES thermal inertia \citep{Christensen2001, Putzig2007}, dayside and
+nightside at 20 pixels per degree, is the only calibrated thermal product. TES Lambert albedo
+\citep{Christensen2001}, from the USGS Astrogeology mosaic at 8 pixels per degree (7,410~m, values 0.06 to 0.32,
+fetched for the material-label tests), is crossed with it to give thermophysical units. Two more enter only those
+tests: the TES dust cover index \citep{Ruff2002}, as the colour map at 16 pixels per degree that Arizona State
+University serves (mars.asu.edu), and the 100~m quantitative THEMIS thermal inertia mosaic \citep{Fergason2006} of the
+USGS Astrogeology Science Center, read over the two type areas only. The IAU gazetteer \citep{Gazetteer} names
+141 craters larger than 100~km. Every IAU crater larger than 100~km matches a Robbins crater with a median centre
+offset of 1.0\% of its diameter, and the Athabasca Valles floor falls in unit \lAv\ of the geologic map, as
+published. %% KB §41, §6, §69.134
+
+\subsection{The analysis extent and the type areas}
+
+No global THEMIS night mosaic exists: coverage stops at $\pm60^{\circ}$. The analysis stack was therefore bounded at
+\pmsixty, which removes a third of the rows of a simple cylindrical grid but only 13.4\% of the surface: 86.6\% of
+Mars lies within \pmsixty. Relief inside the band equals global relief (29,754~m, Hellas Planitia to Olympus Mons); the
+polar layered deposits and ice caps, none of them a target landform, are lost. Two type areas prove methods before
+they run at \pmsixty: Ius Chasma ($271$--$286^{\circ}$E, $6$--$13^{\circ}$S), a canyon with the Louros Valles
+tributaries, and Athabasca Valles ($150$--$162^{\circ}$E, $4$--$14^{\circ}$N), the flood lava (Figures~\ref{fig:locator}
+and \ref{fig:athabasca}). %% KB §14.3, §15.4, §16, §42.1
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/10_global60_locator.png}
+\caption{The analysis extent (\pmsixty) over Viking MDIM~2.1 colour, the two type areas, and the volcanic units of the
+USGS geologic map SIM~3292 \citep{Tanaka2014} in orange, the lava-flow reference of this study. Geographic
+coordinates, centred on $0^{\circ}$E. \label{fig:locator}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{figures/15_athabasca_type_area.png}
+\caption{The Athabasca Valles type area on the 100~m stack: (A) Viking colour, (B) THEMIS night infrared, (C) THEMIS
+day infrared, (D) the HRSC/MOLA elevation model ($-4{,}495$ to $1{,}945$~m) over hillshade. The orange outline is unit
+\lAv, Late Amazonian volcanic, of SIM~3292. \label{fig:athabasca}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/pipeline.pdf}
+\caption{The processing chain. Four mosaics in three frames go onto one \pmsixty\ grid; terrain, the seven-band stack
+and the diurnal-contrast index are built on it, and closed depressions and channels are taken from the elevation model
+as candidates for review by hand, of which 3,791 of 9,287 were reviewed; the accepted ones fill the digitising classes
+(202 channels, 381 crater rims), beside 86 lava margins traced on CTX, none drawn from scratch. A support vector machine and a U-Net are
+trained on three rounds of labels (round 1: 512 hand-drawn in four classes; round 2: 971 in seven classes, proposed
+from the geologic map, the IAU names and the valley map, then reviewed; round 3, the lead: 11,921 placed by rule from
+round 2 and the reference data, Section~\ref{sec:v3}) and scored on whole $15^{\circ}$ blocks, 14 of 39 held out.
+Scores are area-weighted accuracy and \kap\ on the held-out polygons: for seven classes the lead maps on the 237
+second-round polygons, for four classes on 183, so the two lines in a box are not directly comparable. Run again
+without the two THEMIS bands, the four-class SVM changes class over 14.9\% of \pmsixty, against 1.4 points of
+held-out accuracy (Section~\ref{sec:results}). \label{fig:pipeline}}
+\end{figure*}
+%% KB §69.38 (the diagram, docs/pipeline.svg, rendered by build\make_fig_pipeline.py); scores §69.24, §69.25, §57, §66.8; boxes updated §69.155 (§69.148, §69.152)
+
+%% ====================================================================================================
+\section{Methods} \label{sec:methods}
+
+All processing ran headless through \texttt{arcpy} in ArcGIS Pro~3.7 \citep{ArcGISPro}, with GDAL \citep{GDAL} and
+NumPy \citep{Harris2020} for raster arithmetic, on a workstation with an Intel i7-8700K, 64~GB of memory and an NVIDIA
+RTX~2080~Ti; figures were drawn with Matplotlib \citep{Hunter2007} or exported from the project's map layouts. Every
+product and figure has a script that regenerates it \citep{Edwards2026data}. Figure~\ref{fig:pipeline} outlines the
+chain from the source mosaics to the maps. %% KB §2.1, §2.4, §12.1, §69.38
+
+\subsection{Co-registration on one grid}
+
+The four sources span three frames: THEMIS on a central meridian of $180^{\circ}$ (longitudes $0$--$360^{\circ}$E),
+Viking on $0^{\circ}$ ($-180$ to $180^{\circ}$E), and the DEM in geographic degrees. A THEMIS window read at face value
+lands half a planet away, and elevation derivatives computed on the degree grid carry an undefined vertical factor. A
+global Composite Bands run on the unharmonised sources was cancelled four times by 13 September (and a fifth time on 24
+September); projected first and bounded to the type area, the same composite took 8.8~s. %% KB §4, §8, §18
+
+The common grid is read from the night mosaic itself: equidistant cylindrical, central meridian $180^{\circ}$, sphere
+radius 3,396,190~m \citep{Archinal2018}, at 100~m (G100, $213{,}388\times71{,}130$, 15.18 billion pixels) and as its
+exact $2\times2$ aggregation at 200~m (G200, $106{,}694\times35{,}565$). The day mosaic sits on the night grid at an
+offset of exactly $+1$ and $+17{,}783$ pixels, so neither THEMIS mosaic is ever resampled. The DEM cell is
+199.99999~m on this sphere, so a nearest-neighbour warp to G200 reproduces 262,144 of 262,144 sampled source pixels
+exactly, where a cubic warp alters 36\% of them by up to 28~m; terrain is therefore computed on G200 and imagery on
+G100. Slope, aspect and hillshade are computed by Horn's method \citep{Horn1981} in metres on the projected grid, which removes the vertical-factor
+warning of the degree-grid products. %% KB §28.1, §28.2, §20
+
+The DEM's last column proved defective (nodata in 24,335 rows and wrong values elsewhere; the file also ends 0.46
+pixel short of $+180^{\circ}$), which painted a 2~km stripe of spurious classes along $180^{\circ}$. It was replaced
+by the mean of its two neighbours and the affected products were recomputed over that column only. %% KB §54
+
+\subsection{The classification stack}
+
+The seven-band stack for classification is on G200 with 97.33\% of pixels valid in every band: Viking R, G and B
+(bilinear from 231.5~m), THEMIS night and day infrared ($2\times2$ averages on their own grid), slope in degrees, and
+local relief in a $9\times9$ window (1.8~km). Every band is stretched from its 1st and 99th percentiles over \pmsixty\
+to 1--255. Elevation itself is excluded: a raw elevation band beside 8-bit bands dominates any distance-based classifier,
+and an earlier map built with one was 62\% reproducible from elevation alone. The Viking bands still carry its
+shading (Section~\ref{sec:data}). %% KB §31.2, §30.3, §14.2, §69.50 (W5)
+
+\subsection{The diurnal-contrast index}
+
+Since calibrated inertia is unavailable, a relative index was formed: each THEMIS band is scaled by its own 2nd and
+98th percentiles to $[0,1]$ and night is subtracted from day, giving a dimensionless value in $[-1,1]$ that is high for
+a large diurnal swing (dust-like) and low for a damped one (rock and coarse debris). It is valid only within the area
+over which it was stretched. Over Ius Chasma its mean is $+0.0757$ (s.d.\ 0.279), and it is nearly independent of
+topography ($r=+0.108$ with elevation, $-0.248$ with slope). %% KB §24.2, §24.3
+
+\subsection{Object-based classes at the type area} \label{sec:segments}
+
+The first maps of the type area were unsupervised, and classifying pixel by pixel leaves speckle. It was measured over
+one window across the wall and plateau of Ius Chasma by two numbers: the share of pixels with a four-neighbour of
+another class, and the mean run, the horizontal distance to a change of class. Per pixel, 43.13\% of pixels lie on a
+class boundary and the mean run is 5.0 pixels. Grouping pixels into mean-shift segments \citep{Comaniciu2002} before
+clustering removes speckle only if the classifier works on the segments rather than on their pixels, and then by an
+amount set almost wholly by the detail of the segmentation (Figure~\ref{fig:segsweep}). At the finest setting
+(spectral and spatial detail 20 of 20, segments of at least 5 pixels) boundary pixels fall only to 35.22\%, with a mean
+run of 6.9 pixels. At 14, 14 and 30 pixels they fall to 12.99\%, with a run of 18.6 pixels, about 1.9~km. At 9, 9
+and 80 pixels they fall to 6.36\%, with a run of 37.3 pixels or 3.7~km, and the plateau becomes one unit. The middle
+setting was adopted, because its run sits just above the 1~km that ten 100~m pixels resolve; the nine classes it gives
+are the object-based classes used below. Coarser segments cost more time, not less, and at this setting the
+\pmsixty\ stack, 411 times the type area's pixels, would take days, so object-based classification is a type-area
+technique in this study and the \pmsixty\ maps are classified per pixel or by the U-Net. %% KB §23.1, §23.2, §23.5, §23.6
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/ius_segmentation_sweep.png}
+\caption{One window on the wall of Ius Chasma classified four ways, over shaded relief; colours are class numbers and
+do not correspond between panels. The share of pixels on a class boundary falls from 43.1\% per pixel to 35.2\%, 13.0\%
+and 6.4\% as the segmentation is made coarser; the lower left setting was adopted. \label{fig:segsweep}}
+\end{figure*}
+
+\subsection{Closed depressions and channels}
+
+The \texttt{Fill} operation \citep{Jenson1988} floods every closed depression, which is what a fresh crater is
+topographically, so fill depth is a crater detector. A depression is kept if it is deeper than 20~m, at least 1~km
+across (about ten 100~m pixels, the resolving rule used throughout), no more than twice as long as wide, and fills at
+least 0.55 of its bounding box. The thresholds were tuned on two named craters near Ius Chasma: Perrotin (82.8~km) is
+found at 77.0~km ($-7.1\%$) and ranks first of 1,321 candidates; Oudemans (124.2~km) is missed, because it is breached
+into the canyon and its lowest rim point lies 33~m below its floor (Figure~\ref{fig:craterlimit}). Across \pmsixty\
+the detector runs at two scales: the whole extent at 1.6~km for basins $\ge20$~km, and 8,192-pixel tiles of G200 with a
+1,024-pixel (205~km) halo for depressions $\ge1$~km. %% KB §26.2, §26.3, §26.4, §28.6
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/crater_limit.png}
+\caption{The closed-depression detector on the two named craters it was tuned on. Grey, the HRSC/MOLA elevation; in
+colour, every closed depression deeper than 20~m by its depth below the filled surface; dashed, the IAU rim. Perrotin
+is a closed basin and is found at 77.0~km; Oudemans is breached into the canyon, its lowest rim point 33~m below its
+floor, so filling leaves it empty and the detector cannot see it. \label{fig:craterlimit}}
+\end{figure*}
+%% KB §26.3, §69.50; build\make_fig_crater_limit.py
+
+Channel centrelines come from D8 flow routing on the filled surface \citep{OCallaghan1984, Jenson1988} with a 5,000-cell (50~km$^2$)
+accumulation threshold, ordered after \citet{Strahler1957}. Because \texttt{Fill} turns closed basins into synthetic
+lakes, only stream cells where the fill raised the surface by at most 1~m are kept. %% KB §25.1, §25.2
+
+\subsection{Supervised classification and its score}
+
+Five hundred and twelve polygons were drawn by hand in four landform classes across the planet: 302 Crater, 44 steep or
+windy hills, 44 lava tube and 122 Normal Ground. Clipped to \pmsixty, they were split by whole $15^{\circ}\times15^{\circ}$
+blocks (14 of 39 blocks held out) into 329 training and 183 held-out polygons (Figure~\ref{fig:split}), each polygon whole and assigned to the
+block holding its centre \citep{Roberts2017}; one held-out polygon overlaps a training one by 51.5~km$^2$ across a
+block edge. A support vector machine \citep{Cortes1995} was trained on the
+training polygons (1,000 samples per class) and applied to all of \pmsixty\ at 200~m in 21 tiles of 16,384 pixels.
+%% KB §29.2, §31.3, §54.3, §68.2, §68.5
+
+An audit of the 512 labels then revised the scheme to seven classes: Crater narrowed to impact craters, volcanic
+plains drawn as Normal Ground, and three new classes, volcanic edifice, apron and fluvial channel. Proposals for each
+label and new polygons for the new classes were built from the geologic map, the Robbins database, the IAU names, the
+elevation model and the valley map of \citet{Alemanno2018}. Every relabel, check and edifice outline was reviewed by
+eye; the apron and fluvial-strip proposals were screened by a rule written before it ran.
+On 80 of those proposals, 30 the rule accepted and 10 it rejected in each class, shown on Context Camera images without the
+rule's verdict, an automated reading accepted all 27 rule-accepted fluvial strips it decided and 20 of 26 apron pieces
+(77\%, 58--89\%), and accepted 4 of 6 and 6 of 8 of the rule's rejects: the screen erred toward strictness. Five
+of the apron rejects it accepted are the flat fan-shaped deposits of Arsia and Pavonis Montes, which a slope test
+cannot keep; the third label set admits them by unit, not slope, a net 106 more apron labels. %% KB §69.55, §69.56 (D34)
+The result, 971 labels, keeps
+the same 14 held-out blocks (734 training and 237 held-out polygons; the training labels now lie in 129 blocks, not 25,
+Figure~\ref{fig:split}), and a support vector machine and a U-Net were
+retrained on it exactly as before. A rule was written before the run for the seven-class map to replace the
+four-class one: on the same v2 held-out polygons, (a) its accuracy and \kap\ on the ground both maps can name (v2
+classes 1--4) at least the four-class map's, (b) each new class with a user's accuracy above its share of the
+held-out area, and (c) Crater, hills and Normal Ground each losing under 5 points of producer's accuracy.
+%% KB §68.1--§68.4, §69.2, §69.8
+
+A third label set tests whether more and smaller training polygons help. Every seven-class polygon over
+1,500~km$^2$ or wider than 1\textdegree{} was cut on a 0.5\textdegree{} grid, each piece kept only if it passed a
+written screen for its class, and polygons were added from the crater catalogue, the geologic map and the elevation
+model, by rule and not by eye, giving 10,269 training and 1,652 held-out polygons in the same 14 blocks
+(Figure~\ref{fig:labelsv3}; the rules in full, Appendix~\ref{app:rules}). The models
+were retrained on them; the U-Net's validation loss was unsteady, and the epoch with the lowest, the 19th of 30, was kept.
+The loss rose far late in most of the later retrainings that kept the added polygons, but not in all: on the added
+polygons alone it peaked at 3.51, and in a second training on the same labels at 2.09 where the first reached 23.25,
+so the rise belongs to a training and not to the labels. Each kept its epoch of lowest loss; trained on the cut pieces
+alone, like every earlier U-Net, the loss did not rise. %% KB §69.84, §69.86, §69.88, §69.90, §69.93, §69.96, §69.106
+Each new map is scored on the 237 held-out polygons, the like-for-like comparison, and on the 1,652. A rule written
+before the runs recommends a new map over its predecessor only if on both sets its balanced accuracy and \kap\ are at
+least as high, no class loses 5 points or more of producer's accuracy on the 237 polygons and, for the U-Net, volcanic
+edifice covers no more of \pmsixty. %% KB §69.49, §69.76
+
+
+The lead U-Net maps volcanic edifice on 18.0\% of \pmsixty, where the geologic map's edifice units cover 1.1\%. Measured
+before anything was changed, the extra edifice is flat, uncratered plains: off the edifice, apron and landslide units,
+96.0\% of the 3.2~km cells the map calls edifice have relief of 150~m or less and 63.6\% pass the third label set's own
+test for Normal Ground. One retraining was set against that fault. New Normal Ground squares were placed by the third
+label set's rule for such a square, unchanged, with one condition added: every cell at least half volcanic edifice on
+the published map. Up to 8 went into a block, none into the 14 held-out blocks or into the 14 blocks of the first
+other draw, which serve here as validation blocks; 420 squares in 89 blocks were kept, placed by rule and looked at by
+no one. The model was trained on that draw's 9,366 training polygons and the 420 squares, with every setting of the
+script unchanged, so the draw's own model is its control on the validation blocks. One setting is not the script's:
+the training tool finds a learning rate for itself at the start of each training. Five predictions and the rule for
+reading them were written before the squares were drawn (Appendix~\ref{app:predictions}). %% KB §69.108, §69.125
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/block_split.png}
+\caption{The held-out split. Top: the 512 four-class labels, 329 for training in 25 blocks of $15^{\circ}$ (grey) and 183
+held out in 14 (blue). Bottom: the 971 seven-class labels, 734 for training in 129 blocks and 237 held out in the same
+14. Each dot is one label in its class's map colour; held-out labels are ringed. Geographic coordinates, centred on
+$0^{\circ}$E. \label{fig:split}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/20_labels_v3.png}
+\caption{The third label set, on which both lead maps were trained. (A) Its 11,921 polygons over \pmsixty, held-out
+polygons outlined in black: pieces of the seven-class polygons that passed their class's screen, and new polygons
+placed by rule, among them Crater discs at catalogued rims, fluvial strips along the mapped valleys, squares of
+smooth uncratered Normal Ground and of edifice and apron units, and troughs in the named catenae. (B) Tharsis from
+$135^{\circ}$ to $75^{\circ}$W, $10^{\circ}$S to $10^{\circ}$N: volcanic edifice and apron as large polygons cut into
+pieces by the $0.5^{\circ}$ grid, beside small squares of Normal Ground and the lava tube and hills labels of the
+chasmata. Placed by written rules (Appendix~\ref{app:rules}), not drawn by eye; Table~\ref{tab:rules} counts them
+by class. \label{fig:labelsv3}}
+\end{figure*}
+%% KB §31.3, §69.8, §69.41; build\make_block_split.py, make_fig_block_split.py
+
+Accuracy is the area-weighted (by $\cos$ latitude) share of held-out polygon area given its own class, with Cohen's
+\kap\ \citep{Cohen1960} and per-class producer's and user's accuracy \citep{Congalton1991}. Because one class dominates
+the held-out area, each map is also given its balanced accuracy (the mean producer's accuracy; \citealt{Brodersen2010}), the mean of the
+per-class F1 scores, and its disagreement split into quantity (the wrong amount of a class) and allocation (the right
+amount in the wrong place) after \citet{Pontius2011}. Five baselines accompany
+the scores: one class everywhere (58.6\% on the held-out set); the class of the nearest training polygon, geography
+alone; a Gaussian maximum-likelihood classifier on elevation and latitude alone, trained on the same polygons; the
+share of the map that elevation alone reproduces (each 500~m bin given its majority class); and the share of named
+craters $\ge5$~km labelled Crater inside $0.7R$ against a ring at $1.5$--$2.5R$. A majority filter removes speckle; its window was set from the resolving rule (about
+2~km) rather than from the score, because every score rises with every window when the labelled polygons are large.
+%% KB §31.3, §30.1, §32.2, §57, §69.35, §69.50 (A3 (b))
+
+\subsection{Deep learning}
+
+Two models were trained on the training blocks only and scored on the same held-out polygons. A RetinaNet detector
+\citep{Lin2017} with a ResNet-50 backbone \citep{He2016} was trained on 3,622 chips of $256\times256\times7$ pixels
+(stride 128) holding 5,293 boxes; its score is per polygon, recall being the share of held-out polygons at least half
+covered by boxes of their own class. A U-Net \citep{Ronneberger2015} with a ResNet-34 backbone, class balancing and
+unlabelled ground ignored in the loss, was trained for 30 epochs on the same chips as pixel labels, in batches of 8
+with 10\% of the chips held back for validation and the backbone unfrozen, applied to all of
+\pmsixty\ in 243 tiles of 4,096 pixels with a 256-pixel margin, and scored with the same code as the support vector
+machine. Because the classification tool works internally in 256-pixel tiles, each predicted with 64 pixels of
+padding, the U-Net was run a second time on a grid
+offset by 128 pixels, and each pixel was taken from the pass that places it farther from a tile edge. Both models used
+the Deep Learning Libraries of ArcGIS Pro, built on PyTorch \citep{Paszke2019}. %% KB §50.2, §51.3, §66.1, §66.6, §66.7, §66.8
+
+\subsection{Uncertainty}
+
+Intervals are 95\% paired bootstrap intervals \citep{Efron1993} over whole held-out polygons (1,000 resamples), over
+contacts for the flow-margin test and over 50~km cells for the channel test, so that spatially correlated pixels are
+never treated as independent. Polygons in one held-out block share its geology and its errors, so the map scores are
+also given with block intervals \citep{Kunsch1989}, which resample the 14 held-out blocks (10,000 resamples, every map on the same
+draw). %% KB §69.44
+
+\subsection{Predictions, checks and what repeats} \label{sec:honest}
+
+Three habits kept the scores from being read to fit. First, a run whose result could be read more than one way had
+its predictions, and any rule for choosing between maps, written into its script before it ran; each is reported held
+or not held, and Appendix~\ref{app:predictions} lists those behind the lead maps. Second, a scoring script writes
+nothing unless it first reproduces what is already known: every map it reads must give the accuracy and \kap\ of its
+own earlier log within 0.001. Each such check was itself shown able to fail. Before the third label set's maps
+existed, the script that judges them was run end to end on earlier maps standing in for them, and then again with a
+stand-in rolled half a planet in longitude; the rolled map scored 0.1066 and the script refused it. That rehearsal
+also found a fault that would have lost the real result, a crash while the finished numbers were being written.
+%% KB §69.76
+
+Third, what a rerun would give is known for each kind of number. Every random draw the scripts make is seeded, so
+the splits, the label sets, every score of a map on disk and every bootstrap interval repeat exactly. The training
+tools take no seed. The support vector machine repeats all the same: two trainings on one block gave identical
+classifier files and maps with none of 18,160,923 pixels different. Random Trees, used only in a superseded
+type-area map, does not: two trainings differ on 5.0\% of the pixels. The U-Net does not repeat either, and how far
+it moves was measured by training the lead model a second time (Section~\ref{sec:v3}): the two trainings score within
+0.74 and 0.87 points of each other and differ on 26.8\% of the ground, so a U-Net's score is firmer than its map. The
+trained models are kept, and a map is re-made from its saved model, not by retraining. %% KB §2.6, §69.50, §69.106
+
+The retrainings that test one change at a time (other held-out blocks, no thermal bands, the two halves of the
+third label set, a second training) do not classify all of \pmsixty. Each classifies windows only: the extent of a
+held-out block's polygons with a 25~km margin, in one pass, where the lead map is the two-pass mosaic. So that the
+comparison is like for like, the lead model was run over the same windows the same way. That window map matches the
+lead map on a share of 0.8946 of the pixels and gives its scores (87.54\% against 87.62\% on the 237 polygons), a
+chip grid at another phase changing single pixels and not the score; every retraining is compared with it and not
+with the mosaic. %% KB §69.82, §69.83
+
+\subsection{Who judged what} \label{sec:who}
+
+Three kinds of judgement enter the results, and they are kept apart. The author drew the 512 four-class polygons,
+reviewed the proposals of the seven-class scheme, and reviewed 3,791 of the 9,287 type-area candidates as accept,
+reject or unsure (Figure~\ref{fig:review}). Written rules, fixed before they ran, screened the apron and fluvial proposals of the second label
+set and placed every polygon of the third (Appendix~\ref{app:rules}); no one looked at those rows to accept them.
+The rest was read by an automated process: the remaining candidate channels at Athabasca Valles and the origin of each accepted channel, the lava
+margins traced on the Context Camera mosaic, the probability sample of Section~\ref{sec:sample}, and six edifice
+polygons outside Tharsis. %% KB §69.33, §69.55, §69.105
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/14_validation.png}
+\caption{The type-area candidates as reviewed, over the 100~m hillshade: accepted, rejected, unsure or not reviewed,
+with the crater database's craters of at least 1~km \citep{Robbins2012} as dots and, at Athabasca Valles, the lava
+margins traced on Context Camera images. At Ius Chasma 94 channels were accepted and 80 rejected of 2,610, and 168
+depressions accepted and 1,476 rejected of 1,685; at Athabasca Valles 108 and 290 of 3,283 channels, 200 of them
+decided by the automated reading, which accepted 3, and 213 and 1,475 of 1,709 depressions. No feature the
+detectors missed was drawn in, so the review measures precision and not recall. \label{fig:review}}
+\end{figure*}
+
+Each of the automated readings was given a check, registered before it began, and the checks are reported whether
+or not they passed. The process read candidates from contact sheets that show each one in four panels at 100~m (local relief,
+a hillshade, Viking colour and day infrared) with no review field, index or slope shown. Blind on 48 candidates the
+author had already judged, it agreed with the author at chance (46.5\%, \kap\,0.08), so the candidate review stayed
+the author's. On the hidden calibration points of the probability sample, 35 points inside the author's own
+polygons, it scored 66.7\%, \kap\,0.60, under the gate set for it. Its channel review and its channel origins failed
+their repeat checks as well. At the author's decision those readings are in the data all the same, each row marked
+as automated, and no decision of the author's is overwritten by one; the paper gives each with its measured
+agreement and says so wherever a number rests on them. The traced margins were read a second time by the
+same process, blind to the confidence it had first given each line, and that second reading kept 56 of 85; no one
+else has checked them. %% KB §69.51, §69.52, §69.53, §69.55, §69.105
+
+%% ====================================================================================================
+\section{Results} \label{sec:results}
+
+\subsection{The mosaic and the case for fusion}
+
+Figure~\ref{fig:mosaic} shows the four layers on the common grid. Over Ius Chasma all five bands are valid on 100\% of
+pixels, and their correlations (Table~\ref{tab:corr}) give the measured case for the fusion: the three Viking bands are
+one dimension, day infrared is anticorrelated with visible ($r\approx-0.49$; bright dust is cool by day), and night
+infrared is the most independent band. The effective dimensionality is about three. At Athabasca Valles the pattern
+repeats (night $|r|\le0.15$ against every band). At \pmsixty\ the registration was confirmed between Viking red and day
+infrared: the strongest correlation within $\pm19$~km lies at zero shift ($r=-0.147$), and none survives a
+$180^{\circ}$ roll. %% KB §18.3, §42.1, §31.2
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/08_global60_mosaic.png}
+\caption{The co-registered mosaic at \pmsixty, drawn from the 200~m stack: (A) Viking visible colour, (B) THEMIS day
+infrared, (C) THEMIS night infrared, (D) HRSC/MOLA topography over hillshade. Both THEMIS panels look nearly uniform at
+this scale because the mosaics are contrast-stretched region by region (Section~\ref{sec:thermal}). \label{fig:mosaic}}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Band correlation over Ius Chasma ($8{,}891\times4{,}150$ pixels at 100~m) \label{tab:corr}}
+\small
+\begin{tabular}{lccccc}
+\hline\hline
+ & R & G & B & Day & Night \\
+\hline
+Viking R & 1 & 0.960 & 0.925 & $-0.486$ & $-0.121$ \\
+Viking G & & 1 & 0.993 & $-0.496$ & $-0.085$ \\
+Viking B & & & 1 & $-0.488$ & $-0.068$ \\
+Day IR & & & & 1 & 0.105 \\
+Night IR & & & & & 1 \\
+\hline
+\end{tabular}
+\end{table}
+%% KB §18.1, §18.3
+
+\subsection{What the thermal pair can and cannot do} \label{sec:thermal}
+
+Inside one area the diurnal-contrast index behaves as a material signal should. On the object-based classes of Ius
+Chasma (Section~\ref{sec:segments}), the steep canyon wall (mean slope $21.5^{\circ}$) and the mantled chasma floor ($17.0^{\circ}$) are the two
+steepest units, yet differ by 0.46 in the index at opposite signs, and fresh crater ejecta come out damped against the
+plateau (Figure~\ref{fig:iusindex}). The nine classes run from $-0.467$ on wall outcrop (2.6\% of the window) and
+$-0.443$ on the lower wall and floor bedrock (3.8\%) to $+0.202$ on the dust-mantled plateau, which is 43.4\% of the
+window, and $+0.261$ on the highest ground (3.4\%). The order is what the canyon's materials would give, rock damped
+and mantle swinging, and slope does not produce it: the index correlates with slope at $-0.248$, and the wall and the
+floor take opposite signs at nearly one steepness. That is as far as the evidence goes. Nothing calibrated resolves
+these units, and at the 3~km the Thermal Emission Spectrometer does resolve, the index does not follow inertia in
+this window (below). %% KB §24.3, §42.4
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.68\textwidth]{figures/ius_thermal_contrast.png}
+\caption{The diurnal-contrast index at Ius Chasma. (A) The index, red for a large day--night swing and blue for a damped
+one. (B) Its mean in each of the nine object-based classes, with the class's share of the window. (C) The class means
+against mean slope: the two steepest classes, at $21.5^{\circ}$ and $17.0^{\circ}$ mean slope, lie 0.46 apart in the index at opposite
+signs. A relative index from 8-bit values, not calibrated thermal inertia. \label{fig:iusindex}}
+\end{figure*}
+
+Across \pmsixty\ the signal does not survive (Figure~\ref{fig:provinces}). Over seven provinces whose thermal-inertia
+contrast is well known \citep{Mellon2000, Putzig2007}, the dusty group (Arabia Terra, Amazonis, Tharsis) and the rocky group (Syrtis Major, Acidalia,
+Hellas floor, Valles Marineris) differ in the index by $-0.0009$, against a scatter of 0.13 to 0.23 inside each
+province. The sources show why: every province reproduces the mosaic-wide THEMIS mean and spread
+($125.75\pm34.36$~DN by day), so dusty and rocky provinces differ by $-0.19$~DN by day and $+0.02$~DN by night, while
+Viking red, which is not stretched that way, separates them by 47.67~DN. TES measures a fivefold contrast between the
+same groups (dayside medians of 45 and 246 tiu). The THEMIS DN are local contrast, not radiance. %% KB §28.10, §41
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/global60_thermal.png}
+\caption{(A) The diurnal-contrast index over seven provinces: dusty and rocky provinces differ by $-0.0009$. (B) The
+source DN of four provinces: the THEMIS mosaics repeat the mosaic-wide mean and spread everywhere, while Viking red
+keeps a 47.67~DN difference. \label{fig:provinces}}
+\end{figure*}
+
+Calibrated inertia agrees (Figure~\ref{fig:tes}). Averaged into TES cells ($\sim3$~km), Viking red tracks log thermal
+inertia across \pmsixty\ ($r=-0.31$ dayside, $-0.36$ nightside), much less within a $15^{\circ}$ block (median
+$-0.06$, $-0.10$): a regional signal, the dust provinces. Night infrared and the index carry a weak local signal in the
+physical direction (median within-block $r=+0.11$ and $-0.08$ against nightside inertia, quartiles of one sign) that
+vanishes planet-wide, as region-by-region stretching predicts; day infrared carries none. In the type areas the index
+tracks nightside inertia weakly at Ius ($r=-0.22$) and not at all at Athabasca ($-0.01$), where Viking colour does
+($-0.64$). The prediction that the index would track inertia clearly in both windows fails. %% KB §43.1, §42.4
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/tes_check.png}
+\caption{Correlation of each \pmsixty\ layer with log TES nightside thermal inertia \citep{Putzig2007} in measured
+cells ($\sim3$~km): across the whole extent (blue) and the median within $15^{\circ}$ blocks with its interquartile
+range (orange). \label{fig:tes}}
+\end{figure}
+
+A smaller block does not uncover a stronger signal (Figure~\ref{fig:tesscale}). In blocks of 15, 10, 5, 2, 1 and
+$0.5^{\circ}$ the pooled within-block correlation of night infrared with log nightside inertia rises from $+0.089$ at
+$15^{\circ}$ to $+0.116$ at $2^{\circ}$ and falls to $+0.032$ at $0.5^{\circ}$; the index goes from $-0.067$ to
+$-0.092$ and back to $-0.030$. The prediction written before the run, $|r|$ of 0.15--0.2 at $5^{\circ}$, failed.
+Viking red shrinks steadily with the block, from $-0.125$ to $-0.006$, as a regional signal should. With each layer
+shifted $180^{\circ}$ in longitude the pooled correlation stays within 0.021 of zero at every size. Below $2^{\circ}$
+a block holds few TES cells (100 at $0.5^{\circ}$) and a narrower range of inertia, so whether the THEMIS mosaics track
+inertia below about 100~km cannot be tested with TES. %% KB §69.29, §69.30; D38
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/tes_block_scale.png}
+\caption{The correlation with log TES nightside thermal inertia against block size. Left: the pooled within-block
+correlation, the physical direction up (night infrared positive, the index and Viking red negative), and in grey the
+same with each layer shifted $180^{\circ}$ in longitude. Right: the share of blocks whose correlation has the physical
+sign. \label{fig:tesscale}}
+\end{figure*}
+
+Mapped block by block at $5^{\circ}$, the weak signal is nearly everywhere and of one sign
+(Figure~\ref{fig:tesblocks}). All 1,728 blocks of \pmsixty\ hold enough measured TES cells; night infrared has the
+physical sign in 97\% of them and the index in 93\%. The pair tracks inertia best on high-inertia southern ground, the
+cratered highlands and the row of Valles Marineris, and least on the dusty northern provinces, where the few
+opposite-sign blocks lie. A block's signed correlation rises with its mean log inertia (rank correlation $+0.25$ for
+night infrared, $+0.31$ for the index) and the median is higher in the south than in the north ($+0.141$ against
+$+0.094$, and $+0.134$ against $+0.067$). A wider range of inertia inside a block does not explain it, the rank
+correlation with the block's spread being slightly negative ($-0.13$, $-0.16$). One reading, not tested, is that a
+dust mantle evens out both the night temperature and its relation to inertia. Viking red does the reverse, its
+within-block signal lying in the north ($+0.071$ against $+0.029$). The two type areas sit at the two ends: along the
+row of Ius Chasma night infrared reaches $+0.31$ to $+0.48$ and the index $-0.18$ to $-0.31$, among the strongest on
+the planet, while over Athabasca Valles they are $+0.06$ to $+0.16$ and $-0.12$ to $+0.02$ and Viking red reaches
+$-0.65$. One block's value rests on about 10,000 strongly autocorrelated cells, so the pattern can be read and a single
+block cannot. %% KB §69.29, §69.30
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/18_t3_tes_blocks.png}
+\caption{The correlation with log TES nightside thermal inertia in each $5^{\circ}$ block of \pmsixty: (A) night
+infrared, (B) the diurnal-contrast index. Blue is the physical direction on both panels (night infrared positive,
+the index negative), red the opposite, grey none. Black outlines, the two type areas. \label{fig:tesblocks}}
+\end{figure*}
+
+\subsection{Craters} \label{sec:craters}
+
+The basin pass finds 217,622 closed depressions at 1.6~km in 48~s, 5,144 of them $\ge20$~km, including Hellas
+(2,697~km across, 7,857~m deep), Utopia (2,093~km) and Isidis (1,026~km). Of the 117 named IAU craters $\ge100$~km
+inside $\pm58^{\circ}$, 88 (75\%) have a closed depression near their centre and 79 (68\%) one whose diameter is within
+50\%; on those the median diameter error is $+2.2\%$ (10th and 90th percentiles $-12.6\%$ and $+20.8\%$)
+(Figure~\ref{fig:basins}). H4 named image gradients, not fill depth, so it was tested as written as well: around each of
+the 117 craters the mean gradient of an input in rings 0.05 crater radii wide, a rim found when the strongest ring
+between 0.5 and 1.5 radii lies at 0.8 to 1.2 and stands out from the rings inside and outside it by more than at
+95\% of 1,000 rings of the same sizes placed at random, so that chance is under 5\%. On the 109 craters with the
+whole ring in the stack, the gradient of the five spectral bands together finds 104 (95.4\%, chance 4.7\%), its rim
+peaks at a median 0.975 radii; each Viking band finds 101, day infrared 103, slope 104, and night infrared only 38.
+H4 holds as stated, and image gradients find rims that fill depth misses because a breached crater's walls still
+shade. They do so largely through topography: the Viking mosaic was normalised so equal slopes show equal contrast,
+day infrared carries the heating of sunward slopes, and the least topographic band, night infrared, finds a third.
+Below 100~km the same rule on 400 Robbins craters drawn at random per size bin finds 62.3\% of the rims of 20--30~km
+craters, 77.3\% at 30--50~km and 79.4\% at 50--100~km, against 4.3 to 4.7\% by chance; slope finds more below 50~km (75.7 and 81.5\%) and about as many at 50--100~km (77.0\%),
+night infrared 26.4 to 34.6\%, and the misses are the degraded rims, found at 52 to 69\% where the freshest are found
+at 85 to 100\%. The basins follow the dichotomy: they crowd
+the southern highlands and Arabia Terra and thin out over Tharsis, Elysium and the northern plains, as the cratering
+record does. A red ring with no blue symbol inside it is a named crater the pass missed, most of them degraded or
+breached. %% KB §28.11, §69.132, §69.140
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/07_global60_basins.png}
+\caption{The 5,144 closed depressions of at least 20~km from the basin pass over \pmsixty, sized by diameter, on
+shaded relief; red rings, the IAU named craters larger than 100~km. Candidates, not a crater count.
+\label{fig:basins}}
+\end{figure*}
+
+The fine pass at 200~m, 11~h on the workstation, yields 465,354 closed depressions $\ge1$~km with clean tile seams
+(density across seams 0.990 and 0.979 of mid-tile). Against Robbins (Figure~\ref{fig:robbins}), a candidate matches if
+its centre lies within half the catalogued diameter and its diameter within a factor of two; a chance baseline shifts
+every candidate east by three of its own diameters. Each set is cut at the minimum diameter only where it is scored:
+recall counts catalogued craters $\ge D$ matched by any depression, precision depressions $\ge D$ matching any
+catalogued crater. Precision rises from 15.3\% at $\ge1$~km to 63.2\% at $\ge5$~km and 87.4\% at $\ge20$~km, against
+chance below 14\% at every size. Recall levels off near one half (52.4\% at $\ge5$~km), and the catalogue's own
+degradation states \citep{Robbins2012} show why: from the most degraded rims to the freshest, 38.4, 49.2, 71.7 and
+83.1\% of craters $\ge5$~km are found, and fresh rims $\ge10$~km 90--100\%; craters whose rim is only partly traced
+are found at 41.3\%, against 63.9\% for full rims. Breached and degraded craters are not closed. In the type areas
+the same rule gives a precision of 11\% (Ius) and 13\% (Athabasca) at $\ge1$~km. %% KB §53.4, §54.4, §42.3, §69.45, §69.47; logs\crater_recall_by_state.json
+
+The size-frequency distributions say the same in one picture (Figure~\ref{fig:sfd}). Counted cumulatively at
+$\sqrt{2}$ steps of diameter, the 465,354 closed depressions outnumber the 352,796 catalogued craters by 1.32 at
+1~km and 1.20 at 2~km, cross them near 2.8~km (0.99) and fall to 0.81 at 4~km and 0.68 at 5.7~km; from 8 to 128~km
+the ratio stays between 0.52 and 0.60. The cumulative slope from 1 to 5~km is $-1.73$ for the depressions against
+$-1.36$ for the catalogue, and from 5 to 50~km $-1.42$ against $-1.32$. Both predictions written before the count
+held: a ratio above 1 at 1~km that crosses between 2 and 5~km and lies in 0.45--0.80 from 10 to 100~km, and a slope
+steeper than the catalogue's by 0.37 below 5~km and within 0.10 of it above. The detector over-counts small
+depressions that are not craters, and above about 5~km its distribution has the catalogue's shape at about half its
+height: it finds about half of the craters at every size, which is the recall of Figure~\ref{fig:robbins} seen as a
+distribution. In the type areas the review's precision rises with diameter, from 5.5\% at 1--2~km to 38.9\% at
+5--10~km at Ius Chasma and from 7.2\% to 72.2\% at Athabasca Valles, and the accepted rims of 5~km and more are 33 of
+the catalogue's 52 in the Ius window and 32 of 60 at Athabasca. %% KB §69.35 (A10)
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/depressions_vs_robbins.png}
+\caption{The 465,354 closed depressions $\ge1$~km against the Robbins and Hynek crater database
+\citep{Robbins2012} by minimum diameter: (A) precision, (B) recall, each beside a chance baseline made by shifting
+every candidate three of its diameters east; each set is cut at the minimum diameter only where it is scored.
+\label{fig:robbins}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.94\textwidth]{figures/crater_sfd.png}
+\caption{Cumulative size-frequency distributions: craters of at least diameter $D$ per km$^2$, over \pmsixty\ and in
+the two type areas. Orange, the closed depressions; blue, the crater database \citep{Robbins2012}; green, the
+depressions accepted in the review. \label{fig:sfd}}
+\end{figure*}
+
+Mapped by density (Figure~\ref{fig:depmaps}), the small candidates do not follow the craters: per 0.5$^{\circ}$ cell their log density correlates
+with that of Robbins at $r=-0.11$, nearly flat across latitude bands while Robbins doubles, and their pattern shows
+north--south stripes where the HRSC/MOLA blend is sharpest. Below about 5~km the detector maps the elevation model's
+resolution as much as the craters. Relative crater density per geologic unit, which needs no detector, ranks the units
+as expected: on \lAv\ Robbins counts 1,122 craters $\ge1$~km per $10^6$~km$^2$, against 1,760 and 2,183 on the older
+units of the Athabasca window; the detector reverses the order (4,966 on \lAv) by counting non-crater pits on flat lava.
+These densities are relative and are not converted to ages \citep{Hartmann2005}. %% KB §53.6, §42.2
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/11_global60_depressions.png}
+\caption{Closed depressions of at least 1~km in the 200~m elevation model (top, 465,354) and craters of at least 1~km
+in the crater database \citep{Robbins2012} (bottom, 352,796), counted per 0.5$^{\circ}$ cell of true area, per
+$10^4$~km$^2$. The detector's density does not follow the catalogue's (log densities, $r=-0.11$): it hardly changes
+from the smooth north to the cratered south, and its north--south stripes and blocks follow the elevation model's
+makeup, not the geology. \label{fig:depmaps}}
+\end{figure*}
+
+Figure~\ref{fig:t2} gives every unit of at least 20,000~km$^2$ in the two windows. At Athabasca the catalogue's order
+is the stratigraphic one, \lAv\ (184,458~km$^2$, 207 craters) below the Amazonian and Hesperian volcanic unit (1,760)
+and the Hesperian and Noachian transition unit (2,183); the young unit is at about half the density of the next, not
+far below it, because at 1:20\,M its polygon spans more ground than the flood lava itself. The detector counts 916
+depressions on \lAv, 4,966 per $10^6$~km$^2$, more than on the older volcanic unit (2,944). At Ius Chasma the two
+disagree as widely: the catalogue runs from 190 on the Hesperian transition unit to 7,383 on the Late Hesperian
+volcanic unit, the detector from 2,015 to 7,260, and it ranks the two highland units (7,017 and 7,260) above the
+volcanic plateau the catalogue puts first. The detector cannot rank surfaces by crater density. %% KB §42.2
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/t2_density.png}
+\caption{Test T2: craters of 1~km and more per $10^6$~km$^2$ on each SIM~3292 unit of at least 20,000~km$^2$ in the
+two type areas. Blue, the crater database \citep{Robbins2012}; orange, the closed depressions. The catalogue puts the
+flood-lava unit \lAv\ lowest at Athabasca Valles; the detector does not. Relative densities, not ages. \label{fig:t2}}
+\end{figure*}
+
+\subsection{Channels} \label{sec:channels}
+
+At Ius Chasma, \texttt{Fill} raised 21.7\% of the scene by more than 1~m and the canyon floor by up to 2,077~m, and
+56.1\% of the first routed network ran across that synthetic surface (Figure~\ref{fig:fill}). It looked plausible:
+long, smooth, dendritic trunks down the chasma. With the fill mask, 2,610 candidates (15,428~km) remain; 64\% lie on
+plateau under $2^{\circ}$ where routing follows noise, and 188 are steep ($\ge5^{\circ}$) and rock-floored (index
+$<-0.15$), the subset worth review. %% KB §25.1, §25.2
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/ius_channel_candidates.png}
+\caption{Channel candidates at Ius Chasma. (A) The 2,610 centrelines kept after the fill mask, coloured by the
+diurnal-contrast index. (B) Where \texttt{Fill} flooded the surface: 21.7\% of the scene raised by more than 1~m, up to
+2,077~m; 56.1\% of the first network ran across it and was discarded. \label{fig:fill}}
+\end{figure}
+
+At \pmsixty\ the fill mask discards 60.5\% of stream cells and leaves 969,822 segments (6.17 million km;
+orders 1--5: 564,882, 360,236, 41,442, 3,165 and 97; Figure~\ref{fig:channels}). Of 40,410 sampled midpoints, 89.8\%
+lie on ground under $2^{\circ}$, and 96.7\% of those of order 3 and higher: the long high-order paths gather on smooth
+ground where the DEM holds few pits, and their length per cell correlates negatively with the density of 1--2~km
+depressions ($r=-0.35$). Of the two global valley maps, \citet{Hynek2010} and \citet{Alemanno2018}, the second is the
+reference: against its lines, 2.8\% of the order-$\ge3$ length lies within 5~km of a mapped valley and 2.0\% of the
+valley length within 5~km of such a segment, no better than the valley map rotated in longitude (precision 1.2 to
+4.7\%, median 3.3\%; Figure~\ref{fig:valleys}). Precision is 10.3\% for the largest trunks (order $\ge5$) and 18.0\% from $45^{\circ}$ to
+$60^{\circ}$S, and 0.1\% from the equator to $30^{\circ}$N, where 46\% of the order-$\ge3$ length lies and few valleys
+are mapped. The routed network is the elevation model's drainage, not a valley map. %% KB §54.4, §55.4, §53.6, §68.5, §69.50 (A1)
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/12_global60_channels.png}
+\caption{Routed channels of Strahler order 3 to 5 over the \pmsixty\ hillshade (orders 1 and 2 are not drawn). Most
+high-order paths lie on plains under $2^{\circ}$ and follow the DEM's makeup as much as real drainage. \label{fig:channels}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/19_channels_vs_valleys.png}
+\caption{Routed segments of Strahler order 3 and higher against the valley lines of \citet{Alemanno2018}: a segment is
+green when at least half its length lies within 5~km of a mapped valley, orange when it lies farther. (A) \pmsixty:
+2.8\% of the order-$\ge3$ length lies within 5~km, against 3.3\% (1.2 to 4.7\%) for the valley map rotated in
+longitude; most of that length runs across the low-latitude volcanic plains, where no valleys are mapped. (B) The
+southern highlands, $90^{\circ}$W to $0^{\circ}$, $30^{\circ}$ to $60^{\circ}$S, where the match is closest: 18.0\%
+from $45^{\circ}$ to $60^{\circ}$S. Of the 44,704 order-$\ge3$ segments, 1,329 lie mostly within 5~km of a
+valley. \label{fig:valleys}}
+\end{figure*}
+
+How many tributary orders the 100~m stack resolves (test T7) has no answer the elevation model supports. Over
+thresholds from 1 to 500~km$^2$ at Ius Chasma, the highest order falls from 5 to 2, about one order per tenfold rise in
+the threshold, while only 30.8--36.7\% of first-order cells lie on slopes $\ge2^{\circ}$ (53.3\% of the window does); the
+rule set in advance (first-order streams at least half on $\ge2^{\circ}$) is met by no threshold. %% KB §47.4
+
+Table~\ref{tab:t7} and Figure~\ref{fig:t7} give the sweep. The highest-order streams lie almost wholly on flat
+ground at every threshold (0 to 7\% of their cells on slopes $\ge2^{\circ}$): they are the trunks routed across the
+plateau. A lower threshold adds orders without moving the first-order streams onto real slopes, so the order count
+reports the setting. %% KB §47.4
+
+\begin{table}[t]
+\centering
+\caption{Test T7 at Ius Chasma: the channel network against the catchment threshold \label{tab:t7}}
+\small
+\begin{tabular}{rrrr}
+\hline\hline
+Threshold & Highest & Order 1 on & Highest order \\
+(km$^2$) & order & $\ge2^{\circ}$ (\%) & on $\ge2^{\circ}$ (\%) \\
+\hline
+1 & 5 & 36.7 & 7 \\
+2.5 & 5 & 35.0 & 4 \\
+5 & 4 & 35.0 & 3 \\
+10 & 4 & 36.0 & 2 \\
+20 & 4 & 36.1 & 0 \\
+50 & 3 & 35.5 & 2 \\
+100 & 3 & 34.3 & 0 \\
+200 & 3 & 32.9 & 0 \\
+500 & 2 & 30.8 & 3 \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/t7_orders.png}
+\caption{Test T7 at Ius Chasma. Left: the highest Strahler order against the catchment threshold. Right: the share of
+first-order stream cells on slopes of $2^{\circ}$ and more; the rule set in advance asked for half, and 53.3\% of the
+window is that steep. \label{fig:t7}}
+\end{figure*}
+
+H2 was tested at a first stage with the window standing in for origin (Ius fluvial, Athabasca volcanic). The volcanic
+window's 3,272 candidates are shallower, not steeper, than Ius's 2,588 (median 1.4 against 10.2~m~km$^{-1}$, difference
+$-8.85$~m~km$^{-1}$, interval $-15.69$ to $-5.76$), and the thermal z-score separates the two no better than chance (AUC
+0.50, against 0.81 for gradient). What separates them is the setting, chasma walls against lava plains, so stage one
+cannot settle H2. Stage two, the origins compared within one window, needs fluvial and volcanic channels in the same
+area, and neither type area holds both: Ius Chasma was chosen for water-cut channels, and the outflow forms of
+Athabasca Valles are draped by lava, their origin debated \citep{Burr2002, Jaeger2007}. %% KB §51.1, §69.63
+
+Figure~\ref{fig:t4} shows both cuts of the test. Gradient is the straight-line drop over the routed length on the
+100~m elevation model, the thermal response is each candidate's index as a z-score against 200,000 background pixels
+of its own window, the intervals come from a bootstrap over 50~km cells and the AUC is cross-validated five-fold. Kept
+to Strahler order 2 and higher (1,009 candidates at Ius, 1,803 at Athabasca), the medians are 3.8 and
+0.9~m~km$^{-1}$, a difference of $-2.87$~m~km$^{-1}$ ($-4.87$ to $-1.91$), and the AUC is 0.76 for gradient, 0.53 for
+the thermal response and 0.77 for both. The thermal difference between the windows is $d=-0.02$ ($-0.12$ to $+0.08$)
+on all candidates and $-0.08$ ($-0.20$ to $+0.04$) at order 2 and higher, and neither window's candidates differ from
+their own background (mean z $+0.04$ and $+0.03$): channels routed on the elevation model carry no thermal signature
+of their own in these mosaics. %% KB §51.1
+
+The second stage was run on channels whose origin geologists mapped. The geologic map's structure layer
+\citep{Tanaka2014} draws 18 rilles, which it reads as volcanic, and 576 channel axes and outflow channels, read as
+fluvial, and five 15$^{\circ}$ blocks hold both. Each line was sampled every kilometre, its floor taken as the lowest
+200~m elevation within 1~km of the drawn line, and cut into 10~km pieces; the thermal response is each piece's mean
+index as a z-score against its own block, and intervals come from resampling whole lines 2,000 times, so the pieces of
+one line are not counted as independent. In the five blocks (210 fluvial pieces on 14 lines, 89 volcanic on 7) the
+rilles are steeper by median, 8.70 against 5.45~m~km$^{-1}$, the direction H2 names, but the difference, $+3.25$ ($-3.20$
+to $+6.80$), is not resolved with seven rilles. They sit lower on the thermal index, $d=-0.49$ ($-1.08$ to $-0.04$),
+just short of the 0.5 that the rule, unchanged from the first stage, asked for. Over every mapped piece within
+60$^{\circ}$ (12,525 fluvial, 261 volcanic) the medians are 4.70 and 5.20~m~km$^{-1}$, unresolved, and $d=-0.41$. H2 is
+not supported at the second stage either; the thermal difference is the closest it has come. Neither setting decides
+it: with floor windows of 0.6, 1.0 and 2.0~km and pieces of 5, 10 and 20~km the rilles are the steeper in all nine
+settings, by $+3.25$ to $+5.30$~m~km$^{-1}$, never resolved, and $d$ runs from $-0.47$ to $-0.55$ while the gradient
+part still fails. Seven rilles could have resolved a difference of about twice the one observed: a shift of
+$+3.25$~m~km$^{-1}$ added to every volcanic piece is the least that lifts the interval above zero. %% KB §69.133, §69.137
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/t4_channels.png}
+\caption{Test T4 (H2), stage one: the window stands in for origin. Left: the median gradient of the channel candidates
+at Ius Chasma and Athabasca Valles; H2 expected the volcanic window steeper. Right: how well gradient, the thermal
+response and both tell the two windows' candidates apart (cross-validated AUC; 0.5 is chance). \label{fig:t4}}
+\end{figure*}
+
+\subsection{Lava flows} \label{sec:lava}
+
+The classification's lava-tube class does not find lava plains. Against SIM~3292 unit groups, expressed as enrichment
+$P(\mathrm{class}\mid\mathrm{group})/P(\mathrm{class})$ (Figure~\ref{fig:t8}), lava tube is slightly depleted on volcanic
+plains ($\times0.84$) and enriched on volcanic edifices ($\times3.30$) and aprons ($\times4.29$): steep volcano flanks.
+Normal Ground covers 76\% of the volcanic plains. The other classes sit where the geologic map says they should, so the
+map is coherent as a terrain map but is not a lava-flow map. %% KB §43.2, §57.1
+
+Whether a class taught from the geologic map would do better was tested four ways before any map was rerun
+(Figure~\ref{fig:relabel}), with the Gaussian classifier of test T1 at 1.6~km on the held-out blocks and volcanic
+samples taken from SIM~3292's volcanic units outside every hand-drawn polygon. With the four hand-drawn classes (A)
+the Crater, hills and Normal Ground polygons score 70.2\%, and lava tube is found on 36\% of its own held-out area.
+Renaming lava tube to a volcanic class drawn from the map (B) leaves the three at 70.2\% and gives a poor class
+(producer's accuracy 21\%, user's 30\%): 75\% of the volcanic plains come out Normal Ground, because in these bands a
+lava plain is not separable from any other plain. Dropping lava tube altogether (C) raises the three to 79.0\%, so
+the class costs the others accuracy even where it is hand-drawn. Keeping the four and adding the map's volcanic class
+as a fifth (D), which the author allowed if it helped, lowers the three to 64.6\%, and only 30\% of what the fifth class calls
+volcanic is, below its 38\% share of the test blocks. No fifth class was added and no map rerun; lava flows in this
+study come from the geologic map's volcanic units. %% KB §43.3
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/t8_enrichment.png}
+\caption{The four-class landform map against the unit groups of SIM~3292: how much more often each class occurs in a
+group than across \pmsixty\ ($\times1$: no association). \label{fig:t8}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/lava_relabel.png}
+\caption{The lava-tube relabel, four variants: held-out accuracy on the Crater, steep/windy hills and Normal Ground
+polygons with the Gaussian classifier at 1.6~km. A volcanic class taken from the geologic map does not help as a
+replacement (B) or as a fifth class (D); leaving lava tube out (C) helps the other three. \label{fig:relabel}}
+\end{figure*}
+
+H1 was tested on the 14 internal contacts (2,764~km) between the five SIM~3292 units of the Athabasca window. Profiles
+every 2~km, $\pm20$~km perpendicular to each contact, count as separating when the contrast across them exceeds the 90th
+percentile of 2,000 random profiles, so chance is 10\% (Figure~\ref{fig:t5}). Across the 905 profiles on the ten
+contacts of \lAv, day infrared separates 21.0\% (interval 3.3--38.4\%), Viking red 12.3\%, night infrared 11.7\% and
+the index 13.0\%. Day infrared leans toward H1 by $+8.7$ points over Viking red, but the interval ($-1.7$ to $+18.1$)
+includes zero, so by the rule set in advance H1 is not supported. A map at 1:20\,M generalises contacts by kilometres, so the test was repeated on lava-flow margins traced on the
+Context Camera (CTX) mosaic \citep{Malin2007,Dickson2024}: 86 margins (1,476~km) along the \lAv\ boundaries, on 126 plates
+that showed CTX alone, by a rule written before any plate was viewed. The margins were traced by an automated process
+and read again by it on the same views, blind to the confidence it had given each; no one
+else has checked them. Across 633 profiles on 78 of them, day infrared
+separates 19.7\% (13.1--27.2\%), Viking red 14.8\%, night infrared 14.5\% and the index 10.0\%. Day infrared leads
+Viking red by $+4.9$ points, interval $-2.7$ to $+13.1$, so H1 is again not supported (Figure~\ref{fig:t5}): the
+traced margins narrow the interval, 15.8 points wide against 19.8, but leave zero inside it. The second reading kept
+56 of the 85 margins it decided (65.9\%) as following a flow edge along most of their length, and 81 at least in part;
+on the 56 day infrared leads by $+3.3$ points ($-7.2$ to $+13.8$), on the 81 by $+4.6$ ($-3.4$ to $+12.6$), so the
+verdict does not rest on the doubtful lines. %% KB §47.2, §69.52, §69.79, §69.105
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.75\textwidth]{figures/t5_traced.png}
+\caption{Test T5 (H1): the share of profiles that each band separates across the geologic map's \lAv\ contacts at
+1:20\,M (open) and across 86 lava-flow margins traced on CTX (filled) at Athabasca Valles, with bootstrap intervals
+over contacts and margins; 10\% is chance by construction. \label{fig:t5}}
+\end{figure*}
+
+\subsection{The landform classification} \label{sec:landforms}
+
+The four-class map (Figure~\ref{fig:landforms}) is the 200~m support vector machine map with an $11\times11$ (2.2~km)
+majority filter. On the 183 held-out polygons it scores a balanced accuracy of 66.7\% and 73.8\%, \kap\,0.583 overall,
+against 58.6\% for one class everywhere and 69.9\%, \kap\,0.532 unfiltered (Table~\ref{tab:svm}, Figure~\ref{fig:accuracy}). Normal Ground is found almost
+everywhere it was drawn (producer's 99.2\%) and Crater is reliable where mapped (user's 93.3\%), but lava tube is not a
+usable class (user's 2.4\%). At full resolution the map follows terrain rather than naming landforms
+(Figure~\ref{fig:zoom}). Halving the cell from 400~m bought no held-out accuracy (70.5\% raw at 400~m). The map is
+no longer an elevation map (elevation bins reproduce 55.4\%, within a point of its largest class alone, 54.7\%), shows
+no tile seams (ratio 1.00), and labels 56.8\% of the ground inside named craters as Crater against 46.2\% in the ring
+around them. %% KB §55.3, §57; logs\global60_classification_check_200m_mode11.json
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/04_global60_landforms.png}
+\caption{The four-class \pmsixty\ landform map: support vector machine on the seven-band 200~m stack, $11\times11$
+majority filter, with the held-out hand-drawn labels outlined in their class colours. Held out: balanced accuracy 66.7\%; 73.8\%, \kap\,0.58 overall.
+\label{fig:landforms}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/accuracy_200m.png}
+\caption{(A) Where each held-out class lands on the four-class map, as a share of its area. (B) Held-out accuracy
+against the majority-filter window for the 200~m and 400~m maps; the score rises with every window, so the window was set
+by feature size. \label{fig:accuracy}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/typearea_zoom.png}
+\caption{The published map at full resolution, south of Ius Chasma ($277^{\circ}$--$280^{\circ}$E,
+$10.5^{\circ}$--$7.5^{\circ}$S): Viking colour and THEMIS day IR on the 100~m grid, and the four-class map at
+200~m, each map pixel drawn as four image pixels. The map follows terrain rather than naming landforms: the canyon
+floor is Crater, the walls and spurs hills, the plateau's craters rings of hills, and the plains a patchwork of
+Crater, lava tube and Normal Ground. Shares are of this window. \label{fig:zoom}}
+\end{figure*}
+%% KB §69.50 (W4); build\make_fig_typearea_zoom.py
+
+The overall score flatters the map. Crater is 58.6\% of the held-out area, and the map's balanced accuracy is 66.7\% with a
+mean F1 of 55.7\%, lava tube's F1 being 4.5\%. Of the 26.2 points of disagreement, 20.5 are quantity and 5.7
+allocation: most of the error is in how much of each class the map paints, not where, giving 38.1\% of the held-out
+ground to Crater against the labels' 58.6\% and painting the rest of the Crater polygons lava tube (10.9 points),
+Normal Ground (8.1) and hills (4.1). Over all of \pmsixty\ it is 54.7\% Normal Ground, 33.9\% Crater, 9.4\% lava tube
+and 1.9\% hills. %% KB §69.18; logs\score_metrics.json
+
+Geography alone is a stronger baseline than one class everywhere. Giving each held-out pixel the class of the nearest
+training polygon, and nothing else, scores 83.2\%, \kap\,0.658 overall but 61.3\% balanced (Table~\ref{tab:svm}):
+above the map overall, below it class by class. Shuffling the training polygons' classes among them (20 seeds) never
+reaches 83.2\% (median 47.2\%), so where the labels lie carries class information at the scale of the blocks.
+Resampling the blocks resolves neither gap between the map and this baseline (overall $-35.8$ to $+19.1$ points,
+balanced $-16.1$ to $+16.9$); the U-Net clears it overall ($+0.9$ to $+32.6$). On the seven-class labels the baseline
+scores 45.6\% and 51.0\% balanced, above the seven-class support vector machine on both. %% KB §69.35, §69.44
+
+Height is a much weaker baseline. A classifier on elevation and latitude alone, the crustal dichotomy \citep{Smith2001} and nothing
+else, scores 62.5\% (38.7\% balanced) on the four-class held-out polygons and 31.8\% (27.0\%) on the seven-class
+ones, 3.9 and 2.3 points above one class everywhere: what the support vector machine adds over one class everywhere
+is not elevation, and what beats it is where the labels lie, not how high (Figure~\ref{fig:baselines}). %% KB §69.50 (A3 (b))
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/svm_baselines.png}
+\caption{Held-out scores of the support vector machine maps as a majority filter widens from the raw 400~m map to
+51~km, four classes above and seven below, against the U-Net, the nearest training polygon's class, a classifier on
+elevation and latitude alone, and one class everywhere (dashed; accuracy). Filtering brings the four-class map to
+82.1\%, never above the nearest polygon; the seven-class curve stays flat. \label{fig:baselines}}
+\end{figure}
+%% KB §69.50 (A3 (c)); build\make_fig_baselines.py
+
+\begin{table}[t]
+\centering
+\caption{Held-out scores of the landform maps \label{tab:svm}}
+\small
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{lcccccc}
+\hline\hline
+Map & Acc. & $\kappa$ & Bal. & F1 & Q & A \\
+\hline
+One class everywhere & 58.6 & -- & -- & -- & -- & -- \\
+Nearest training polygon & 83.2 & 0.658 & 61.3 & 64.2 & 14.5 & 2.2 \\
+Elevation, latitude only & 62.5 & 0.236 & 38.7 & -- & -- & -- \\
+SVM 400 m, raw & 70.5 & 0.540 & 63.5 & 53.4 & 23.6 & 5.9 \\
+SVM 200 m, raw & 69.9 & 0.532 & 63.1 & 52.8 & 24.2 & 5.9 \\
+SVM 200 m, $5\times5$ & 72.0 & 0.560 & 65.1 & 54.4 & 22.2 & 5.8 \\
+SVM 200 m, $11\times11$$^{a}$ & 73.8 & 0.583 & 66.7 & 55.7 & 20.5 & 5.7 \\
+U-Net, two passes & 98.9 & 0.980 & 94.8 & 93.9 & 0.5 & 0.6 \\
+\hline
+\multicolumn{7}{l}{\textit{On the 237 v2 held-out polygons}} \\
+One class everywhere & 29.5 & -- & -- & -- & -- & -- \\
+Nearest training polygon & 45.6 & 0.318 & 51.0 & 47.1 & 28.0 & 26.4 \\
+Elevation, latitude only & 31.8 & 0.160 & 27.0 & -- & -- & -- \\
+SVM four-class$^{a}$ & 35.7 & 0.244 & 42.0 & 25.1 & 55.4 & 8.9 \\
+SVM seven-class$^{b}$ & 42.5 & 0.310 & 41.9 & 38.8 & 29.1 & 28.3 \\
+U-Net four-class & 44.1 & 0.301 & 56.7 & 37.1 & 55.4 & 0.5 \\
+U-Net seven-class & 69.0 & 0.606 & 56.9 & 56.6 & 14.7 & 16.3 \\
+SVM, third label set$^{c}$ & 39.1 & 0.288 & 45.6 & 34.8 & 41.2 & 19.7 \\
+U-Net, third label set$^{c}$ & 87.6 & 0.844 & 84.5 & 73.7 & 6.5 & 5.9 \\
+\hline
+\end{tabular}
+\par\vspace{3pt}\noindent\parbox{\columnwidth}{\footnotesize Note: In percent but $\kappa$. Acc., overall accuracy;
+Bal., balanced accuracy; F1, mean per-class F1; Q and A, quantity and allocation disagreement ($\mathrm{Q}+\mathrm{A}=
+100-\mathrm{Acc.}$, to rounding). Area-weighted by $\cos$ latitude, scored at 400~m. The first eight rows are on the
+183 four-class held-out polygons, the last nine on the 237 seven-class ones; the two sets are not comparable. Nearest
+training polygon: each pixel given the class of the closest training polygon, geography alone. Elevation,
+latitude only: a classifier on those two values, F1, Q and A not computed. Block
+intervals on accuracy (95\%, the 14 held-out blocks resampled): SVM $11\times11$ 57.5--87.8, U-Net two passes
+97.3--99.6, SVM seven-class 23.8--71.5, U-Net seven-class 50.5--80.2, on the third label set 21.3--68.9 and 80.5--95.1.
+On the probability sample, labelled by an automated process (Section~\ref{sec:sample}), accuracy by the stratified
+estimator: SVM $11\times11$ 56.9, U-Net two passes 44.4, SVM seven-class 39.9, U-Net seven-class 21.7, on the
+third label set 40.2 and 49.6. %% KB §69.53, §69.55, §69.81 (block 16 (c), as a note)
+$^{a}$The four-class map of Figure~\ref{fig:landforms}. $^{b}$Figure~\ref{fig:landforms7}. $^{c}$Section~\ref{sec:v3}.}
+\end{table}
+%% KB §55.3, §57, §66.8, §69.18, §69.24, §69.25, §69.81, §69.82
+
+Whether the thermal bands help (test T1) was measured twice, with the prediction of little or no gain written first.
+A Gaussian maximum-likelihood ablation on 2.69 million held-out pixels (Figure~\ref{fig:ablation}) finds that the
+thermal bands add $+1.3$ points (interval $+0.6$ to $+2.2$), that slope and relief alone (68.6\%) match all seven bands
+(67.0\%), and that without terrain the visible and thermal bands score below the one-class baseline (42.4\%).
+Retraining ArcGIS Pro's support vector machine over all of \pmsixty\ without each band group confirms it
+(Table~\ref{tab:t1}): the thermal gain is the one difference resolved at both cells, and at 200~m it stays resolved
+when whole held-out blocks are resampled ($+0.46$ to $+2.67$ points). It is not uniform: thermal helps
+Crater (producer's $+1.9$ points, nine more polygons won) and hills ($+5.5$ points) and hurts lava tube ($-8.5$
+points). Weighted by class rather than by area, the gain disappears: balanced accuracy is 63.1\% with the thermal
+bands and 63.4\% without at 200~m, 63.5\% and 63.4\% at 400~m, because Crater and hills hold most of the held-out
+area. Terrain alone ties the score but makes a poor crater map (34 of 124 crater polygons won, against 103). The
+hand-drawn classes are landform classes, a terrain property, and cannot price a material signal. %% KB §40.1, §56, §56.1, §69.18
+
+Over the whole of \pmsixty, rather than on the held-out polygons, the thermal bands decide much more of the map than
+their score suggests (Figure~\ref{fig:thermalchange}). Classified without them, 14.9\% of the four-class map at
+200~m changes class, about a seventh of the extent, where the held-out accuracy moved by 1.4 points; the predictions
+written first (Appendix~\ref{app:predictions}, M1--M3) held, the largest single change being Normal Ground with the
+bands and Crater without (3.7\% of \pmsixty). Hills (44.4\% of their area) and lava tube (24.6\%) change most, and
+lava tube covers 12.3\% of the extent without the bands against 10.7\% with them. The south changes more than the
+north, 17.4 to 18.8\% in each $10^{\circ}$ band from the equator to $50^{\circ}$S against 7.4 to 14.8\% north of it,
+and the Hellas floor most of all: from $25^{\circ}$ to $115^{\circ}$E and $25^{\circ}$ to $55^{\circ}$S 22.7\% of the
+ground changes, half of it between Crater and lava tube. Set against the other band groups at 400~m, the thermal
+bands decide the least: without them 17.1\% of the map changes, without the visible bands 27.4\% and with slope and
+relief alone 28.9\% (M4--M6), so those two terrain bands give 71.1\% of the map its all-band class. The held-out
+polygons measure how often a map is right where a class was drawn; they do not show how much of the rest a band
+group decides. %% KB §69.148, §69.149
+
+
+The seven-class U-Net was retrained once without the two thermal bands, on the third label set, with the prediction
+written first that it would score within 3 points. It scores 81.2\% on the 237 polygons against 87.5\% with them (Figure~\ref{fig:extraruns}), and
+78.7\% against 86.4\% on the 1,652, so the prediction does not hold: the drop is about five times the support vector
+machine's gain. It is not resolved when the blocks are resampled ($-1.4$ to $+14.8$ and $-0.7$ to $+15.8$ points): two
+blocks carry most of it and one goes the other way, and apron, hills and lava tube lose while volcanic edifice gains
+10.7 points. The drop is almost all one confusion in one place: apron polygons in the Tharsis block, read as volcanic
+edifice without the thermal bands, cost 7.75 and 8.34 points. Across the whole of the 14 blocks the two maps differ
+on 28.1\% of the ground, mostly by swaps that leave the class areas where they were. A second training with all
+seven bands and every setting unchanged, its predictions written first, prices one training against another. It
+scores 86.8\% and 85.5\% ($-1.6$ to $+2.4$ and $-0.9$ to $+2.4$ points from the first), so the score moves by under
+a point where the bands' removal cost 6.4 to 7.6, and apron, which lost 26.3 and 27.3 points of producer's accuracy
+without the bands, moves by 3.0 and 3.4. Yet its map differs from the first on 26.8\% of the ground, nearly the
+28.1\%, and volcanic edifice moves by 9.8 and 9.9 points, about the 10.7 it gained without the bands. The drop's size
+and its apron part are larger than one training against another; the edifice gain and the extent of the change are
+not. %% KB §69.106
+A second classifier narrows this further: the scikit-learn stand-in of Section~\ref{sec:v3}, given each band's mean and spread over windows to 51~km, was
+fitted again without the two thermal bands, with the prediction written first that it would move by under 3 points. It
+falls 8.0 points on both sets (62.0 to 54.0\% on the 237 polygons, 59.0 to 51.0\% on the 1,652), and the drop
+is resolved by block ($+0.91$ to $+11.99$ and $+1.66$ to $+11.48$ points). Apron again loses most (producer's 36.15 to
+19.74\%, 4.79 of the 8.02 points), then volcanic edifice (1.93) and Crater (0.87). Per pixel the thermal bands add under
+2 points; seen with their surroundings they carry as much for a support vector machine as for the U-Net. Two more
+fits, predicted first, place it: their pixel values alone add $+0.14$ points ($-0.79$ to $+0.81$), so
+the share lies in their statistics over the surroundings; and the point's map coordinates, given in their place,
+make up 8.67 of the 8.02 points ($+2.28$ to $+13.77$), apron returning to 39.90\%. On a second draw of the points the
+thermal bands' loss is 9.94 points, the pixel values' share again nil, and the coordinates make up 7.94 of it.
+In blocks never seen, where a point lies does most or all of the thermal statistics' work, as a contrast
+stretch set region by region would; the share is not shown to be material. %% KB §69.86, §69.87, §69.91, §69.99, §69.100, §69.101
+
+\begin{table}[t]
+\centering
+\caption{Test T1 with ArcGIS Pro's support vector machine \label{tab:t1}}
+\small
+\begin{tabular}{llcc}
+\hline\hline
+Cell & Left out & Gain (pt) & 95\% interval \\
+\hline
+200 m & thermal & $+1.36$ & $+0.46$, $+2.47$ \\
+400 m & thermal & $+1.97$ & $+1.08$, $+3.35$ \\
+400 m & visible & $-4.26$ & $-10.96$, $+2.18$ \\
+400 m & visible and thermal & $-0.30$ & $-6.54$, $+7.73$ \\
+\hline
+\end{tabular}
+\par\vspace{3pt}\noindent\parbox{\columnwidth}{\footnotesize Note: Gain is the held-out accuracy of the all-band map minus that of the map without the group; paired bootstrap over 183 polygons, 1,000 resamples.}
+\end{table}
+%% KB §56.1
+
+\subsection{Seven classes}
+
+On the 237 v2 held-out polygons the seven-class support vector machine map scores 42.5\%, \kap\,0.310, against
+35.7\%, \kap\,0.244 for the four-class map, which cannot name the new classes, and 29.5\% for one class everywhere
+(Figure~\ref{fig:landforms7}, Table~\ref{tab:svm}). The gain is in overall accuracy and macro F1 (38.8\% against
+25.1\%), not in balanced accuracy (41.9\% against 42.0\%): the four-class map's error is mostly the wrong amount of each
+class (quantity disagreement 55.4 points), which naming the new classes removes. %% KB §69.34 (D29)
+By the rule written before the run it would not replace the
+four-class map: (a) on the ground both can name it scores 66.0\% against 79.9\% (\kap\,0.508 against 0.668); (b)
+apron's user's accuracy, 0.190, is below its share of the held-out area, 0.295, while volcanic edifice (0.261 against
+0.194) and fluvial channel (0.346 against 0.065) pass; and (c) Crater loses 25.7 points of producer's accuracy and
+hills 12.4. The new classes find their units of the geologic map: volcanic edifice covers 50.8\% of the volcanic
+edifice units, 4.15 times its share of \pmsixty, and apron 36.7\% of the apron units, 5.69 times. Fluvial channel,
+however, takes 33.0\% of \pmsixty\ against 6.5\% of the held-out label area, and lava tube's producer's accuracy
+falls from 0.665 to 0.063. %% KB §69.24; logs\d18_verdict.json, logs\geomap_check_v2.json
+
+Seven classes are nevertheless the scheme this paper presents. They separate impact craters from the
+volcanic shields that the four-class Crater class took in, and name volcanic edifices, aprons and fluvial channels,
+which four classes cannot; the cost, measured above and in Section~\ref{sec:dl}, falls on the original classes.
+The four-class maps are kept beside them, and the maps the paper leads with are those on the third label set
+(Section~\ref{sec:v3}). %% KB §69.26 (D28), §69.82 (D36)
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/thermal_ablation.png}
+\caption{Test T1, first form: held-out accuracy of a Gaussian maximum-likelihood classifier on each band set at 400~m.
+The dashed line is one class everywhere. \label{fig:ablation}}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/21_thermal_change.png}
+\caption{Where the thermal bands change the four-class map: the support vector machine at 200~m trained on the same
+polygons with all seven bands and without the two THEMIS bands, compared pixel by pixel. (A) The share of each
+0.5$^{\circ}$ cell whose class differs, 14.9\% over \pmsixty; the box is panel B. (B) The Hellas basin, $25^{\circ}$
+to $115^{\circ}$E and $25^{\circ}$ to $55^{\circ}$S, at 200~m, by kind of change: 22.7\% of the window changes.
+Weighted by the cosine of latitude; $1^{\circ}$ either side of $180^{\circ}$ is left out. \label{fig:thermalchange}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/extra_runs.png}
+\caption{The U-Net by what its training labels held: each row a window map trained once with the published model's
+settings, scored on the 237 v2 and the 1,652 v3 held-out polygons; the first row is the published map on the second
+label set, the last three the third label set trained a second time, the retraining with Normal Ground squares on the extra edifice, and the same retraining with its learning rate fixed at the control's. Dots are scores, lines 95\% intervals with the 14 blocks resampled. A: accuracy; B: balanced accuracy.
+\label{fig:extraruns}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/04b_global60_landforms_v2.png}
+\caption{The seven-class \pmsixty\ landform map on the reviewed labels: the same support vector machine and stack as
+Figure~\ref{fig:landforms}, trained on the reviewed labels, with the 237 held-out polygons outlined in their class
+colours. Held out: 42.5\%, \kap\,0.31. \label{fig:landforms7}}
+\end{figure*}
+
+\subsection{Deep learning} \label{sec:dl}
+
+The RetinaNet detector found 41.9\% of held-out Crater polygons with 87.6\% of its in-polygon boxes correct (always
+naming Crater gives 71.1\%) and 22.7\% of Normal Ground polygons at 56.9\% precision, but never named hills or lava
+tube (Figure~\ref{fig:dl}, left). Retrained with the backbone unfrozen for 30 epochs and with extra chips of the rare
+classes, it named hills (25.0\% recall, 100\% precision) but lost Normal Ground (4.5\% recall) and over-predicted lava
+tube on craters; by the rule written before the run it did not improve. Boxes suit compact objects \citep{Lee2019}
+rather than area classes, and the whole-chip boxes of plains limit this model. %% KB §66.2, §66.5
+
+The U-Net is a different matter. In the held-out windows it scored 98.75\%, \kap\,0.977, and over all of \pmsixty\
+98.8\%, but with seams at its 256-pixel tiles (phase ratio 8.6--9.2 against about 1.0 for the support vector machine
+maps). The second, offset pass lowered the ratio to 1.2 and changed nothing else measured: 98.9\%, \kap\,0.980 held out,
+with lava tube at 77.1\% user's accuracy against 2.4\% (Figure~\ref{fig:dl}, right, and Figure~\ref{fig:unet}). The map
+is a map of terrain provinces, not of features: the southern highlands are Crater, the northern lowlands Normal Ground,
+lava tube lies on Tharsis and Elysium and hills along Valles Marineris; it makes 55.1\% of \pmsixty\ Crater and
+39.3\% Normal Ground, where the support vector machine map makes 33.9\% and 54.7\%. It labels 91.3\% of the ground inside named
+craters as Crater, but also 82.6\% of the ring around them, and elevation bins reproduce 68.0\% of it. The held-out
+labels mark areas that are mostly one class at 50~km, and a model that sees 51~km of context reproduces those areas; the
+score measures agreement with the hand-drawn areas at province scale. Of the four-class maps the support vector machine map is
+the landform map, with the U-Net map beside it as a province map. %% KB §66.6, §66.7, §66.8, §66.9
+
+Retrained on the seven classes (17,444 chips, 6.2~h), the U-Net scores 69.0\%, \kap\,0.606 on the v2 held-out
+polygons, against 44.1\%, \kap\,0.301 for the four-class U-Net and 42.5\% for the seven-class support vector machine
+(Figure~\ref{fig:unet7}). Over the four-class U-Net, as for the support vector machine, the gain is in overall accuracy
+and macro F1 (56.6\% against 37.1\%), not in balanced accuracy (56.9\% against 56.7\%). Its lead over the seven-class
+support vector machine is resolved by balanced accuracy on these polygons, 56.9\% against 41.9\% (block interval $+2.3$ to $+19.5$ points), but not by accuracy ($-9.7$ to $+47.8$): most of the 26.5 points lie
+in the two Tharsis blocks, 47.5\% of the held-out area, where the support vector machine scores 16.0\% and 25.6\% and
+the U-Net 68.6\% and 96.3\%. On the 1,652 held-out polygons of the third label set, in the same blocks, both maps score about 3 points
+lower (65.8\% and 39.8\%) and the order holds, but the balanced-accuracy lead, 52.9\% against 40.4\%, is no longer
+resolved by block ($-3.7$ to $+16.3$ points): the lead is clear by polygon and rests on a few blocks. %% KB §69.57, D35
+The four-class U-Net's lead over the support vector machine map holds by block ($+11.1$ to $+41.0$).
+Each new class has a user's accuracy above its share of the held-out area: volcanic %% KB §69.44
+edifice 0.487, apron 0.798 and fluvial channel 0.702. By the same rule it would not replace the four-class U-Net: on
+classes 1--4 it scores 61.9\% against 98.9\%, and Crater, hills and Normal Ground lose 41.3, 52.6 and 28.8 points of
+producer's accuracy. Its fault is volcanic edifice, which covers 40.0\% of \pmsixty\ against 19.4\% of the held-out
+label area and takes 71\% of the lava-tube area. Its Crater class is more crater-shaped than the four-class one
+(0.524 inside named craters against 0.241 in the ring around them), and elevation alone reproduces 48.4\% of it.
+%% KB §69.25; logs\d18_verdict_unet_v2.json
+
+The named-crater baseline extends to two of the new classes, on names with no label at their centre; as the edifice
+and fluvial labels were drawn from the same names and valley map, it shows consistency with the labels' sources, not
+accuracy. Fluvial channel is more common within 2~km of the valley lines of \citet{Alemanno2018} than 10--20~km from
+them in 83\% of 83 named valles on the U-Net map (0.222 against 0.101) and in 66\% on the support vector machine map
+(0.402 against 0.353); shifting either map by $180^\circ$ in longitude brings this to chance. Volcanic edifice does
+not concentrate on named edifices: it is more common inside $0.7R$ than in the ring for none of 10 smaller named
+Mons, Tholus and Patera on the U-Net map and 3 on the support vector machine map. Seven of the ten lie on highland,
+basin or transition units, and on the three volcanic ones both maps give the ring more edifice than the summit; the
+large volcanoes carry labels and cannot be checked this way. %% KB §69.39; logs\named_feature_check_v2.json
+
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.49\textwidth]{figures/16_x5_detections.png}\hfill
+\includegraphics[width=0.49\textwidth]{figures/17_x5c_unet_provinces.png}
+\caption{Left: RetinaNet detections in the 14 held-out windows, with the block holding the most held-out polygons
+(57, at $75$--$90^{\circ}$E, $15$--$30^{\circ}$S) enlarged. Right: the two-pass U-Net map of terrain provinces over
+\pmsixty, with the held-out block holding the most classes ($270$--$285^{\circ}$E, $15$--$30^{\circ}$N) enlarged.
+\label{fig:dl}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/svm_vs_unet.png}
+\caption{The four-class support vector machine map and the two-pass U-Net map under the same scorer: producer's (A) and
+user's (B) accuracy per class on the 183 held-out polygons. \label{fig:unet}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.49\textwidth]{figures/17b_unet_v2_provinces.png}\hfill
+\includegraphics[width=0.49\textwidth]{figures/svm_vs_unet_v2.png}
+\caption{Left: the seven-class U-Net over \pmsixty, with the held-out block holding the most classes
+($270$--$285^{\circ}$E, $15$--$30^{\circ}$N) enlarged. Right: the seven-class support vector machine and U-Net maps
+under the same scorer, producer's (A) and user's (B) accuracy per class on the 237 v2 held-out polygons.
+\label{fig:unet7}}
+\end{figure*}
+
+\subsection{The third label set: the lead maps} \label{sec:v3}
+
+On the 237 polygons the U-Net on the third label set scores 87.6\%, \kap\,0.844, balanced accuracy 84.5\%, against
+69.0\%, 0.606 and 56.9\%; the support vector machine scores 39.1\%, \kap\,0.288, balanced accuracy 45.6\%, against
+42.5\%, 0.310 and 41.9\% (Table~\ref{tab:svm}, Figures~\ref{fig:landforms8} and~\ref{fig:unet8}). By block the U-Net's
+difference runs from $+13.0$ to $+38.7$ points of balanced accuracy, which is resolved; the support vector machine's,
+$-2.7$ to $+8.7$, is not, nor is its fall in accuracy ($-9.7$ to $+2.3$). On the 1,652 polygons they score 86.5\% and
+36.5\%, against 65.8\% and 39.8\%. The U-Net leads the nearest training polygon by $+31.3$ to $+51.8$ points of accuracy
+on the 237 polygons; the support vector machine does not separate from it ($-24.9$ to $+24.3$). Volcanic edifice
+covers 18.0\% of \pmsixty{} on the new U-Net map, against 40.0\%, and the two new maps agree on 47.5\% of \pmsixty,
+against 39.7\%. %% KB §69.77, §69.80, §69.81, §69.82
+
+The score was above the range registered for it (60--78\%), so a leak was sought first: no held-out polygon shares
+measurable area with a training polygon, where the same test finds 89.2\% of the second label set's training area under
+the third's. The gain is broad: 13 of the 14 blocks rise and 183 polygons gain against 38 that lose. Of its 18.6
+points Crater gives 8.6 and Normal Ground 5.6, as the earlier model's calling Crater edifice or apron, and Normal Ground
+edifice, nearly stops. The Tharsis block with 29.7\% of the pixels gains least and reads 77.2\%. %% KB §69.80
+
+Two retrainings set out before they ran split the U-Net's gain (Figure~\ref{fig:extraruns}). Trained on the cut pieces alone (7,401 polygons),
+adding nothing, it reaches a balanced accuracy of 78.1\% on the 237 polygons; on the second label set plus the added
+polygons alone (3,602), cutting nothing, 77.6\%; against 84.7\% with both and 56.9\% with neither. Each half gives
+part of the gain, about equally (their difference, $-7.8$ to $+5.8$ points, is not resolved by block), and the two
+together most. By pixel accuracy the added polygons alone score highest, 89.3\%, but lose hills ($-37.4$ points) and
+lava tube ($-38.6$): most of their hills are the rule's. %% KB §69.88, §69.93
+
+The support vector machine's flat score has another cause (Figure~\ref{fig:svmwindows}). A stand-in, a scikit-learn support vector machine on the
+same seven bands scored at 30,000 points in the 237 polygons, repeats its direction: 39.3\% trained on the second
+label set, 38.8\% on the third, at 1,000 pixels a class. Ten times the 1,000 pixels a class that Pro draws changes its
+accuracy by $-0.6$ to $+1.0$ points, and the third label set does not raise it ($-7.5$ to $+3.1$): what holds the
+support vector machine is one pixel's seven bands, not its sample or its labels. The third set moved its boundary
+between Crater and hills. The rule's hills, half of them on crater flanks, are harder to tell from Crater by those
+bands (two-class accuracy 0.722 against 0.877), and Pro's map on that set reads 21.0\% of the held-out Crater as
+hills, against 4.9\%: Crater, the larger class, loses what hills gains, so accuracy falls while balanced accuracy
+rises. Given each pixel's surroundings as well, each band's mean and spread over 1, 5 and 20~km, the stand-in, scored
+on a subset of about 15,000 of the points where on one pixel it reaches 39.2\%, rises to 57.1\% on the third label set ($+9.7$ to $+28.2$ points) and to 60.9\% on the second, so the third
+set still does not help it ($-9.6$ to $-0.2$); the U-Net, at 88.2\% on the same points, leads it by $+12.0$ to
+$+42.9$. Over 51~km, the U-Net's own view, the stand-in reaches 62.0\% ($+1.85$ to $+7.3$ points more) and the
+U-Net still leads by $+9.7$ to $+37.1$, while the third label set still does not help it: what the U-Net draws
+from that set is learnt spatial pattern, not band statistics over its view. Of its 26.2-point lead at those points,
+apron gives 14.85 and Crater 8.48, classes defined by where they lie, around an edifice or inside a rim; the
+stand-in does better on hills and fluvial channel. Given the point's map coordinates as well it reaches 69.2\%,
+and the U-Net still leads by 19.0 points. %% KB §69.95, §69.97, §69.98, §69.100
+
+The same 14 held-out blocks have scored every model in this paper. In a run set out before it ran, 14 other blocks
+drawn at random, holding 899 polygons of the third label set (895 of them with pixels to score), were held out instead and both models retrained on the
+other 9,366 polygons. The U-Net scores 86.6\%, \kap\,0.815, balanced accuracy 72.2\% (block interval 74.8--94.6\%),
+as the published model does on the 1,652 polygons, and leads the nearest training polygon by $+5.0$ to $+49.7$ points;
+the support vector machine scores 37.9\% and does not separate from that baseline ($-51.1$ to $+14.6$). A second draw,
+14 blocks holding 1,602 polygons and sharing one block with the first, gives the U-Net 85.4\%, \kap\,0.781, balanced
+accuracy 69.2\%, and the support vector machine 45.6\%, again not separated from the baseline; but there the nearest
+training polygon scores 80.6\%, since 43.5\% of those polygons are apron, which it gets right 92.7\% of the time, and
+the U-Net's lead over it is resolved by balanced accuracy ($+3.8$ to $+16.7$) and not by accuracy ($-2.5$ to $+26.7$),
+though it leads in 13 of the 14 blocks. That is the draw's class mix: weighted to the class mix of the 1,652
+polygons, the baseline falls to 71.9\% there and the U-Net's lead is resolved ($+3.3$ to $+27.9$), and over both draws' 28
+blocks it is resolved as scored ($+0.7$ to $+30.9$). So the U-Net's score is not a property of the first 14 blocks.
+On the first draw its hills (18.3\% producer's accuracy, 64.5\%
+on the second) and fluvial channel (37.4\%, 34.4\%) are weaker. Every hills polygon there is one the rule placed, and on the first 14 blocks such polygons
+score 35.2\% against 81.8\% for pieces of the author's, so the model has learnt the author's hills more than the
+rule's. The rule kept its hills clear of craters of 10~km or more only by 1.3 radii, and half of its training hills
+lie within two radii of one, against 6.5\% of the author's; those the model reads as Crater (79.4\% and 81.3\% of the
+held-out ones within two radii, 28.2\% and 27.3\% beyond), and more of the fresh blocks' hills lie that close.
+Fluvial channel falls in one block, $6,\,-3$ in the naming of Appendix~\ref{app:perclass}, which holds 66 of its 147 polygons at 10.9\%. %% KB §69.84, §69.85, §69.87, §69.96, §69.102
+
+By the rule written before the runs the U-Net map replaces its predecessor. The support vector machine map does not:
+its \kap\ falls on both sets and Crater loses 21.8 points of producer's accuracy (40.0\% to 18.2\%), while hills gain 38.3
+and fluvial channel 12.7, and it keeps fluvial channel over 31.9\% of \pmsixty. Both maps on the third label set are
+presented all the same, as the pair the paper leads with, the second against that rule. %% KB §69.81, §69.82 (D36)
+
+Each map has its checks. On 469 named craters the U-Net's Crater covers 93.5\% of the inside and 53.0\% of the ring
+around them, against 61.3\% and 24.8\% for its predecessor; the support vector machine's, 21.1\% and 6.6\%. Fluvial
+channel lies nearer the valley lines than 10--20~km from them in 94.1\% of 85 named valles on the U-Net map and 68.2\% on
+the support vector machine map. Volcanic edifice is still denser inside none of 10 smaller named edifices on the
+U-Net map, and 3 on the other, and only 30.5\% of the U-Net's edifice lies on the volcanic units; lava tube's user's
+accuracy is 8.0\% on the 237 polygons and 18.3\% on the 1,652. A larger majority filter does not help the support vector
+machine: its accuracy falls from 37.4\% raw to 36.3\% at 13 pixels and 33.2\% at 127. %% KB §69.80, §69.81
+
+Against the unit groups of SIM~3292 (Figure~\ref{fig:geomapv3}, the seven-class form of Figure~\ref{fig:t8}) two of
+the matches are built in: the rules placed volcanic edifice labels on edifice units and apron labels on apron units.
+That the U-Net then calls 78.4\% of the edifice units edifice ($\times4.29$) and 89.3\% of the apron units apron
+($\times21.08$), and the support vector machine 51.6\% and 25.4\% ($\times4.04$, $\times7.15$), shows only that each
+map carries its training units across \pmsixty, the U-Net more completely. What the rules did not place reads more
+plainly. Lava tube, whose labels come from the named catenae and not from any unit, is enriched on the U-Net map on
+volcanic plains ($\times2.81$) and volcanic fields ($\times2.89$), with 67.3\% of it on the three volcanic groups,
+where the four-class map's lava tube was slightly depleted on the plains ($\times0.84$, Section~\ref{sec:lava}); on
+the support vector machine map it gathers instead on edifice and apron units ($\times5.20$, $\times3.41$), with
+24.9\% on the volcanic groups. The U-Net's lean is not a lava-flow map: its lava tube covers 5.2\% of the volcanic
+plains, and its user's accuracy is the 8.0\% above. Steep/windy hills is most enriched on the undivided highland
+($\times8.92$ U-Net, $\times3.12$ support vector machine) and on highland massifs ($\times2.65$, $\times3.33$); the
+U-Net calls 78.2\% of the massifs Crater. Normal Ground holds 93.9\% of the lowland on the U-Net map and 78.8\% on the
+other. Two errors show plainly: the U-Net calls 21.4\% of the highland group edifice, and the support vector
+machine's fluvial channel covers 45.5\% of it ($\times1.43$), far more ground than any valley map holds. %% KB §69.146; logs\geomap_check_global60_landforms_unet_v3_200m_seamfix.json, logs\geomap_check_v3.json
+
+
+The retraining against the extra volcanic edifice was judged first on its validation blocks and then on the held-out
+ones, and four of its five predictions failed (Appendix~\ref{app:predictions}). On the validation blocks it scores
+71.3\% against the control's 86.6\%, and maps edifice on 9.0\% of the ground off the edifice units against 17.5\%. On
+the 237 and the 1,652 held-out polygons it scores 75.1\% and 73.0\%, against 87.5\% and 86.4\% for the lead model on
+the same windows, both differences resolved with the blocks resampled ($-20.7$ to $-6.8$ and $-20.6$ to $-7.4$
+points). Off the edifice units its edifice covers 8.9\% of the windows' ground, where three trainings without the
+squares (the lead model, its second training, and the other draw's model) give 15.4\%, 7.8\% and 13.5\%; its producer's
+accuracy of volcanic edifice on the 1,652 polygons is 56.8\%, against 79.1\% and 69.1\%. By the rule written before the
+run the retrained model is not recommended, and the lead map is not changed. The run does not show what the squares
+cost, though, because the training went unlike every other. The learning rate the tool found for it was
+$2.5\times10^{-3}$, where the seven other trainings behind the third label set were given $2.5\times10^{-4}$ to
+$1.0\times10^{-3}$, and its accuracy on its own validation chips peaked at 67.2\% in the 13th epoch of 30, where the
+others end at 81 to 92\%. Its map holds almost no lava tube (0.1\% of the windows' ground against 2.5 to 3.2\%; producer's
+accuracy 0.6\% on the 1,652 polygons) and more than twice the apron (16.0\% against 6.2 to 7.4\%), changes that 420
+squares of Normal Ground give no reason for. The labels and the rate changed together, so the same labels and chips were trained once more with the learning
+rate fixed at the control's, $3.3\times10^{-4}$. That run was decided after the first was scored, so it is reported
+beside it and not as a test written in advance. Its chip accuracy ends at 87.8\%, as the others' do, and its
+validation loss again rose far late in training, as the published model's did. It scores 88.5\% and 86.4\% on the two
+held-out sets, against the lead model's 87.5\% and 86.4\%, neither difference resolved, and 83.2\% on the validation
+blocks against the control's 86.6\%, 0.4 points outside the 3 allowed, so by the same rule it is not recommended
+either; it holds the other four predictions. Off the edifice units its edifice covers 6.7\% of the windows' ground,
+the least of any training here, and its producer's accuracy of volcanic edifice on the 1,652 polygons is 81.0\%
+against 79.1\%, though on the validation blocks it is 65.3\% against the control's 84.1\%. The squares do what they
+were placed for, then, but not only that: on the held-out windows Crater falls from 27.1\% to 14.6\% of the ground,
+while fluvial channel rises from 8.1\% to 15.8\% and apron from 6.2\% to 16.0\%, so the edifice the squares remove does
+not all go to Normal Ground. The lead map is not changed. %% KB §69.125, §69.126
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/04c_global60_landforms_v3.png}
+\caption{The support vector machine map on the third label set, with the 1,652 held-out polygons outlined in their class
+colours. Held out: 36.5\%, \kap\,0.26; 39.1\%, \kap\,0.29 on the 237 v2 polygons. \label{fig:landforms8}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.49\textwidth]{figures/17c_unet_v3_provinces.png}\hfill
+\includegraphics[width=0.49\textwidth]{figures/svm_vs_unet_v3.png}
+\caption{Left: the U-Net map on the third label set over \pmsixty, with a held-out block enlarged. Right: the two maps on
+the third label set under the same scorer, producer's (A) and user's (B) accuracy per class on the 237 v2 held-out
+polygons. \label{fig:unet8}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/svm_windows.png}
+\caption{The support vector machine by how much ground it sees: a scikit-learn stand-in on the same stack, trained once
+on each label set, on one pixel, with each band's mean and spread over windows to 20~km, to 51~km, the U-Net's
+view, and to 51~km with the point's map coordinates; the published U-Net map read at the same 14,993 (A) and 14,996 (B) test points. \label{fig:svmwindows}}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/geomap_v3.png}
+\caption{The two lead maps against the unit groups of SIM~3292 \citep{Tanaka2014}, read at 1.6~km and weighted by
+area: how much more often each class occurs in a group than across \pmsixty\ ($\times1$: no association), with the
+class's share of the group in brackets. (a) The U-Net, (b) the support vector machine. Outlined: the two cells where
+the label rules placed the class on that unit, so the match is in part built in. Not an accuracy: the classes are
+landforms, the units geologic. The 12 groups shown cover 96.9\% of \pmsixty. \label{fig:geomapv3}}
+\end{figure*}
+
+\subsection{Where the two methods agree} \label{sec:agree}
+
+A score on held-out polygons says how each map does where a class was drawn; where the two methods give the same
+class says how far either can be relied on elsewhere (Figure~\ref{fig:agree}). The published four-class map and the
+four-class U-Net agree on 61.4\% of \pmsixty. On the second label set the seven-class pair agrees on 39.7\%, and on
+the third, the lead pair, on 47.5\%. Three predictions were written before the first comparison and held: under 75\%
+for four classes, under 50\% for seven, and more agreement on the held-out polygons than over \pmsixty\ and more
+again on the training polygons (73.6\% and 86.5\% for four classes, 43.2\% and 54.6\% for seven). The last did not
+hold for the lead pair, which agrees on 40.5\% of the held-out polygons' ground, less than over \pmsixty, and on
+48.3\% of the training polygons'. %% KB §69.46, §69.81
+
+What the two methods share is the plains. Normal Ground's intersection over union rises from 0.42 to 0.64 between
+the second and third label sets, while Crater's falls from 0.30 to 0.12: the two lead maps disagree most where the
+support vector machine draws fluvial channel and the U-Net Crater, 10.7\% of \pmsixty. The support vector machine
+maps Crater on 5.4\% of \pmsixty\ and fluvial channel on 31.9\%; the U-Net 27.8\% and 8.8\%. For four classes the
+agreement runs from 90.9\% at 50--60\textdegree{}N to 50.2\% at 30--40\textdegree{}S, and for the seven classes of
+the second label set from 67.8\% to 25.4\% at 50--60\textdegree{}S: the maps agree on the smooth northern plains and
+part company on the cratered highlands. A class boundary on either lead map is therefore one method's reading; where both give
+the same class, 47.5\% of the extent, the reading does not depend on the method. %% KB §69.46, §69.81
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/map_agreement_v3.png}
+\caption{Where the support vector machine and the U-Net give the same class, in that class's colour, and where they
+differ, in grey. Top: the seven-class maps on the second label set (``v2''). Bottom: the lead maps, on the third
+(``v3''). The key gives each class's intersection over union. White stripes near $\pm60^{\circ}$ are gaps in the
+night mosaic. \label{fig:agree}}
+\end{figure*}
+
+\subsection{A probability sample} \label{sec:sample}
+
+A probability sample \citep{Olofsson2014} gives scores free of where the polygons were drawn. Twenty-five points were
+drawn in each class of the seven-class support vector machine map, with probability proportional to area, and 35
+more inside the author's held-out polygons were hidden among them as a check on the labelling; an automated process
+labelled all 210 blind on Context Camera images and elevation-model shading, with no map class shown. On the hidden
+points it agreed with the author's classes on 66.7\% of the 27 it decided ($\kappa=0.604$), short of the 70\% set in
+advance, and missed the apron and fluvial polygons, so what follows is the automated reading, reported at the
+author's decision. On the 142 sample points it decided, by the stratified estimator, the published four-class map
+scores 56.9\% (48.8--65.0\%), the four-class U-Net 44.4\% (35.8--52.9\%), the seven-class support vector machine
+39.9\% (35.6--44.2\%) and the seven-class U-Net 21.7\% (13.7--29.7\%), each below its score on the held-out polygons.
+On the same points the seven-class U-Net minus the seven-class support vector machine is $-18.3$ points ($-26.7$ to
+$-9.9$), the reverse of its lead on the polygons, but the labelling's lean to Normal Ground favours the support vector
+machine, which maps more of it. On the 57 points not read as Normal Ground the difference is $-4.1$ points ($-27.9$ to
+$+19.8$), so the sample does not rank those two maps.
+Normal Ground covers 79.8\% of the sampled ground (73.4--86.3\%) against 33.3\% of the seven-class map, and fluvial
+channel, a third of the map, 3.3\% (a user's accuracy of 4.8\%). The labelling named none of the 175 sample points apron, its
+weakest class on the check, so the apron share is not measured. %% KB §69.53, §69.55, §69.77
+
+The points were drawn before the third label set, so they are not its own. The U-Net on it scores 49.6\%
+(40.8--58.5\%), $+28.0$ points on its predecessor ($+17.5$ to $+38.4$), and the support vector machine 40.2\%
+(34.3--46.1\%), $+0.3$ ($-5.4$ to $+5.9$). The lean does not explain the U-Net's gain: on the 57 points not read as
+Normal Ground it scores 56.4\% (36.8--75.9\%) against 28.7\%, a difference of $+27.7$ ($+12.3$ to $+43.1$). The U-Net
+minus the support vector machine is $+9.5$ points on all the points, which is not resolved ($-0.7$ to $+19.6$), and $+34.4$
+on those 57, which is ($+5.1$ to $+63.7$). The U-Net stays far below its polygon scores; the support vector machine's sample score is level with its own.
+%% KB §69.80, §69.81, §69.82
+
+Figure~\ref{fig:samplepoly} sets the two kinds of score side by side for the six maps. Held-out polygons flatter five
+of them, by 2.6 points for the seven-class support vector machine and by 16.9 to 54.5 points for the other four; only
+the support vector machine on the third label set is level, 40.2\% on the sample and 39.1\% on the polygons. The gap is
+widest for the U-Nets (38.0, 47.3 and 54.5 points), the maps that reproduce drawn polygons best: a polygon is drawn
+where a landform is plain, and a point drawn by area mostly falls where none is. The order of the maps also changes
+between the two measures, which is why neither is given alone. %% KB §69.77, §69.82
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/r2_vs_polygons.png}
+\caption{Overall accuracy of the six landform maps on the probability sample (filled, with 95\% interval) and on the
+held-out polygons (open). Sample: the 142 of 175 points decided by the automated labelling, whose agreement on the
+hidden check points was 66.7\% against a 70\% bar. Polygons: 183 for the four-class maps, 237 for the others.
+\label{fig:samplepoly}}
+\end{figure*}
+
+\subsection{Whether the composite's classes repeat (H3)} \label{sec:h3}
+
+H3 held that classes drawn from the co-registered composite would be more stable than those from any one input. It
+was tested at Ius Chasma with the unsupervised classifier of the first maps, Iso Cluster: for each input the classifier
+was trained once on the west half of the window and once on the east half, each was applied to the whole window, and
+the two maps were compared by the adjusted Rand index \citep{Hubert1985}, which is 1 for identical partitions and 0
+for chance agreement. Coherence, the share of four-neighbour pixel pairs that fall in one class, was measured beside
+it (Table~\ref{tab:t6}, Figure~\ref{fig:t6}). %% KB §47.3
+
+\begin{table}[t]
+\centering
+\caption{Test T6 (H3) at Ius Chasma: stability and coherence of Iso Cluster maps by input \label{tab:t6}}
+\small
+\begin{tabular}{lrr}
+\hline\hline
+Input & Stability (ARI) & Coherence \\
+\hline
+Viking colour & 0.611 & 0.841 \\
+Day infrared & 0.891 & 0.697 \\
+Night infrared & 0.866 & 0.543 \\
+4-band composite & 0.396 & 0.846 \\
+5-band composite & 0.378 & 0.798 \\
+\hline
+\end{tabular}
+\end{table}
+
+The composites give the least reproducible partitions and the most coherent maps. The four-band composite, the
+hypothesis' own input, repeats at 0.396 against 0.611 to 0.891 for the single inputs, and a fifth band lowers it to
+0.378; all five inputs keep 10 classes of at least 1\% of the window. The two properties pull apart for a plain
+reason. One band clustered alone is close to a density slice: its class limits are cuts along one axis, which two
+trainings place nearly alike, and the map speckles wherever the band is noisy (night infrared, coherence 0.543). With
+four or five bands the clusters are free to settle differently in each half, while each map taken alone follows
+terrain and is smooth. Stability across trainings is therefore not evidence that a class means something, and its
+absence is not evidence against: the composite's classes are the ones that follow the canyon walls, floor and plateau.
+The supervised runs later in the project showed the same pair of properties at larger scale, a second training of the
+lead U-Net moving its score by under a point and its edifice area by half (Section~\ref{sec:discussion}). %% KB §47.3, §47.5, §69.106
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/t6_stability.png}
+\caption{Test T6 (H3) at Ius Chasma. Left: agreement between Iso Cluster maps trained on the west and on the east half
+of the window (adjusted Rand index). Right: the share of neighbouring pixel pairs in one class. Blue, single inputs;
+orange, composites. \label{fig:t6}}
+\end{figure*}
+
+%% ====================================================================================================
+\section{Discussion} \label{sec:discussion}
+
+\subsection{The hypotheses and questions} \label{sec:hypdisc}
+
+Table~\ref{tab:hyp} collects the verdicts. One of the four hypotheses is supported as stated, H4, that image
+gradients recover most of the large named craters (Section~\ref{sec:craters}); the other three are not. H3 failed outright (Section~\ref{sec:h3}): Iso
+Cluster partitions trained on the west and east halves of Ius Chasma agree less for the four-band composite (adjusted
+Rand index 0.40, \citealt{Hubert1985}) than for any single input (0.61 to 0.89), although the composite gives the most
+coherent maps; a one-band clustering is close to a density slice and reproduces easily. H1 was tested on the geologic map's contacts and on margins traced on CTX, and is supported on neither; H2 was tested on stand-ins (windows),
+and then on the geologic map's own rilles and channels in the five blocks that hold both, and is not supported at
+either (Section~\ref{sec:channels}); a second stand-in, the third of its three stages, agrees. That stand-in,
+origin taken from the valley map and the geologic map over the whole network, gives the same answer: the 155,236
+order-$\ge2$ segments on volcanic units are shallower than the 10,799 on mapped valleys (median 2.4 against
+13.9~m~km$^{-1}$), and the two differ little on the thermal index (Cohen's $d=-0.21$; \citealt{Cohen1988}). %% KB §47.3, §47.5, §69.50 (A7)
+
+The six questions of the plan are answered in the lower half of Table~\ref{tab:hyp}. Q1 to Q5 were settled on the
+way: slope from an elevation model in geographic degrees came out in percent rise with a z-factor of one, so the
+model is projected first (Section~\ref{sec:methods}); Composite Bands completes in seconds on a bounded, harmonised extent;
+the 8-bit depth matters less than the mosaics' stretch region by region; night infrared is the band least like any
+other ($|r|\le0.12$ in the type area); and no tributary order count is supported by the elevation model (T7). Q6, whether
+image gradients reveal unit boundaries beyond any one source, was examined last, on the 44 units of the geologic map
+at 1.6~km: within 5~km of a contact every band's gradient is a little higher than 16 to 40~km away, and the gradient of
+the five spectral bands together a little more than any one band's (area under the curve 0.545 against 0.531 to 0.538,
+the difference over the best band $+0.007$, interval $+0.005$ to $+0.009$ with 15$^{\circ}$ blocks resampled; contacts
+rotated in longitude give 0.500 to 0.506). So the composite does show boundaries beyond each source, but faintly: at this
+scale the map's contacts are mostly not where the images change. Slope does no better than the composite (0.541). %% KB §69.132
+
+\begin{table*}[t]
+\centering
+\caption{The hypotheses, tests and questions \label{tab:hyp}}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llll}
+\hline\hline
+ & Claim & Verdict & Decisive number \\
+\hline
+H1 & Day IR shows flow margins Viking misses & not supported, both tests & day $-$ Viking $+4.9$ pt, interval $-2.7$ to $+13.1$ \\
+H2 & Fluvial and volcanic channels separate & not supported, three stages & mapped rilles: unresolved, $d=-0.49$ \\
+H3 & Composite classes are most stable & not supported & ARI 0.40 against 0.61--0.89 \\
+H4 & Large IAU craters recovered & supported (topography) & 104 of 109; chance 4.7\% \\
+T1 & Thermal IR improves the classification & slightly, by accuracy only & $+1.36$ and $+1.97$ pt, intervals above 0 \\
+T3 & THEMIS tracks calibrated inertia & weakly, locally & within-block $|r|\approx0.1$; Viking $-0.36$ \\
+T7 & Tributary orders resolved at 100~m & no DEM-supported answer & order follows threshold \\
+\hline
+Q1 & Projecting the DEM changes slope & yes & unprojected: percent rise \\
+Q2 & Composite Bands runs harmonised & yes, bounded & 8.8~s, type area \\
+Q3 & 8-bit depth limits separation & overtaken & the regional stretch limits more \\
+Q4 & Night IR needed beside day IR & yes, most independent & $|r|\le0.12$ \\
+Q5 & Tributary orders recoverable & none the DEM supports & T7 above \\
+Q6 & Composite gradient shows contacts & faintly; composite best & AUC 0.545, bands 0.531--0.538 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\subsection{The question at Athabasca Valles} \label{sec:athabasca}
+
+The introduction asked whether the stack can tell lava, water and impact landforms apart at Athabasca Valles, and
+how much of the answer the thermal infrared carries. In this stack the flood lava is told apart by three things, and
+none of them is thermal. The first is the geologic map: the channel floor lies in unit \lAv, and no band reproduces
+that unit's contacts or the margins traced on Context Camera images much above chance (day infrared separates 19.7\%
+of the profiles across the traced margins and Viking red 14.8\%, where chance is 10\%). The second is crater density
+from the catalogue, which puts \lAv\ lowest of the window's units, at 1,122 craters $\ge1$~km per $10^6$~km$^2$
+against 1,760 and 2,183; the closed-depression detector reverses that order by counting pits on flat lava, so the
+evidence of youth comes from the catalogue and not from this study's detector. The third is form: the window's
+channel candidates are shallow, a median of 1.4~m~km$^{-1}$ against 10.2 at Ius Chasma, which is the setting of a
+lava plain and says nothing of what cut the channels. %% KB §42.2, §47.2, §51.1, §69.52
+
+The thermal pair adds least exactly here. The diurnal-contrast index does not follow calibrated inertia in the
+window ($r=-0.01$) while Viking colour does ($-0.64$); the window's $5^{\circ}$ blocks lie at the weak end of the
+planet for night infrared ($+0.06$ to $+0.16$); and the channel candidates carry no thermal signature against their
+own background. So the answer to the question as posed is no for these mosaics: they do not separate lava from
+water-cut ground at Athabasca Valles, and what the study can say of the flood lava it takes from the map and the
+crater catalogue. That is a statement about 8-bit display mosaics stretched region by region, not about thermal
+infrared, and the calibrated products named under Future work are the test the question deserves.
+%% KB §42.4, §51.1, §69.30
+
+\subsection{The thermal infrared at four distances} \label{sec:scales}
+
+What the thermal pair is worth depends on the distance it is asked at. At one pixel it adds little: 1.4 to 2.0
+points of accuracy to the four-class support vector machine, and none by balanced accuracy. Inside one area it
+orders surfaces as their materials would: the nine classes of Ius Chasma run from $-0.467$ on wall outcrop to
+$+0.261$ on the highest ground, and slope does not produce that order. Against calibrated inertia the signal is
+real, weak and local, of the physical sign in 97\% of the $5^{\circ}$ blocks for night infrared at
+$|r|\approx0.1$, and gone across the planet, where dusty and rocky provinces differ by $-0.19$ and $+0.02$~DN.
+With 51~km of surroundings the bands carry 8.0 points for a support vector machine and 6.4 to 7.6 for the U-Net,
+but map coordinates given in their place recover most or all of that, as a contrast stretch set region by region
+would have it: at that distance the mosaics tell a classifier where it is. These are one fact seen four times. The
+mosaics keep contrast within a region and discard it between regions, so they sharpen boundaries that a classifier
+already has from terrain and cannot, alone, say what a surface is made of. Classes of calibrated inertia used as
+labels show the same: the pair adds half a point within blocks and nothing resolved across them, and
+nothing to duricrust, the unit only inertia can tell from dust.
+%% KB §24.3, §28.10, §43.1, §56.1, §69.29, §69.86, §69.99--§69.101, §69.133, §69.134
+
+\subsection{What the thermal bands carry: calibrated material labels} \label{sec:material}
+
+The landform labels cannot say whether the thermal bands map materials, since slope and relief predict them alone.
+The geologic map's unit groups \citep{Tanaka2014} are no material
+labels either: on a 4~km lattice of the stack they are predicted no better than by their commonest group, with or
+without the thermal bands, which add at most a point. A measured material property does better as a label. On the
+same lattice and held-out blocks, TES nightside inertia \citep{Putzig2007} in three classes fixed before the run
+(below 150, 150 to 349, and 350~tiu and above, where TES measured) is predicted at 59.3\% balanced accuracy, against
+33.3\% for chance. Without the Viking bands that falls 8.5 points; without the thermal bands, 0.4 (interval 0.0 to
+1.2), with accuracy $+0.5$ ($-0.0$ to $+1.1$), so by the rule they do not help across blocks. Within blocks they add
+0.5 points of accuracy and 0.6 balanced, both resolved. The thermal pair alone reaches 44.5\%, so it holds some of
+the material signal, nearly all of it also in the Viking colour. Crossing inertia with TES albedo
+\citep{Christensen2001} at 0.20 gives the thermophysical units of \citet{Mellon2000}: dust (low inertia, bright),
+duricrust (high inertia, bright) and sand and rock (high inertia, dark). Duricrust is the test case, since only inertia
+tells it from dust. The stack predicts the three units at 68.7\% balanced accuracy across held-out blocks, and leaving
+out Viking costs 26.1 points; leaving out the thermal bands costs 1.5 points of accuracy ($+0.1$ to $+3.4$) and 0.9
+balanced ($-0.3$ to $+2.3$), so again they do not help across blocks by the rule, and duricrust, found 53.5\% of the
+time, gains nothing from them ($-0.7$, interval $-3.9$ to $+2.2$). On two calibrated label sets, then, the display
+mosaics add about a point and do not carry the inertia contrast that separates crust from dust. Neither the edges
+nor the classifier decides this. Over three sets of inertia edges and four of unit edges, each with maximum likelihood
+and with gradient-boosted trees, the thermal bands add 0.26 to 1.85 points of accuracy across held-out blocks and pass
+the rule in 2 of the 14 runs, both on one setting (inertia classes split at 100 and 300~tiu); the trees score higher
+on every label set, by 2.5 to 7.7 balanced points, but not through the thermal pair, and duricrust gains at most 1.7
+points from it. The landform maps themselves carry little of this material information: crossed with the units on the
+TES grid (Figure~\ref{fig:mapsunits}), the U-Net's classes remove 4.5\% of the uncertainty about a cell's unit and the support vector machine's
+6.4\% (Cram\'er's $V$ 0.220 and 0.257, the difference resolved, narrowly). Where they lean, the lean is physical:
+fluvial channels and craters sit on dark, high-inertia ground, the U-Net's apron and lava tube on dust (median inertia
+94 and 78~tiu). %% KB §69.133--§69.136
+
+A third calibrated label, independent of inertia and albedo, gives the same answer. The TES dust cover index
+\citep{Ruff2002}, read from its colour steps into dusty (below 0.94), transitional and clear ($\ge0.96$) ground
+before any model ran, agrees with the thermophysical units without being the same label (Cram\'er's $V$ 0.629). The
+stack predicts it at 58.9\% balanced accuracy across held-out blocks; leaving out the Viking bands costs 18.8
+points, the thermal bands 0.2 (accuracy $+0.1$, interval $-0.1$ to $+0.3$), so they do not help by the rule; within
+blocks they add half a point. Three calibrated label sets, then, agree (Figure~\ref{fig:material}a).
+%% KB §69.142
+
+Where, then, is the inertia contrast the night mosaic ought to hold? It is local. Within 2$^{\circ}$ windows the night
+mosaic is warmer on duricrust than on dust, with the physical sign in 77\% of them, but weakly (area under the curve
+0.556, where 0.5 is none); pooled over \pmsixty\ it is 0.516, while Viking red separates the two across the planet
+(0.328, duricrust darker) and hardly within windows (Figure~\ref{fig:material}b). The day mosaic shows no sign of it
+(0.508). The small gain the thermal bands give within blocks does not survive map coordinates either: with latitude
+and longitude added to both band sets, on the inertia classes and the units, with either classifier, at either split,
+the thermal bands help in none of the eight runs, where without coordinates they helped within blocks in three of
+the four (boosted trees on the inertia classes gained no accuracy, $+0.00$ points). Where they helped, they were
+telling the classifier where it was, as at 51~km on the landform labels (Section~\ref{sec:landforms}). %% KB §69.138, §69.139
+
+Calibrated THEMIS inertia \citep{Fergason2006} measures this at the mosaics' own resolution. Read over the two type
+areas from the 100~m quantitative mosaic, without downloading its 2.5~GB tiles whole, log inertia ranks with the night
+mosaic at Spearman's $\rho=+0.603$ (Ius Chasma) and $+0.509$ (Athabasca Valles) within 10~km tiles, positive in 99\%
+and 97\% of them, the strongest local relation of any input; the diurnal-contrast index is weaker, and day infrared,
+Viking red and slope carry almost none within tiles. Across each whole window the night mosaic falls to $+0.442$ and
+$+0.185$, and at Athabasca Viking red tracks inertia more closely ($-0.493$). The display mosaics therefore do carry
+thermal inertia, as local contrast within about 10~km, and lose it beyond, where the colour of dust carries the
+material signal; a classifier that must name a surface from its pixel values across regions has little to learn from
+them. %% KB §69.144
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/maps_on_units.png}
+\caption{The lead maps crossed with the thermophysical units on the TES grid: each class's share of each unit over the
+unit's share of \pmsixty\ (1 is no lean; the class's share of the area beside its name). \label{fig:mapsunits}}
+\end{figure*}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/material_thermal_gain.png}
+\caption{What the thermal pair adds on calibrated material labels. (a) The gain in accuracy from adding the night and
+day mosaics to the five other bands, across held-out blocks with 95\% intervals from resampling whole blocks, for
+three sets of inertia edges and four of unit edges with maximum likelihood and boosted trees, the dust cover classes,
+and the inertia classes and units with map coordinates added (grey). (b) The night mosaic and Viking red separating
+duricrust from dust: area under the curve within 1, 2 and 5$^{\circ}$ windows (median, 95\%) and pooled over
+\pmsixty. \label{fig:material}}
+\end{figure*}
+%% KB §69.135, §69.138, §69.139, §69.142, §69.143
+
+%% KB §69.136, §69.143
+
+\subsection{What each score measures} \label{sec:scores}
+
+Four kinds of score appear in this paper, and they answer different questions. A held-out polygon score says how a
+map does where a landform was plain enough to draw, in blocks the model never saw; it is the only score every map
+has, and it flatters five of the six maps sampled. The nearest training polygon's class says how much of that score
+geography alone would give: 83.2\% for four classes, more than the support vector machine map's 73.8\%, and 45.6\%
+for seven, which only the seven-class U-Nets clear. Intervals from resampling whole blocks say whether a difference
+would survive other ground: the lead U-Net's gain over its predecessor does ($+13.0$ to $+38.7$ points of balanced
+accuracy), and the seven-class U-Net's lead in accuracy over the support vector machine does not ($-9.7$ to
+$+47.8$). The probability sample says how a map does on ground chosen by area and not by whoever drew the labels,
+and there the lead U-Net falls from 87.6\% to 49.6\%; its labels failed their check, so neither number is an
+unbiased accuracy, but five of the six maps fall the same way. %% KB §69.35, §69.44, §69.80--§69.82
+
+Two further measures say what a score cannot. A second training moves the lead U-Net's score by under a point and
+its map on 26.8\% of the ground, and the two lead maps, made by different methods from the same labels, agree on
+47.5\% of \pmsixty. Read together: the lead U-Net reproduces drawn landforms on unseen blocks far better than
+geography alone, about half of the points drawn by area agree with it, and the class at any one pixel is one
+training's and one method's reading. %% KB §69.81, §69.106
+
+The intervals assume that whole 15$^{\circ}$ blocks are close to independent. On the material labels of
+Section~\ref{sec:material} they are not quite: classification errors stay correlated to about 2,400~km for the inertia
+classes, which are provinces, and to 800~km for the thermophysical units. Grouping the 14 held-out blocks into
+30$^{\circ}$ blocks widens the accuracy interval by 4\% or narrows it by 8\% and changes no verdict, because the
+held-out blocks lie apart; blocks of 5$^{\circ}$ would narrow the intervals by 60 to 64\% and blocks of
+7.5$^{\circ}$ by 41 to 49\%, and either would turn both thermal verdicts to help. The 15$^{\circ}$ blocks are therefore the cautious choice, and the results that rest on
+correlated samples are the gains within blocks. %% KB §69.141
+
+\subsection{Against earlier automated mapping}
+
+Each product here falls short of the method built for its own landform, and the comparison shows where. A
+convolutional network on lunar elevation models recovers 92\% of a human-made test set's craters
+\citep{Silburt2019}; fill depth on the Mars model recovers 52.4\% of the catalogued craters $\ge5$~km and does not see
+degraded or breached rims, which a learned detector was not tried on here. The global valley map of \citet{Luo2009}
+was found by an algorithm on topography and then edited by eye; unedited, the routed network here meets the valley
+lines of \citet{Alemanno2018} no more often than the same map rotated in longitude, so the editing is the method, and
+the candidate review stands in for it. DoMars16k \citep{Wilhelm2020} trains a network on 16,150 Context Camera samples
+of fifteen landforms; the classes here rest on 971 hand-drawn polygons at 200~m (the third label set's 10,269
+training and 1,652 held-out polygons are cut from them or placed by rule), which is why every score sits beside a
+geography-only baseline and why the U-Net's lead reads as a province map. Unsupervised classes from topographic
+attributes \citep{Bue2006} need no labels but name nothing; the supervised maps here name their classes and are scored
+on blocks they never saw. What the stack adds is the one grid: the three families are mapped from co-registered
+visible, thermal and elevation data, and the thermal bands' share is measured rather than assumed: for the support
+vector machine small (1.4 to 2.0 points on four classes) and, by balanced accuracy, absent; for the seven-class U-Net,
+larger (6.4 to 7.6 points, where a second training with them moves under one) but not resolved by block; and for a support vector machine given
+the U-Net's 51~km of surroundings, 8.0 to 9.9 points and resolved, all of it in the surroundings and most or all
+of it recovered by the point's map coordinates instead, so it is not shown to be material.
+%% KB §69.40, §69.50 (W3), §69.86, §69.99, §69.100, §69.101
+
+\subsection{Limits}
+
+The central limit is in the data held. The THEMIS mosaics used here are display products, stretched region by region,
+so they carry local contrast and texture; planet-wide material discrimination needs calibrated products such as the
+TES inertia map, at the cost of resolution (3~km), or THEMIS-derived inertia \citep{Fergason2006} where it exists. In
+this study the Viking colour carries the regional material signal, and it is not calibrated albedo.
+
+The labels limit what the classification can show. The four hand-drawn classes are landforms, and slope and relief
+alone predict them as well as the full stack. Calibrated material labels are better, and what the thermal bands add to them is the subject of
+Section~\ref{sec:material}: about a point, and once location is known it passes the rule across held-out blocks in no
+run (one balanced-accuracy gain, $+1.6$ points with boosted trees on the inertia classes, is resolved on its own while
+accuracy falls).
+%% KB §69.133--§69.144
+Lava tube, with 44 polygons, is too thin a class for a planet-scale map; the U-Net makes it
+usable only as a province.
+
+An audit of the 512 labels found no two classes sharing ground, but five Crater polygons drawn around volcanoes (Arsia,
+Pavonis and Ascraeus Mons, Tharsis and Ulysses Tholus) and six lava-tube polygons beside fluvial valleys. Arsia Mons
+alone is 31\% of the held-out Crater area, so part of the Crater score, and of the U-Net's Crater province, measures
+volcanic shields. A seven-class scheme follows from the audit: Crater narrowed to impact craters, with volcanic edifice,
+apron and fluvial channel as new classes. Its 971 labels (734 training, 237 held out in the same 14 blocks) were
+applied on 27 October. Every relabel, check and new edifice outline was reviewed by eye; the 172 apron and 276
+fluvial-strip proposals were screened by a rule written before it ran (a strip kept only where its median height lies
+at least 20~m below that of a 4.8~km flank ring and under half of it lies on volcanic plains; an apron only where its
+median slope is at least $1^{\circ}$ and under half of it lies inside crater rims), not inspected one by one; and
+hills fall short of the training minimum, in two training blocks against three. Both seven-class maps failed the
+rule set before they ran, on the four original classes, and are presented for what they name rather than for that
+score: the support vector machine over-predicts fluvial channel and the U-Net volcanic edifice. On the third label
+set the U-Net's edifice falls to 18.0\% of \pmsixty, while the support vector machine's fluvial channel stays at 31.9\%.
+Off Tharsis the edifice class is weak: on six polygons an automated process drew at the calderas of Nili and Meroe Paterae
+on Syrtis Major, in a held-out block, the U-Net calls 7.7\% of the ground volcanic edifice (1.4--20.5\%,
+resampling the polygons) and the support vector machine 0.6\%, so the U-Net's edifice score is Tharsis ground;
+the process could not tell lobate debris aprons from talus on the views it had, so apron was not scored there.
+%% KB §68.1--§68.4, §69.8, §69.24--§69.26, §69.81, §69.105
+
+The detectors are elevation-model products. Closed depressions miss breached craters by construction, and below about
+5~km their density follows the sharpness of the HRSC/MOLA blend. Channels inherit the same dependence, and the fill
+mask that removes synthetic lakes also breaks networks where the DEM is pitted.
+
+Every polygon score in this paper is taken where a class is clear, which flatters five of the six maps sampled, all but
+the support vector machine on the third label set. The probability sample shows the size of that, but on
+automated labels, which failed their check; unbiased accuracies and class areas
+need the same points labelled by an analyst who passes it. %% KB §69.40, §69.55
+The U-Net maps are firmer as scores than as pixels: the third label set's model, run again over the held-out windows
+on chips placed differently, scores 87.54\% against 87.62\% on the 237 polygons, yet about one pixel in ten changes
+class, so a single pixel of a U-Net map should not be read alone. %% KB §69.83
+Nor do the polygon scores fix the class areas. Trained a second time with every setting the same, the U-Net scores
+within a point of the first on both polygon sets, but over the held-out windows its volcanic edifice covers 8.7\% of
+the ground against 16.3\%, the difference going mostly to Crater and Normal Ground. At the 39 labelled sample points
+inside the windows the second training's map calls 4 volcanic edifice against 10, nearer the automated labels' 1, too
+few points to choose between them. The edifice share of \pmsixty\ (18.0\%) is one training's. Normal Ground
+squares placed on the extra edifice bring it to 6.7\% off the edifice units in a training at a fixed learning rate,
+at no resolved cost in score, but they move Crater, fluvial channel and apron as well, and that training was decided
+after the first with the squares was read (Section~\ref{sec:v3}). %% KB §69.106, §69.125, §69.126
+
+The held-out blocks have now been used three times, by the four-class models, the seven-class ones and those on the
+third label set. That set was requested after the seven-class scores were read, so any gain on it is not a fresh test,
+and its held-out crater discs come from the catalogue the crater results are checked against, so that class partly
+measures agreement with it. Fourteen other blocks, drawn at random, give a retrained U-Net 86.6\%, and a second draw 85.4\%,
+so its score is not tied to the first 14, though on the second its lead over the nearest training polygon is resolved
+only once weighted to the first 14 blocks' class mix; the four- and seven-class scores still rest on the first 14.
+%% KB §69.84, §69.96, §69.102
+Any further tuning, of the deep-learning models above all, would
+turn the 14 held-out blocks into a validation set; a next round needs validation blocks of its own. The retraining
+against the extra edifice was judged on validation blocks of its own before the held-out ones, the first run here to
+be. For its first training they gave the same verdict as the held-out blocks did afterwards; for its second they
+were the stricter, 3.4 points below the control where the held-out blocks showed no loss, a reminder that one draw of
+14 blocks holds its own class mix. Finally, the manual review of the 9,287 type-area candidates (2,610 and 3,283 channels, 1,685 and 1,709
+depressions) has reached 3,791, with a precision (accepts over accepts and rejects) of 54\% on the 188 steep,
+rock-floored Ius channels, 50\% on 209 rock-floored Athabasca channels, and 10\% and 13\% on the closed depressions
+of the two areas. An automated process read the other 200 rock-floored Athabasca channels on CTX, at the author's
+decision, and accepted 3 (186 rejected, 11 unsure); on 48 lines the author had reviewed, the same reading accepted 3
+against the author's 22 and agreed with the author no better than chance ($\kappa=0.14$), so the channel precisions
+are each reading's standard, not ground truth. The digitised classes hold 202 channels (199 accepted by the author, 3 by
+the automated process) and 381 crater rims, and the 86 traced lava margins, so the machine products are presented as
+candidates with measured recall and precision. %% KB §66.5, §6, §69.33, §69.52, §69.55, NEXT-STEPS §6
+
+%% ====================================================================================================
+\subsection{Future work}
+
+Five steps would move these results furthest. The probability sample needs labels from an analyst who passes its
+check (Section~\ref{sec:sample}), to give unbiased accuracies and class areas with intervals, free of where the
+polygons were drawn. Material labels from photo interpretation, rather than landforms, unit groups or inertia
+classes or thermophysical units, would test what the thermal bands add to mapping geologic materials, and THEMIS-derived inertia \citep{Fergason2006}, where it exists,
+would replace the display mosaics' local contrast. A check of the lava margins traced on Context Camera images
+\citep{Malin2007} by an analyst would make H1's test independent, and rilles mapped at a finer scale would give H2's
+second stage more than seven volcanic lines. The retraining judged on validation blocks of its own (Section~\ref{sec:v3}) shows the form the next should take,
+with the learning rate fixed and not left to the tool, as in its second training, so that only the labels change, and
+with predictions written for that training before it runs; the models also need labels
+checked by eye rather than placed by rule: the lead U-Net's lava tube (user's accuracy 8.0\%) and its volcanic
+edifice, denser inside none of ten small named edifices, come first. For the craters, a rim-based diameter or merged
+nested basins would recover the 23\% of missed craters that hold only a smaller closed basin, 72\% of the
+misses at $\ge50$~km.
+
+\section{Conclusions} \label{sec:conclusions}
+
+\begin{enumerate}
+\item Four global products now share one co-registered grid over \pmsixty, 86.6\% of Mars, with the THEMIS pair never
+resampled and the elevation model reproduced exactly at 200~m.
+\item Viking colour, day infrared and night infrared span about three dimensions locally, night infrared nearly independent of the others, but the held THEMIS
+mosaics carry local contrast only; calibrated thermal inertia follows Viking colour across the planet. Their gradients
+mark the geologic map's unit contacts only faintly, the five bands together a little more than any one (Q6).
+On classes of TES inertia, thermophysical units and TES dust cover as labels, the thermal pair adds at most 1.85
+points across held-out blocks and passes the rule in 2 of 15 runs, and with map coordinates in none; duricrust,
+which only inertia tells from dust, gains nothing. Against 100~m THEMIS inertia the night mosaic ranks the ground at
+$\rho=+0.603$ and $+0.509$ within 10~km tiles but $+0.442$ and $+0.185$ across the two type areas: it holds inertia
+as local contrast, which a classifier across regions cannot use.
+\item Image gradients find the rims of 104 of 109 large named craters (H4), largely through the topography the
+Viking and day-infrared mosaics carry, against 38 for night infrared; fill depth sizes 68\% of the 117 such craters within $\pm58^{\circ}$ to within half their diameter and gives 465,354 closed depressions $\ge1$~km whose precision
+against Robbins rises from 15.3\% to 63.2\% at 5~km; recall, 52.4\% at 5~km, falls with rim degradation, from 83.1\%
+for the freshest rims to 38.4\% for the most degraded, and breached craters stay invisible. Below 100~km image
+gradients still find 62.3 to 79.4\% of the Robbins rims, fewer as craters shrink and degrade.
+\item Routed channels are dominated by the elevation model at \pmsixty\ (89.8\% under $2^{\circ}$) and meet the mapped
+valleys no more often than a rotated valley map; stream order is a parameter, not a measurement.
+\item The four-class landform map scores a balanced accuracy of 66.7\% (73.8\%, \kap\,0.58 overall) on blocks it never
+saw, where geography alone, the nearest training polygon's class, gives 61.3\% (83.2\% overall); the thermal bands add
+a resolved 1.4 to 2.0 points of overall accuracy and none by balanced accuracy, yet without them 14.9\% of the map
+changes class, against 28.9\% when only slope and relief are kept. A seven-class U-Net trained once
+without them scores 6.4 to 7.6 points lower, a difference not resolved by block but larger than a second
+training's under one point; a support vector machine given 51~km
+of surroundings loses 8.0 points without them, a resolved difference that the point's map coordinates largely make up. A U-Net reaches 98.9\% as a
+terrain-province map.
+\item Revised to seven classes, the maps separate impact craters from volcanoes and name volcanic edifices, aprons
+and fluvial channels: the U-Net scored 69.0\%, \kap\,0.606 and the support vector machine 42.5\% on 237 held-out
+polygons, below the four-class maps on the original classes.
+\item On a third label set of more and smaller polygons the U-Net scores 87.6\%, \kap\,0.844 on the same polygons and
+49.6\% against 21.7\% on a probability sample, a resolved gain on both, though the sample's labels failed their check and
+the set was asked for after the earlier scores were read; on two draws of 14 other blocks, held out from retrained models,
+it scores 86.6\% and 85.4\%, and its gain over the second label set comes about equally from cutting the polygons and from adding
+new ones. The support vector machine gains nothing resolved (39.1\%,
+\kap\,0.288; 40.2\% on the sample) and fails the rule set for it, held by one pixel's seven bands rather than by its
+sample of 1,000 pixels a class or by its labels; both lead this paper. A retraining of the U-Net with Normal Ground
+squares on its extra volcanic edifice failed four of five predictions (73.0\% on the 1,652 polygons) in a training
+that went unlike the others; trained again at the control's learning rate it keeps its score (88.5\% and 86.4\%)
+and brings the extra edifice from 15.4\% to 6.7\% of the ground off the edifice units, but misses the validation bound
+by 0.4 points and halves Crater, so both are reported as tests.
+\item Lava flows are not separable in these bands; the geologic map remains the lava-flow reference; H1 is not supported on 1,476~km of margins traced on CTX either, and H2 is not supported on the geologic map's own rilles and channels either.
+\end{enumerate}
+
+\section*{Data availability}
+
+The $\pm60^{\circ}$ landform maps, the type-area products, the candidate and label layers, the trained models, every
+build script and the project record are published at \citet{Edwards2026data}: the scripts, the record and the vector
+layers in the repository, the rasters and models as the files of its release \texttt{data-2026-11-12}; the code under
+the MIT licence and everything else under CC~BY~4.0. A script there regenerates every product and figure, and the
+repository lists the software and versions that each machine ran. The source mosaics, the elevation model, the
+geologic map, the thermal-inertia, albedo and dust-cover maps, the THEMIS inertia mosaic and the crater database are public from the sources cited in
+Section~\ref{sec:data}. %% KB §69.105 (D23)
+
+\begin{acknowledgments}
+This work was carried out for OCN~4704 Remote Sensing at the Florida Institute of Technology. The THEMIS mosaics are
+products of the Arizona State University Mars Space Flight Facility; the Viking, HRSC/MOLA and geologic-map products are
+distributed by the USGS Astrogeology Science Center; TES thermal inertia by the Planetary Science Institute; and the
+crater database by S.~J.\ Robbins. An AI assistant was used in writing the analysis code and in the automated
+readings of Section~\ref{sec:who}; the author directed the work and is responsible for its content.
+\end{acknowledgments}
+
+\facilities{Mars Odyssey (THEMIS), Viking Orbiter, MGS (MOLA, TES), Mars Express (HRSC)}
+
+\software{ArcGIS Pro \citep{ArcGISPro}, GDAL \citep{GDAL}, NumPy \citep{Harris2020}, Matplotlib \citep{Hunter2007},
+PyTorch \citep{Paszke2019}}
+
+\appendix
+
+\section{The rules of the third label set} \label{app:rules}
+
+The third label set (Section~\ref{sec:v3}) holds 11,921 polygons, 10,269 for training and 1,652 held out. No one
+accepted or rejected a polygon by eye: each row was passed or failed by a rule written into the script before it ran,
+and the rules are given here in full so that the set can be rebuilt or changed. Two kinds of polygon enter it. A
+\emph{piece} is part of a polygon of the second label set: every such polygon over 1,500~km$^2$ or wider than
+$1^{\circ}$ is cut by a $0.5^{\circ}$ grid, pieces under 25~km$^2$ are dropped, and a piece is kept if it passes the
+screen of its class; smaller polygons are kept whole and unscreened. A piece keeps its parent's side of the split, so
+no held-out ground of the second set becomes training ground. A \emph{new polygon} is placed from reference data
+alone, never on the ground of any polygon of the second set, kept or dropped, and one cell clear of every other new
+polygon; it goes to training or held out by the $15^{\circ}$ block of its centre, and its number is capped in each
+block. %% KB §69.49
+
+The measures come from three sources. The 200~m elevation model is summarised in cells of $16\times16$ pixels
+(3.2~km): the median and the 90th-percentile slope, and the 5th, 50th and 95th-percentile height. The crater database
+\citep{Robbins2012} is drawn as discs on an 800~m grid at 1.0 crater radius, the rim test, and at 1.3 radii for craters
+of 3--100~km, the exclusion; ``crater cover'' is the share of a polygon inside those discs. The geologic map
+\citep{Tanaka2014} gives each cell a unit kind: edifice, apron, landslide, volcanic plains or highland.
+Table~\ref{tab:rules} counts the polygons each class gave; the screen of a cut piece and the rule that places a new
+polygon, with its cap in a $15^{\circ}$ block, follow class by class. %% KB §69.49
+
+\begin{table}[t]
+\centering
+\caption{The third label set: polygons for training and held out, with the $15^{\circ}$ blocks that hold them, as
+first written; the fan-shaped deposits then raised apron to 1,924 and 356. \label{tab:rules}}
+\small
+\begin{tabular}{lrr}
+\hline\hline
+Class & Training (blocks) & Held out (blocks) \\
+\hline
+Crater & 949 (178) & 305 (14) \\
+Steep/windy hills & 631 (150) & 121 (11) \\
+Lava tube & 106 (11) & 51 (5) \\
+Normal Ground & 2,081 (178) & 319 (14) \\
+Volcanic edifice & 1,637 (23) & 207 (3) \\
+Apron & 1,868 (21) & 306 (3) \\
+Fluvial channel & 2,941 (111) & 293 (8) \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{enumerate}
+\item \emph{Crater.} A piece is kept if at least 0.5 of it lies inside the rims of catalogued craters $\ge4$~km. A new
+polygon is a catalogued crater's disc at the rim, one in each diameter bin (6--12, 12--25, 25--50 and 50--120~km) in a
+block, placed if the rim stands at least 50~m, or 5~m per km of diameter if that is more, above the floor.
+\item \emph{Steep/windy hills.} A piece is kept if the median of its cells' 90th-percentile slope is $\ge8^{\circ}$ and
+under half of it lies on edifice, apron or landslide units. A new polygon is $3\times3$ cells with at least 7 of 9 at a
+90th-percentile slope $\ge10^{\circ}$, relief $\ge1{,}000$~m and no crater $\ge10$~km within 1.3 radii, off those
+units; 4 a block.
+\item \emph{Lava tube.} Polygons are kept whole, since no data screens a piece of a pit chain. New polygons are
+troughs in the mapped extent of the 16 named catenae: a black top-hat of the elevation model (4.2~km closing) at
+least 50~m deep, with an elongation $\ge3$ and a length $\ge6$~km, outside crater rims; at most 15 a catena.
+\item \emph{Normal Ground.} A piece is kept if its median slope is $\le2^{\circ}$, its crater cover $\le0.3$ and it
+lies off those units; craters of 8--100~km are then cut out at 1.2 radii, and half the piece must remain. A new
+polygon is $4\times4$ cells, every cell at a median slope $\le1^{\circ}$, a 90th-percentile slope $\le3^{\circ}$ and
+relief $\le150$~m, with no crater $\ge4$~km within 1.3 radii, off those units; 5 a block.
+\item \emph{Volcanic edifice.} A piece is kept if it lies on edifice units or a named volcano and slopes
+$\ge1^{\circ}$, unless it is within 0.3 of the volcano's radius, where calderas are flat. A new polygon is $4\times4$
+cells of edifice units, every cell sloping $\ge1^{\circ}$, with no crater $\ge10$~km within 1.3 radii; 12 a block.
+\item \emph{Apron.} A piece is kept if it lies on apron units and slopes $\ge0.7^{\circ}$; poleward of $30^{\circ}$ its
+cells' 90th-percentile slope must also be $\le15^{\circ}$, which keeps mesa scarps out. A new polygon is $4\times4$
+cells, at least 14 of 16 passing the same tests; 12 a block.
+\item \emph{Fluvial channel.} A piece is kept if its floor lies at least 20~m below a flank ring 4.8~km out and under
+half of it lies on volcanic units. New polygons are strips 20~km long and 2.4~km wide along every second segment of
+the mapped valleys \citep{Alemanno2018}, under the same floor rule; 2 a valley and 6 a block.
+\end{enumerate}
+
+The screens rejected 161 Crater pieces that lay outside rims, 345 edifice, 146 apron, 47 Normal Ground and 910 fluvial
+pieces, and 680 new valley strips. Of 1,049 craters measured for a new disc 693 were placed, of 1,269 valley strips
+589, and of 592 troughs 119. Against the second label set the hills train in 150 blocks where they trained in 2, and
+the lava tubes in 11 where they trained in 3; the edifice polygons still train in 23 blocks and are held out in 3,
+which is why their score is Tharsis ground (Section~\ref{sec:discussion}). %% KB §69.49
+
+Two rules were changed after the first polygons were read on hillshade sheets and before the set that stands was
+written. The first run placed 315 lava-tube chains from closed depressions outside crater rims; at full resolution
+none showed a pit, so the catena troughs replaced them. The cap on the cells' 90th-percentile slope had rejected the
+ridged aureole lobes of Olympus Mons, which the class key names as apron, so it now applies poleward of $30^{\circ}$
+only. One rule was changed after a check of the screened rows: the slope test rejected the flat fan-shaped deposits on the west
+flanks of the Tharsis volcanoes, so those deposits pass without it, which added 106 apron polygons, all mostly on that unit.
+%% KB §69.49, §69.56
+
+\section{Predictions written before each run, and their outcomes} \label{app:predictions}
+
+Each run behind the lead maps had its predictions, and where a choice hung on it a rule, written into its script
+before it ran; nothing was adjusted afterwards, and each prediction is reported held or not held whichever way it
+fell. They are listed here in the order the runs were made, with the number that decided each. Of the 33 written for those runs, 21
+held; with the 61 written since for the tests that followed, 45 of them held, 66 of 94 held. A prediction that failed is as much a result as one that held: the U-Net's score on the third label set was
+above the range written for it, which is why a leak was sought before the score was believed
+(Section~\ref{sec:v3}). %% KB §69.76, §69.81, §69.84, §69.86, §69.88, §69.93, §69.96, §69.106, §69.108, §69.125
+
+\emph{The maps on the third label set} (nine, written while the U-Net trained and before any map existed; five
+held). The 237 polygons are the second label set's held-out polygons, the 1,652 the third's.
+\begin{enumerate}
+\item[P1] The U-Net's balanced accuracy on the 237 polygons is above the earlier U-Net's 56.9\%. \emph{Held}: 84.5\%.
+\item[P2] Its accuracy there lies in 60--78\%. \emph{Not held}: 87.6\%, above the range.
+\item[P3] The support vector machine's accuracy there lies in 37.5--50\%. \emph{Held}: 39.1\%.
+\item[P4] The hills' producer's accuracy rises on both models. \emph{Held}: 50.3 to 88.7\% and 46.8 to 85.1\%.
+\item[P5] The U-Net maps volcanic edifice on under 40.0\% of \pmsixty. \emph{Held}: 18.0\%.
+\item[P6] The U-Net's gain over the earlier U-Net is not resolved when the blocks are resampled. \emph{Not held}:
+the intervals of accuracy and of balanced accuracy both lie above 0.
+\item[P7] The support vector machine does not separate from the nearest training polygon on the 1,652 polygons.
+\emph{Held}: $-21.7$ to $+20.3$ points of accuracy.
+\item[P8] The U-Net's lead over the support vector machine by balanced accuracy is resolved on the 237 polygons and
+not on the 1,652. \emph{Not held}: it is resolved on both, $+18.4$ to $+47.1$ and $+16.9$ to $+40.4$ points.
+\item[P9] On the 218 polygons new to the held-out set both models beat their earlier maps. \emph{Not held}: the
+U-Net rises from 36.1 to 81.1\%, the support vector machine falls from 30.3 to 25.9\%.
+\end{enumerate}
+
+\emph{Fourteen other blocks held out, twice} (ten; nine held). The models were retrained without 14 blocks drawn at
+random from the training blocks, and scored on them.
+\begin{enumerate}
+\item[F1] First draw: the U-Net's accuracy lies in 70--92\%. \emph{Held}: 86.6\%.
+\item[F2] Its balanced accuracy lies in 60--85\%. \emph{Held}: 72.2\%.
+\item[F3] The U-Net leads the support vector machine, resolved by block. \emph{Held}.
+\item[F4] The support vector machine does not separate from the nearest training polygon. \emph{Held}.
+\item[F5] The U-Net leads the nearest training polygon, resolved by block. \emph{Held}.
+\item[F6] The second draw repeats all five. \emph{Four held}: 85.4\% and 69.2\%, the lead over the support vector
+machine resolved, the support vector machine not separated from the nearest polygon. \emph{The fifth did not}: the
+lead over the nearest training polygon is not resolved by accuracy on that draw, whose polygons lean to apron.
+\end{enumerate}
+
+\emph{The U-Net without the thermal bands} (two; one held).
+\begin{enumerate}
+\item[T1] Its accuracy is within 3 points of the seven-band model's on each polygon set. \emph{Not held}: 6.4 and 7.6
+points lower.
+\item[T2] The difference is not resolved when the blocks are resampled. \emph{Held} on each set.
+\end{enumerate}
+
+\emph{Cutting the polygons and adding new ones, apart} (four; three held).
+\begin{enumerate}
+\item[C1] Trained on the cut pieces alone, the U-Net's balanced accuracy on the 237 polygons is above 56.9\%.
+\emph{Held}: 78.1\%.
+\item[C2] Trained on the added polygons with the uncut second label set, it is above 56.9\% too. \emph{Held}: 77.6\%.
+\item[C3] Adding gives more than cutting. \emph{Not held}: 77.6\% against 78.1\%, a difference not resolved either
+way.
+\item[C4] Each stays below the two together. \emph{Held}: both are below 84.7\%.
+\end{enumerate}
+
+\emph{A second training with the same labels and settings} (three; two held).
+\begin{enumerate}
+\item[R1] Its accuracy is within 3 points of the first training's on each polygon set. \emph{Held}: 0.74 and 0.87
+points apart.
+\item[R2] Its map differs from the first training's on less of the windows' ground than the map without the thermal
+bands does. \emph{Held}, narrowly: 26.8\% against 28.1\%.
+\item[R3] Its validation loss rises above 5 late in training, as the first training's did. \emph{Not held}: it peaks
+at 2.09 where the first reached 23.25, so the late rises belong to a training and not to the labels.
+\end{enumerate}
+
+\emph{Normal Ground squares against the extra volcanic edifice} (five; one held). Validation is on the 14 blocks of
+the first other draw, with that draw's model as the control; the test is on the 14 held-out blocks.
+\begin{enumerate}
+\item[E1] Validation: its accuracy is within 3 points of the control's 86.6\%. \emph{Not held}: 71.3\%, 15.3 points
+below.
+\item[E2] Validation: it maps volcanic edifice on less of the ground off the edifice units than the control.
+\emph{Held}: 9.0\% against 17.5\%.
+\item[E3] Test: its accuracy is within 3 points of the lead model's on each polygon set. \emph{Not held}: 12.4 and
+13.4 points below.
+\item[E4] Test: off the edifice units its edifice covers less of the windows than in any of three trainings without
+the squares. \emph{Not held}: 8.9\%, less than the lead model's 15.4\% and the other draw's 13.5\% but more than the
+second training's 7.8\%.
+\item[E5] Test: its producer's accuracy of volcanic edifice on the 1,652 polygons is no more than 10 points below
+the lower of the lead model's two trainings. \emph{Not held}: 56.8\%, where the floor was 59.1\%.
+\end{enumerate}
+The training went unlike the others (Section~\ref{sec:v3}), so the four failures are this run's and are not laid to
+the squares. Trained again with the learning rate fixed at the control's, decided after this run was scored and so
+not counted above, the same five come out: E1 not held (83.2\%, 3.4 points below); E2 held (9.8\% against 17.5\%);
+E3 held (1.0 and 0.0 points from the lead model); E4 held (6.7\%, below all three); E5 held (81.0\%).
+%% KB §69.125, §69.126
+
+\emph{The tests run after the maps}. The hypotheses, questions and material-label tests of
+Sections~\ref{sec:craters}, \ref{sec:channels}, \ref{sec:hypdisc} and \ref{sec:material}, and the maps of the thermal
+bands' effect in Section~\ref{sec:landforms}, wrote their predictions the same way, before each first run, as did the
+checks of their own settings. %% KB §69.132--§69.144, §69.148, §69.149
+
+\emph{H4 and Q6} (six; four held).
+\begin{enumerate}
+\item[H4-1] The five spectral bands' gradient finds the rims of more than half the large named craters. \emph{Held}: 104
+of 109. The agent expected this one to fail.
+\item[H4-2] Each spectral input finds more than its chance, the binomial lower bound above 5\%. \emph{Held} for all.
+\item[H4-3] Slope finds more than the composite, and the composite fewer than fill depth's 68\%. \emph{Not held}: 104
+each, and more than fill depth.
+\item[Q6-1] The composite marks the geologic map's contacts better than any single band, resolved. \emph{Held}: $+0.007$.
+\item[Q6-2] Every input does better than at the contacts rotated in longitude. \emph{Held}.
+\item[Q6-3] Slope does better than every spectral input. \emph{Not held}: $-0.004$ against the composite, unresolved.
+\end{enumerate}
+
+\emph{H2 at its second stage, on the geologic map's rilles and channels} (four; two held), \emph{and across its
+settings} (four; three held).
+\begin{enumerate}
+\item[P1] In the five shared blocks the rilles are steeper, resolved. \emph{Not held}: $+3.25$, unresolved.
+\item[P2] Thermal does not separate them, $|d|<0.5$. \emph{Held}, narrowly: $-0.49$.
+\item[P3] So H2 is not supported. \emph{Held}.
+\item[P4] Over every mapped piece the rilles are steeper, resolved. \emph{Not held}: $+0.50$, unresolved.
+\item[S1] Not supported in all nine settings of floor window and piece length. \emph{Held}.
+\item[S2] The rilles steeper in at least seven of nine. \emph{Held}: all nine.
+\item[S3] $|d|<0.5$ in at least five of nine. \emph{Held}: six.
+\item[S4] The smallest resolvable shift exceeds the observed difference. \emph{Not held}: the two are equal, $+3.25$.
+\end{enumerate}
+
+\emph{H4 below 100~km} (four; four held).
+\begin{enumerate}
+\item[K1] The composite finds more than half of the 50--100~km craters. \emph{Held}: 79.4\%.
+\item[K2] Its share falls with size. \emph{Held}: 62.3, 77.3 and 79.4\%.
+\item[K3] Fresh rims are found more often than degraded ones in every bin. \emph{Held}.
+\item[K4] Night infrared finds fewer than the composite in every bin. \emph{Held}: 26.4 to 34.6\%.
+\end{enumerate}
+
+\emph{Material labels} (twenty-two; eighteen held). T10 on inertia classes, T11 on thermophysical units, T12 across
+edges and classifiers, T16 on dust cover; across held-out blocks unless stated.
+\begin{enumerate}
+\item[T10] Thermal adds under 3 points; more within blocks than across; Viking costs more than thermal; the stack
+reaches 43.3\% balanced. \emph{All four held}: $+0.5$; $+0.54$ against $+0.51$; 8.5 against 0.4; 59.3\%.
+\item[T11] The same four, and duricrust gains most from thermal. \emph{Three held}; \emph{not held}: more within
+blocks ($+0.8$ against $+1.5$) and duricrust ($-0.7$).
+\item[T12] Thermal does not help on any of the five new label settings with maximum likelihood (\emph{not held}: it
+helps on inertia 100/300); under 3 points in all 14 runs (\emph{held}: at most 1.85); the trees at least as good on
+five of seven (\emph{held}: seven); thermal helps with the trees on at most two (\emph{held}: one); duricrust gains
+under 2 points in all eight unit runs (\emph{held}: at most 1.7).
+\item[T13] The U-Net's edifice is dust-rich (\emph{not held}: 1.32); its craters and channels lean to sand and rock
+(\emph{held}); Cram\'er's $V$ under 0.30 on both maps (\emph{held}); the support vector machine's higher
+(\emph{held}, narrowly).
+\item[T16] On dust cover thermal does not help across blocks, helps within, costs less than Viking, and the stack
+reaches 43.3\% balanced. \emph{All four held}.
+\end{enumerate}
+
+\emph{Where the thermal signal is} (fifteen; nine held). T14 on duricrust against dust within windows, T15 with map
+coordinates, the block-size check, T17 against THEMIS inertia.
+\begin{enumerate}
+\item[T14] Night infrared is higher on duricrust within 2$^{\circ}$ windows (\emph{held}: 0.556); pooled it is under
+0.55 (\emph{held}: 0.516); it beats Viking red within windows (\emph{held}, narrowly); day infrared is lower on
+duricrust (\emph{not held}: 0.508).
+\item[T15] With coordinates the trees' thermal gain within blocks shrinks on both label sets (\emph{not held}: not on the
+inertia classes' accuracy) and still helps (\emph{not held}: on neither); coordinates alone reach 43.3\% on the units
+(\emph{held}: 80.5\%); thermal does not help across blocks with coordinates (\emph{held}).
+\item[B] Errors decorrelate within 890~km (\emph{not held}: 2,400~km for the inertia classes); 30$^{\circ}$ blocks
+widen the intervals by under half (\emph{held}); the verdicts are the same (\emph{held}).
+\item[T17] Night infrared tracks inertia over each whole window, $\rho$ above 0.3 (\emph{not held}: $+0.185$ at
+Athabasca); more within 10~km tiles (\emph{held}: $+0.603$ and $+0.509$); more than the diurnal-contrast index
+(\emph{held}); Viking red's $|\rho|$ below night infrared's (\emph{not held}: $-0.493$ at Athabasca).
+\end{enumerate}
+
+\emph{The thermal bands mapped over \pmsixty} (six; five held). The four-class support vector machine with and
+without each band group, compared pixel by pixel over the whole extent rather than on the held-out polygons.
+\begin{enumerate}
+\item[M1] Without the thermal bands under 15\% of \pmsixty\ changes class. \emph{Held}: 14.9\%.
+\item[M2] The largest single change is between Crater and Normal Ground. \emph{Held}: Normal Ground with the bands
+and Crater without, 3.7\% of \pmsixty.
+\item[M3] Without them lava tube covers more of \pmsixty. \emph{Held}: 12.3\% against 10.7\%.
+\item[M4] At 400~m, removing the visible bands changes more of the map than removing the thermal bands.
+\emph{Held}: 27.4\% against 17.1\%.
+\item[M5] Slope and relief alone change the most of the three sets. \emph{Held}: 28.9\%.
+\item[M6] Without the thermal bands the 400~m map changes within 2 points of the 200~m map's 14.9\%. \emph{Not held}:
+17.1\%.
+\end{enumerate}
+
+\section{The U-Net trainings class by class and block by block} \label{app:perclass}
+
+Tables~\ref{tab:perclass} and~\ref{tab:perblock} give what the text summarises: every U-Net training on the seven
+classes, scored on the same windows by the same scorer. ``Second set'' is the U-Net on the second label set;
+``third set'' the lead model's labels and settings classified on the windows in one pass, which is why its figures
+differ by a few tenths from the lead map's; ``trained again'' the same labels and settings a second time; ``no
+thermal'' the same labels on five bands; ``cut only'' and ``added only'' the two halves of the third label set's
+change (Section~\ref{sec:v3}); ``with squares'' the retraining against the extra edifice, trained on the first
+other draw's polygons and the 420 squares; ``rate fixed'' the same squares trained again at the control's learning
+rate, a run decided after ``with squares'' was scored (Appendix~\ref{app:predictions}). Each column is one training. %% KB §69.110, §69.125, §69.126
+\begin{table*}[t]
+\centering
+\caption{Producer's accuracy by class, and the overall scores, of each U-Net training (per cent; $\kappa$ as a fraction). \label{tab:perclass}}
+\small
+\begin{tabular}{lrrrrrrrr}
+\hline\hline
+& second set & third set & trained again & no thermal & cut only & added only & with squares & rate fixed \\
+\hline
+\multicolumn{9}{l}{\emph{On the 237 polygons}} \\
+Crater & 57.8 & 97.4 & 98.4 & 98.3 & 80.4 & 97.1 & 82.8 & 91.7 \\
+steep/windy hills & 46.8 & 86.6 & 97.7 & 62.1 & 76.6 & 49.2 & 47.8 & 79.3 \\
+lava tube & 22.4 & 90.5 & 95.6 & 83.1 & 44.8 & 51.9 & 3.4 & 74.9 \\
+Normal Ground & 69.7 & 98.6 & 98.8 & 98.9 & 97.5 & 98.0 & 98.7 & 98.3 \\
+volcanic edifice & 81.3 & 76.3 & 66.6 & 87.1 & 94.6 & 86.4 & 53.8 & 78.5 \\
+apron & 77.4 & 87.4 & 90.4 & 61.1 & 85.4 & 89.2 & 83.2 & 90.7 \\
+fluvial channel & 43.0 & 56.4 & 50.0 & 56.4 & 67.6 & 71.9 & 24.6 & 74.6 \\
+Accuracy & 69.0 & 87.5 & 86.8 & 81.2 & 86.9 & 89.3 & 75.1 & 88.5 \\
+Balanced accuracy & 56.9 & 84.7 & 85.4 & 78.2 & 78.1 & 77.6 & 56.3 & 84.0 \\
+$\kappa$ & 0.606 & 0.843 & 0.833 & 0.763 & 0.834 & 0.864 & 0.679 & 0.855 \\
+\hline
+\multicolumn{9}{l}{\emph{On the 1,652 polygons}} \\
+Crater & 52.5 & 94.0 & 92.8 & 94.2 & 72.5 & 95.8 & 77.3 & 87.1 \\
+steep/windy hills & 42.4 & 80.6 & 92.3 & 59.0 & 68.6 & 44.2 & 43.2 & 73.3 \\
+lava tube & 4.9 & 46.7 & 27.4 & 15.0 & 7.6 & 26.4 & 0.6 & 20.5 \\
+Normal Ground & 66.9 & 97.7 & 98.0 & 98.0 & 93.6 & 96.0 & 98.2 & 97.3 \\
+volcanic edifice & 82.8 & 79.1 & 69.1 & 89.7 & 96.8 & 88.8 & 56.8 & 81.0 \\
+apron & 73.8 & 82.0 & 85.4 & 54.7 & 81.5 & 85.6 & 74.4 & 86.8 \\
+fluvial channel & 47.0 & 62.4 & 54.8 & 60.6 & 65.6 & 71.0 & 27.9 & 75.4 \\
+Accuracy & 65.8 & 86.4 & 85.5 & 78.7 & 82.3 & 88.0 & 73.0 & 86.4 \\
+Balanced accuracy & 52.9 & 77.5 & 74.2 & 67.3 & 69.5 & 72.5 & 54.1 & 74.5 \\
+$\kappa$ & 0.565 & 0.827 & 0.815 & 0.731 & 0.774 & 0.845 & 0.648 & 0.826 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Accuracy on the 237 polygons in each of the 14 held-out $15^{\circ}$ blocks (per cent). A block is named by its south-west corner in units of $15^{\circ}$, longitude (negative to the west) then latitude. \label{tab:perblock}}
+\small
+\begin{tabular}{lrrrrrrrr}
+\hline\hline
+Block & second set & third set & trained again & no thermal & cut only & added only & with squares & rate fixed \\
+\hline
+$-11,\,1$ & 77.7 & 99.9 & 100.0 & 100.0 & 99.2 & 99.7 & 99.2 & 99.6 \\
+$-11,\,2$ & 54.3 & 100.0 & 100.0 & 100.0 & 99.4 & 99.5 & 100.0 & 97.7 \\
+$-3,\,-1$ & 73.7 & 93.8 & 89.3 & 93.5 & 91.7 & 92.8 & 81.9 & 86.9 \\
+$-4,\,-1$ & 39.2 & 84.9 & 90.8 & 79.4 & 76.0 & 60.4 & 49.6 & 74.5 \\
+$-4,\,-2$ & 31.8 & 45.4 & 53.8 & 36.0 & 44.6 & 38.1 & 23.2 & 45.0 \\
+$-5,\,-1$ & 89.7 & 96.7 & 98.9 & 52.6 & 95.2 & 56.7 & 69.6 & 92.8 \\
+$-6,\,1$ & 10.6 & 56.7 & 78.7 & 79.8 & 50.7 & 47.7 & 62.2 & 71.5 \\
+$-9,\,-1$ & 68.6 & 77.0 & 74.0 & 56.2 & 84.6 & 83.4 & 61.9 & 80.7 \\
+$-9,\,0$ & 96.3 & 94.7 & 93.9 & 96.9 & 97.8 & 97.5 & 87.5 & 96.3 \\
+$0,\,0$ & 13.9 & 98.3 & 98.4 & 99.2 & 36.5 & 97.9 & 71.6 & 94.9 \\
+$1,\,0$ & 14.7 & 77.5 & 72.8 & 72.4 & 58.7 & 85.9 & 29.9 & 89.8 \\
+$4,\,0$ & 66.7 & 88.2 & 99.7 & 94.0 & 99.9 & 94.2 & 88.8 & 83.5 \\
+$4,\,2$ & 11.9 & 47.2 & 20.2 & 35.0 & 27.8 & 22.7 & 4.8 & 58.0 \\
+$5,\,-2$ & 74.2 & 89.1 & 92.7 & 93.2 & 91.4 & 95.3 & 83.1 & 88.1 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\clearpage
+\bibliography{references}{}
+\bibliographystyle{aasjournalv7}
+
+\end{document}

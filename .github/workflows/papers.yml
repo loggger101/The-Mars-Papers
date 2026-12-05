@@ -1,0 +1,70 @@
+name: papers
+
+# Compiles each paper with pdflatex, bibtex, pdflatex twice, in the same TeX Live image (pinned by digest) that
+# compiled the report in the coursework repo (paper.yml there), which carries AASTeX 7.0.1. Fails on a LaTeX error or
+# an undefined citation. Undefined \ref's fail only for a paper with strict_refs: true; set it once that paper's
+# dangling references (docs/split-map.md) are gone. The PDFs are kept as run artifacts, not committed.
+# A second job checks that source/, the frozen report, is unchanged.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-frozen:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: source/ matches SHA256SUMS
+        working-directory: source
+        run: |
+          sha256sum -c --quiet SHA256SUMS
+          listed=$(cut -c67- SHA256SUMS | sort)
+          present=$(find . -type f ! -name SHA256SUMS ! -name README.md | sort)
+          if [ "$listed" != "$present" ]; then echo "files added to or removed from source/"; diff <(echo "$listed") <(echo "$present"); exit 1; fi
+
+  paper:
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - paper: p1-thermal
+            strict_refs: false
+          - paper: p2-landforms
+            strict_refs: false
+    steps:
+      - uses: actions/checkout@v7
+      - name: compile (TeX Live)
+        run: |
+          docker run --rm -v "$PWD:/work" -w "/work/papers/${{ matrix.paper }}" \
+            texlive/texlive@sha256:07e8062637249c4f780ca59f42cc2ed592bc2dc1db4320769406aee3f98aa70e bash -c '
+              set -e
+              p=${{ matrix.paper }}
+              tex="pdflatex -interaction=nonstopmode -halt-on-error $p.tex"
+              $tex > /dev/null || { tail -40 $p.log; exit 1; }
+              bibtex $p || [ $? -eq 1 ]
+              $tex > /dev/null
+              $tex > /dev/null || { tail -40 $p.log; exit 1; }'
+      - name: undefined citations or references
+        working-directory: papers/${{ matrix.paper }}
+        run: |
+          log=${{ matrix.paper }}.log
+          grep -h "Output written on" $log
+          if grep -E "Citation .* undefined" $log; then exit 1; fi
+          if grep -E "Reference .* undefined" $log; then
+            n=$(grep -cE "Reference .* undefined" $log)
+            if [ "${{ matrix.strict_refs }}" = "true" ]; then exit 1; fi
+            echo "::warning title=${{ matrix.paper }}::$n undefined references (strict_refs is off; see docs/split-map.md)"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.paper }}
+          path: |
+            papers/${{ matrix.paper }}/${{ matrix.paper }}.pdf
+            papers/${{ matrix.paper }}/${{ matrix.paper }}.log
