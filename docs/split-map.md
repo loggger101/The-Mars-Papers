@@ -68,3 +68,15 @@ to be trimmed in each.
 - `fig:t8`
 - `sec:lava`
 - `sec:material`
+
+## Since the seed
+
+- **2026-12-05: every dangling reference above is resolved.** Each now names the companion paper, `\paperI` or
+  `\paperII` (defined in both preambles as "Paper I" / "Paper II", to become a citation at submission), and keeps the
+  report label it replaced in a comment at the end of its line. Both papers are `strict_refs: true` in CI. The lists
+  above record the seed and are not kept current; `tools/split_report.py --check` no longer passes, as expected.
+- **Two places where one paper leans on the other's material**, for the trim:
+  - Paper I's diurnal-contrast result at Ius Chasma uses the object-based classes whose method is in Paper II
+    (`sec:segments`). Either describe the classes briefly in Paper I or cite Paper II for them.
+  - Paper II compares its seven-class map with SIM 3292 units as "the seven-class form of" `fig:t8`, a figure that
+    went to Paper I with the lava-flow section. Consider giving Paper II its own copy of that figure.

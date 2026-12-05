@@ -34,9 +34,9 @@ jobs:
       matrix:
         include:
           - paper: p1-thermal
-            strict_refs: false
+            strict_refs: true
           - paper: p2-landforms
-            strict_refs: false
+            strict_refs: true
     steps:
       - uses: actions/checkout@v7
       - name: compile (TeX Live)

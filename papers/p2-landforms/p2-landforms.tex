@@ -10,6 +10,12 @@
 \newcommand{\pmsixty}{$\pm60^{\circ}$}
 \newcommand{\kap}{$\kappa$}
 \newcommand{\lAv}{\textit{lAv}}
+%% The companion paper of the pair: paper 1 (p1-thermal) is Paper I, paper 2 (p2-landforms) Paper II. Until the
+%% companion has a preprint to cite it is named this way; at submission make the name a citation (e.g. with
+%% \defcitealias and \citetalias). Each sentence that now points to it keeps, in a comment at the end of its line,
+%% the report label it used to point to (docs/split-map.md).
+\newcommand{\paperI}{Paper~I}
+\newcommand{\paperII}{Paper~II}
 \hyphenation{Volcanism}   % kept whole in the keyword line (KB §69.160)
 
 \shorttitle{Landforms of Mars at $\pm60^{\circ}$}
@@ -1076,14 +1082,14 @@ U-Net map, and 3 on the other, and only 30.5\% of the U-Net's edifice lies on th
 accuracy is 8.0\% on the 237 polygons and 18.3\% on the 1,652. A larger majority filter does not help the support vector
 machine: its accuracy falls from 37.4\% raw to 36.3\% at 13 pixels and 33.2\% at 127. %% KB §69.80, §69.81
 
-Against the unit groups of SIM~3292 (Figure~\ref{fig:geomapv3}, the seven-class form of Figure~\ref{fig:t8}) two of
+Against the unit groups of SIM~3292 (Figure~\ref{fig:geomapv3}, the seven-class form of a figure in \paperI) two of   %% was Figure~\ref{fig:t8}
 the matches are built in: the rules placed volcanic edifice labels on edifice units and apron labels on apron units.
 That the U-Net then calls 78.4\% of the edifice units edifice ($\times4.29$) and 89.3\% of the apron units apron
 ($\times21.08$), and the support vector machine 51.6\% and 25.4\% ($\times4.04$, $\times7.15$), shows only that each
 map carries its training units across \pmsixty, the U-Net more completely. What the rules did not place reads more
 plainly. Lava tube, whose labels come from the named catenae and not from any unit, is enriched on the U-Net map on
 volcanic plains ($\times2.81$) and volcanic fields ($\times2.89$), with 67.3\% of it on the three volcanic groups,
-where the four-class map's lava tube was slightly depleted on the plains ($\times0.84$, Section~\ref{sec:lava}); on
+where the four-class map's lava tube was slightly depleted on the plains ($\times0.84$, \paperI); on   %% was Section~\ref{sec:lava}
 the support vector machine map it gathers instead on edifice and apron units ($\times5.20$, $\times3.41$), with
 24.9\% on the volcanic groups. The U-Net's lean is not a lava-flow map: its lava tube covers 5.2\% of the volcanic
 plains, and its user's accuracy is the 8.0\% above. Steep/windy hills is most enriched on the undivided highland
@@ -1346,7 +1352,7 @@ geography alone, about half of the points drawn by area agree with it, and the c
 training's and one method's reading. %% KB §69.81, §69.106
 
 The intervals assume that whole 15$^{\circ}$ blocks are close to independent. On the material labels of
-Section~\ref{sec:material} they are not quite: classification errors stay correlated to about 2,400~km for the inertia
+\paperI\ they are not quite: classification errors stay correlated to about 2,400~km for the inertia   %% was Section~\ref{sec:material}
 classes, which are provinces, and to 800~km for the thermophysical units. Grouping the 14 held-out blocks into
 30$^{\circ}$ blocks widens the accuracy interval by 4\% or narrows it by 8\% and changes no verdict, because the
 held-out blocks lie apart; blocks of 5$^{\circ}$ would narrow the intervals by 60 to 64\% and blocks of
@@ -1383,7 +1389,7 @@ this study the Viking colour carries the regional material signal, and it is not
 
 The labels limit what the classification can show. The four hand-drawn classes are landforms, and slope and relief
 alone predict them as well as the full stack. Calibrated material labels are better, and what the thermal bands add to them is the subject of
-Section~\ref{sec:material}: about a point, and once location is known it passes the rule across held-out blocks in no
+\paperI: about a point, and once location is known it passes the rule across held-out blocks in no   %% was Section~\ref{sec:material}
 run (one balanced-accuracy gain, $+1.6$ points with boosted trees on the inertia classes, is resolved on its own while
 accuracy falls).
 %% KB §69.133--§69.144
@@ -1707,8 +1713,8 @@ not counted above, the same five come out: E1 not held (83.2\%, 3.4 points below
 E3 held (1.0 and 0.0 points from the lead model); E4 held (6.7\%, below all three); E5 held (81.0\%).
 %% KB §69.125, §69.126
 
-\emph{The tests run after the maps}. The hypotheses, questions and material-label tests of
-Sections~\ref{sec:craters}, \ref{sec:channels}, \ref{sec:hypdisc} and \ref{sec:material}, and the maps of the thermal
+\emph{The tests run after the maps}. The hypotheses and questions of
+Sections~\ref{sec:craters}, \ref{sec:channels} and \ref{sec:hypdisc}, the material-label tests of \paperI, and the maps of the thermal   %% was ... and \ref{sec:material}
 bands' effect in Section~\ref{sec:landforms}, wrote their predictions the same way, before each first run, as did the
 checks of their own settings. %% KB §69.132--§69.144, §69.148, §69.149
 

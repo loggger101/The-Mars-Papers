@@ -10,6 +10,12 @@
 \newcommand{\pmsixty}{$\pm60^{\circ}$}
 \newcommand{\kap}{$\kappa$}
 \newcommand{\lAv}{\textit{lAv}}
+%% The companion paper of the pair: paper 1 (p1-thermal) is Paper I, paper 2 (p2-landforms) Paper II. Until the
+%% companion has a preprint to cite it is named this way; at submission make the name a citation (e.g. with
+%% \defcitealias and \citetalias). Each sentence that now points to it keeps, in a comment at the end of its line,
+%% the report label it used to point to (docs/split-map.md).
+\newcommand{\paperI}{Paper~I}
+\newcommand{\paperII}{Paper~II}
 \hyphenation{Volcanism}   % kept whole in the keyword line (KB §69.160)
 
 \shorttitle{THEMIS mosaics and thermal inertia}
@@ -90,7 +96,7 @@ and the two separate on gradient against thermal response; H3, that the multi-ba
 unsupervised classes than any single input; and H4, that crater rims found from image gradients recover most of the
 141 named craters larger than 100~km. The plan that followed asked six narrower questions, Q1 to Q6, from whether
 projecting the elevation model changes slope to whether image gradients reveal unit boundaries beyond any one source;
-Section~\ref{sec:hypdisc} answers each. Each test below wrote its prediction and verdict rule into its script before it
+\paperII\ answers each. Each test below wrote its prediction and verdict rule into its script before it   %% was Section~\ref{sec:hypdisc}
 ran. %% KB §14.1, §47, §51.1, §69.132
 
 %% ====================================================================================================
@@ -177,7 +183,7 @@ as candidates for review by hand, of which 3,791 of 9,287 were reviewed; the acc
 (202 channels, 381 crater rims), beside 86 lava margins traced on CTX, none drawn from scratch. A support vector machine and a U-Net are
 trained on three rounds of labels (round 1: 512 hand-drawn in four classes; round 2: 971 in seven classes, proposed
 from the geologic map, the IAU names and the valley map, then reviewed; round 3, the lead: 11,921 placed by rule from
-round 2 and the reference data, Section~\ref{sec:v3}) and scored on whole $15^{\circ}$ blocks, 14 of 39 held out.
+round 2 and the reference data, \paperII) and scored on whole $15^{\circ}$ blocks, 14 of 39 held out.   %% was Section~\ref{sec:v3}
 Scores are area-weighted accuracy and \kap\ on the held-out polygons: for seven classes the lead maps on the 237
 second-round polygons, for four classes on 183, so the two lines in a box are not directly comparable. Run again
 without the two THEMIS bands, the four-class SVM changes class over 14.9\% of \pmsixty, against 1.4 points of
@@ -273,7 +279,7 @@ Night IR & & & & & 1 \\
 \subsection{What the thermal pair can and cannot do} \label{sec:thermal}
 
 Inside one area the diurnal-contrast index behaves as a material signal should. On the object-based classes of Ius
-Chasma (Section~\ref{sec:segments}), the steep canyon wall (mean slope $21.5^{\circ}$) and the mantled chasma floor ($17.0^{\circ}$) are the two
+Chasma (\paperII), the steep canyon wall (mean slope $21.5^{\circ}$) and the mantled chasma floor ($17.0^{\circ}$) are the two   %% was Section~\ref{sec:segments}
 steepest units, yet differ by 0.46 in the index at opposite signs, and fresh crater ejecta come out damped against the
 plateau (Figure~\ref{fig:iusindex}). The nine classes run from $-0.467$ on wall outcrop (2.6\% of the window) and
 $-0.443$ on the lower wall and floor bedrock (3.8\%) to $+0.202$ on the dust-mantled plateau, which is 43.4\% of the
@@ -511,7 +517,7 @@ mosaic is warmer on duricrust than on dust, with the physical sign in 77\% of th
 and longitude added to both band sets, on the inertia classes and the units, with either classifier, at either split,
 the thermal bands help in none of the eight runs, where without coordinates they helped within blocks in three of
 the four (boosted trees on the inertia classes gained no accuracy, $+0.00$ points). Where they helped, they were
-telling the classifier where it was, as at 51~km on the landform labels (Section~\ref{sec:landforms}). %% KB §69.138, §69.139
+telling the classifier where it was, as at 51~km on the landform labels (\paperII). %% KB §69.138, §69.139; was Section~\ref{sec:landforms}
 
 Calibrated THEMIS inertia \citep{Fergason2006} measures this at the mosaics' own resolution. Read over the two type
 areas from the 100~m quantitative mosaic, without downloading its 2.5~GB tiles whole, log inertia ranks with the night
@@ -596,7 +602,7 @@ inside the windows the second training's map calls 4 volcanic edifice against 10
 few points to choose between them. The edifice share of \pmsixty\ (18.0\%) is one training's. Normal Ground
 squares placed on the extra edifice bring it to 6.7\% off the edifice units in a training at a fixed learning rate,
 at no resolved cost in score, but they move Crater, fluvial channel and apron as well, and that training was decided
-after the first with the squares was read (Section~\ref{sec:v3}). %% KB §69.106, §69.125, §69.126
+after the first with the squares was read (\paperII). %% KB §69.106, §69.125, §69.126; was Section~\ref{sec:v3}
 
 The held-out blocks have now been used three times, by the four-class models, the seven-class ones and those on the
 third label set. That set was requested after the seven-class scores were read, so any gain on it is not a fresh test,
@@ -681,7 +687,7 @@ This work was carried out for OCN~4704 Remote Sensing at the Florida Institute o
 products of the Arizona State University Mars Space Flight Facility; the Viking, HRSC/MOLA and geologic-map products are
 distributed by the USGS Astrogeology Science Center; TES thermal inertia by the Planetary Science Institute; and the
 crater database by S.~J.\ Robbins. An AI assistant was used in writing the analysis code and in the automated
-readings of Section~\ref{sec:who}; the author directed the work and is responsible for its content.
+readings described in \paperII; the author directed the work and is responsible for its content.   %% was Section~\ref{sec:who}
 \end{acknowledgments}
 
 \facilities{Mars Odyssey (THEMIS), Viking Orbiter, MGS (MOLA, TES), Mars Express (HRSC)}

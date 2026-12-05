@@ -43,12 +43,18 @@ source.
 ## Building
 
 The papers use AASTeX 7 (`aastex701.cls`). On every push, GitHub Actions compiles both papers in a pinned TeX Live
-image and keeps the PDFs as run artifacts; PDFs of the papers are not committed. To build locally you need AASTeX 7
-(`tlmgr install aastex`), then from a paper's folder:
+image and keeps the PDFs as run artifacts; PDFs of the papers are not committed. A broken `\ref` or citation fails
+the build.
+
+To build locally you need AASTeX 7 (`tlmgr install aastex`; with TinyTeX on Windows, `tlmgr` is `tlmgr.bat` in
+`%APPDATA%\TinyTeX\bin\windows`, which may not be on PATH). Then, from the repository root:
 
 ```
-pdflatex p1-thermal && bibtex p1-thermal && pdflatex p1-thermal && pdflatex p1-thermal
+python tools/build.py              # both papers, the same steps and checks as CI
+python tools/build.py p1-thermal   # one paper
 ```
+
+It prints each paper's page count and any undefined citation or reference, and fails where CI would.
 
 ## Licence and citation
 

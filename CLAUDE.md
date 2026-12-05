@@ -23,10 +23,13 @@ Two journal papers split from the final report of the coursework repository
 
 ## Working
 
-- Both papers use AASTeX 7. This laptop's TinyTeX has no `aastex701.cls`, so CI (`.github/workflows/papers.yml`)
-  is the compile check: it fails on any LaTeX error or undefined citation. Undefined `\ref`s only warn while
-  a paper is in the matrix with `strict_refs: false`; set it to `true` once that paper's dangling references
-  (listed in `docs/split-map.md`) are resolved.
+- Both papers use AASTeX 7. Build and check with `python tools/build.py` before every commit that touches a paper;
+  it runs CI's steps (`.github/workflows/papers.yml`) and fails on a LaTeX error, an undefined citation, or an
+  undefined `\ref` (both papers are `strict_refs: true` since 2026-12-05). On this laptop AASTeX came from TinyTeX
+  (`tlmgr.bat install aastex`, 2026-12-05); put `%APPDATA%\TinyTeX\bin\windows` on PATH first. The other machine
+  may not have it yet; CI is the check there.
+- The papers are Paper I (`p1-thermal`) and Paper II (`p2-landforms`). Point at the companion with `\paperI` /
+  `\paperII`, never `\ref` to a label that lives in the other paper; keep the old label in an end-of-line comment.
 - The bibliography is the shared `bib/references.bib`; add entries there, not in `source/`.
 - Track work in GitHub issues under the paper's milestone and label (`paper-1`, `paper-2`).
 - Run `date` before writing a date anywhere.
