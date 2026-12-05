@@ -19,7 +19,10 @@ Two journal papers split from the final report of the coursework repository
 - Every number in a paper must trace to a source. The `KB §…` comments refer to the coursework repository's
   `Mars Remote Sensing Project/PROJECT-KNOWLEDGE.md` **at commit `48cf014`**; keep them beside the numbers.
 - A number quoted from a later coursework commit names that commit in its comment. A new number needs a comment
-  naming the script or log that produced it. Never write a number from memory.
+  naming the script or log that produced it, and a line in `papers/<paper>/new-numbers.txt`; `tools/check_numbers.py`
+  (in CI) fails on any number the report does not state. Never write a number from memory.
+- Rewriting prose: keep the report's plain, impersonal voice. Reuse its sentences where they fit, and mark rewritten
+  passages with a dated comment saying what went where.
 
 ## Working
 

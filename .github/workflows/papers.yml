@@ -27,6 +27,16 @@ jobs:
           present=$(find . -type f ! -name SHA256SUMS ! -name README.md | sort)
           if [ "$listed" != "$present" ]; then echo "files added to or removed from source/"; diff <(echo "$listed") <(echo "$present"); exit 1; fi
 
+  numbers:
+    # Every number in a paper is one the report states, or is listed in papers/<paper>/new-numbers.txt with its source.
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: python tools/check_numbers.py
+
   paper:
     runs-on: ubuntu-26.04
     strategy:
