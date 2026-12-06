@@ -14,7 +14,7 @@ This repository holds only the work on the papers.
 | | Working title | Folder | Status |
 |---|---|---|---|
 | 1 | The THEMIS Global Mosaics of Mars Hold Thermal Inertia Only as Local Contrast | [`papers/p1-thermal`](papers/p1-thermal) | trimmed, with test T1 on the landform labels moved in from paper 2 (16 pages, 13 figures): own title, abstract, introduction, scoring method, limits, conclusions and predictions appendix |
-| 2 | A Landform Map of Mars at ±60° from a Co-registered Visible, Thermal-Infrared and Elevation Stack | [`papers/p2-landforms`](papers/p2-landforms) | own abstract; crater and channel detection moved to paper 3; appendices moved to a supplement; being condensed by the plan on issue #2, condensed (issue #2): leads with the third label set, earlier rounds in the supplement; title to settle (20 pages, 14 figure panels; supplement 14 pages, 13) |
+| 2 | Landform Maps of Mars at ±60° from a Co-registered Visible, Thermal-Infrared and Elevation Stack, Scored on Unseen Blocks, a Geography Baseline and a Probability Sample | [`papers/p2-landforms`](papers/p2-landforms) | condensed (issue #2): crater and channel detection moved to paper 3 and test T1 to paper 1; leads with the third label set, the earlier rounds in the supplement (20 pages, 14 figure panels; supplement 14 pages, 13) |
 | 3 | Impact Craters, Closed Depressions and Channels on Mars at ±60° from an Elevation Model and Image Gradients | [`papers/p3-detectors`](papers/p3-detectors) | seeded from paper 2, with its own predictions appendix and Paper II's candidate review (18 pages, 15 figures); to be cut and rewritten |
 
 Paper 1 covers the thermal-infrared finding: the THEMIS day and night mosaics are 8-bit products stretched region by

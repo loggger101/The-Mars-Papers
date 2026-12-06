@@ -1,6 +1,6 @@
 # Paper 2: the ±60° landform map
 
-**Working title:** A Landform Map of Mars at ±60° from a Co-registered Visible, Thermal-Infrared and Elevation Stack
+**Title:** Landform Maps of Mars at ±60° from a Co-registered Visible, Thermal-Infrared and Elevation Stack, Scored on Unseen Blocks, a Geography Baseline and a Probability Sample
 
 The landform maps of the report: the stack, the support vector machine and the U-Net, how the labels evolved over
 three rounds, the lead maps on the third label set, where the two methods agree, and the probability sample.
