@@ -24,14 +24,14 @@
 \shorttitle{Landforms of Mars at $\pm60^{\circ}$}
 \shortauthors{Edwards}
 \journalinfo{Draft, paper 2 of The Mars Papers}   % replaces the class's "Draft version <date>" (KB §69.177)
-\hypersetup{pdftitle={A Landform Map of Mars at ±60° from a Co-registered Visible, Thermal-Infrared and Elevation Stack},
+\hypersetup{pdftitle={Landform Maps of Mars at ±60° from a Co-registered Visible, Thermal-Infrared and Elevation Stack, Scored on Unseen Blocks, a Geography Baseline and a Probability Sample},
   pdfauthor={Logan M Edwards}, pdfsubject={Draft, paper 2 of The Mars Papers},
   pdfkeywords={Mars, Planetary surfaces, Planetary geology, Craters, Volcanism, Remote sensing, Astronomy image processing,
     Support vector machine, Convolutional neural networks, Cross-validation}}   % the PDF's own title and author (KB §69.179)
 
 \begin{document}
 
-\title{A Landform Map of Mars at $\pm60^{\circ}$ from a Co-registered Visible, Thermal-Infrared and Elevation Stack}   % WORKING TITLE
+\title{Landform Maps of Mars at $\pm60^{\circ}$ from a Co-registered Visible, Thermal-Infrared and Elevation Stack, Scored on Unseen Blocks, a Geography Baseline and a Probability Sample}   % chosen 2026-12-05 (issue #2); was "A Landform Map of Mars at ±60° from a Co-registered Visible, Thermal-Infrared and Elevation Stack"
 
 \author{Logan M Edwards}
 \affiliation{Florida Institute of Technology, Melbourne, FL 32901, USA}
@@ -81,18 +81,20 @@ image features to convolutional neural networks \citep{DeLatte2019}, which find 
 that recognises valleys in topography, its output then edited by eye \citep{Luo2009}. Landform classes have been
 mapped without labels, from topographic attributes \citep{Bue2006}, and with a convolutional network trained on
 fifteen landforms in Context Camera images \citep{Wilhelm2020}. Here the visible, thermal-infrared and elevation
-mosaics are stacked first, and the three families are mapped from the one stack. %% KB §69.40
+mosaics are stacked first, and landform classes are mapped from the one stack. %% KB §69.40; "the three families" before step 6 of issue #2
 
-This paper reports the stack, the landform products made from it and the tests run on them. The goals were (1) one
-co-registered stack of Viking visible colour, THEMIS day and night infrared and HRSC/MOLA topography on a single grid;
-(2) maps of the three landform families, first in a type area and then across the whole extent; (3) a test of whether
-the thermal infrared separates surfaces that visible light cannot; and (4) a score for every product against
-something it never saw. Four hypotheses were set when the project was proposed: H1, that day infrared shows
+This paper reports the stack, the landform maps made from it and how they score. The project behind it had four
+goals: (1) one co-registered stack of Viking visible colour, THEMIS day and night infrared and HRSC/MOLA topography on
+a single grid; (2) maps of the three landform families, first in a type area and then across the whole extent; (3) a
+test of whether the thermal infrared separates surfaces that visible light cannot; and (4) a score for every product
+against something it never saw. The crater and channel detectors of goal (2) are reported in \paperIII\ and goal (3)
+in \paperI. %% step 6 of the Paper II condensation (issue #2), 2026-12-05: says which goals this paper serves
+Four hypotheses were set when the project was proposed: H1, that day infrared shows
 lava-flow margins under dust that Viking misses; H2, that fluvial channels have shallower gradients than volcanic ones
 and the two separate on gradient against thermal response; H3, that the multi-band composite gives more stable
 unsupervised classes than any single input; and H4, that crater rims found from image gradients recover most of the
 141 named craters larger than 100~km. The plan that followed asked six narrower questions, Q1 to Q6, from whether
-projecting the elevation model changes slope to whether image gradients reveal unit boundaries beyond any one source;
+projecting the elevation model changes slope to whether image gradients reveal unit boundaries beyond any one source.
 This paper tests H3 and answers Q1 to Q4 and Q6 (Section~\ref{sec:hypdisc}); H1, with what the thermal infrared
 says of surface materials, is tested in \paperI, and H2, H4 and Q5 in \paperIII. Each test below wrote its prediction and verdict rule into its script before it   %% sentence added 2026-12-05
 ran. %% KB §14.1, §47, §51.1, §69.132
@@ -764,13 +766,11 @@ its map on 26.8\% of the ground, and the two lead maps, made by different method
 geography alone, about half of the points drawn by area agree with it, and the class at any one pixel is one
 training's and one method's reading. %% KB §69.81, §69.106
 
-The intervals assume that whole 15$^{\circ}$ blocks are close to independent. On the material labels of
-\paperI\ they are not quite: classification errors stay correlated to about 2,400~km for the inertia   %% was Section~\ref{sec:material}
-classes, which are provinces, and to 800~km for the thermophysical units. Grouping the 14 held-out blocks into
-30$^{\circ}$ blocks widens the accuracy interval by 4\% or narrows it by 8\% and changes no verdict, because the
-held-out blocks lie apart; blocks of 5$^{\circ}$ would narrow the intervals by 60 to 64\% and blocks of
-7.5$^{\circ}$ by 41 to 49\%, and either would turn both thermal verdicts to help. The 15$^{\circ}$ blocks are therefore the cautious choice, and the results that rest on
-correlated samples are the gains within blocks. %% KB §69.141
+The intervals assume that whole 15$^{\circ}$ blocks are close to independent. \paperI\ tests this on its material
+labels: classification errors stay correlated to about 2,400~km for the inertia classes and 800~km for the
+thermophysical units, yet grouping the 14 held-out blocks into 30$^{\circ}$ blocks changes no verdict, because the
+held-out blocks lie apart. Smaller blocks would narrow the intervals by 41 to 64\%, so the 15$^{\circ}$ blocks are the
+cautious choice. %% KB §69.141; step 6 of the Paper II condensation (issue #2), 2026-12-05: cut to what the landform scores need
 
 \subsection{Against earlier automated mapping}
 
@@ -787,32 +787,18 @@ visible, thermal and elevation data, and the thermal bands' share is measured ra
 
 \subsection{Limits}
 
-The central limit is in the data held. The THEMIS mosaics used here are display products, stretched region by region,
-so they carry local contrast and texture; planet-wide material discrimination needs calibrated products such as the
-TES inertia map, at the cost of resolution (3~km), or THEMIS-derived inertia \citep{Fergason2006} where it exists. In
-this study the Viking colour carries the regional material signal, and it is not calibrated albedo.
+The labels limit what the classification can show. The hand-drawn classes are landforms, and slope and relief alone
+predict them as well as the full stack; whether the thermal bands map materials needs material labels, and \paperI\
+tests it on three. Lava tube, with 44 polygons, is too thin a class for a planet-scale map; the U-Net makes it usable
+only as a province.
+%% step 6 of the Paper II condensation (issue #2), 2026-12-05: the THEMIS data limit and the material-label numbers
+%% (KB §69.133--§69.144) are Paper I's; the label audit is summarised in Section sec:evolved
 
-The labels limit what the classification can show. The four hand-drawn classes are landforms, and slope and relief
-alone predict them as well as the full stack. Calibrated material labels are better, and what the thermal bands add to them is the subject of
-\paperI: about a point, and once location is known it passes the rule across held-out blocks in no   %% was Section~\ref{sec:material}
-run (one balanced-accuracy gain, $+1.6$ points with boosted trees on the inertia classes, is resolved on its own while
-accuracy falls).
-%% KB §69.133--§69.144
-Lava tube, with 44 polygons, is too thin a class for a planet-scale map; the U-Net makes it
-usable only as a province.
-
-An audit of the 512 labels found no two classes sharing ground, but five Crater polygons drawn around volcanoes (Arsia,
-Pavonis and Ascraeus Mons, Tharsis and Ulysses Tholus) and six lava-tube polygons beside fluvial valleys. Arsia Mons
-alone is 31\% of the held-out Crater area, so part of the Crater score, and of the U-Net's Crater province, measures
-volcanic shields. A seven-class scheme follows from the audit: Crater narrowed to impact craters, with volcanic edifice,
-apron and fluvial channel as new classes. Its 971 labels (734 training, 237 held out in the same 14 blocks) were
-applied on 27 October. Every relabel, check and new edifice outline was reviewed by eye; the 172 apron and 276
-fluvial-strip proposals were screened by a rule written before it ran (a strip kept only where its median height lies
-at least 20~m below that of a 4.8~km flank ring and under half of it lies on volcanic plains; an apron only where its
-median slope is at least $1^{\circ}$ and under half of it lies inside crater rims), not inspected one by one; and
-hills fall short of the training minimum, in two training blocks against three. Both seven-class maps failed the
-rule set before they ran, on the four original classes, and are presented for what they name rather than for that
-score: the support vector machine over-predicts fluvial channel and the U-Net volcanic edifice. On the third label
+The audit that led to the second label set also found six lava-tube polygons beside fluvial valleys. That set's 172
+apron and 276 fluvial-strip proposals were screened by a rule written before it ran (a strip kept only where its
+median height lies at least 20~m below that of a 4.8~km flank ring and under half of it lies on volcanic plains; an
+apron only where its median slope is at least $1^{\circ}$ and under half of it lies inside crater rims), not inspected
+one by one, and hills fall short of the training minimum, in two training blocks against three. On the third label
 set the U-Net's edifice falls to 18.0\% of \pmsixty, while the support vector machine's fluvial channel stays at 31.9\%.
 Off Tharsis the edifice class is weak: on six polygons an automated process drew at the calderas of Nili and Meroe Paterae
 on Syrtis Major, in a held-out block, the U-Net calls 7.7\% of the ground volcanic edifice (1.4--20.5\%,
@@ -834,12 +820,11 @@ inside the windows the second training's map calls 4 volcanic edifice against 10
 few points to choose between them. The edifice share of \pmsixty\ (18.0\%) is one training's. Normal Ground
 squares placed on the extra edifice bring it to 6.7\% off the edifice units in a training at a fixed learning rate,
 at no resolved cost in score, but they move Crater, fluvial channel and apron as well, and that training was decided
-after the first with the squares was read (Section~\ref{sec:v3}). %% KB §69.106, §69.125, §69.126
+after the first with the squares was read (Supplement~\ref{app:squares}). %% KB §69.106, §69.125, §69.126; was Section~\ref{sec:v3}
 
 The held-out blocks have now been used three times, by the four-class models, the seven-class ones and those on the
 third label set. That set was requested after the seven-class scores were read, so any gain on it is not a fresh test,
-and its held-out crater discs come from the catalogue the crater results are checked against, so that class partly
-measures agreement with it. Fourteen other blocks, drawn at random, give a retrained U-Net 86.6\%, and a second draw 85.4\%,
+and its held-out crater discs come from the crater catalogue, so that class partly measures agreement with it. Fourteen other blocks, drawn at random, give a retrained U-Net 86.6\%, and a second draw 85.4\%,
 so its score is not tied to the first 14, though on the second its lead over the nearest training polygon is resolved
 only once weighted to the first 14 blocks' class mix; the four- and seven-class scores still rest on the first 14.
 %% KB §69.84, §69.96, §69.102
@@ -854,26 +839,26 @@ were the stricter, 3.4 points below the control where the held-out blocks showed
 %% ====================================================================================================
 \subsection{Future work}
 
-Three steps would move these results furthest. The probability sample needs labels from an analyst who passes its
+Two steps would move these results furthest. The probability sample needs labels from an analyst who passes its
 check (Section~\ref{sec:sample}), to give unbiased accuracies and class areas with intervals, free of where the
-polygons were drawn. Material labels from photo interpretation, rather than landforms, unit groups or inertia
-classes or thermophysical units, would test what the thermal bands add to mapping geologic materials, and THEMIS-derived inertia \citep{Fergason2006}, where it exists,
-would replace the display mosaics' local contrast. The retraining judged on validation blocks of its own (Section~\ref{sec:v3}) shows the form the next should take,
+polygons were drawn. The retraining judged on validation blocks of its own (Supplement~\ref{app:squares}) shows the form the next should take,   %% was Section~\ref{sec:v3}
 with the learning rate fixed and not left to the tool, as in its second training, so that only the labels change, and
 with predictions written for that training before it runs; the models also need labels
 checked by eye rather than placed by rule: the lead U-Net's lava tube (user's accuracy 8.0\%) and its volcanic
 edifice, denser inside none of ten small named edifices, come first.
 %% step 1 of the Paper II condensation (issue #2), 2026-12-05: the H1 margins, H2 rilles and crater-diameter steps went to Papers I and III
+%% step 6, 2026-12-05: the material-label and THEMIS-inertia step is Paper I's (it is in Paper III's copy of this subsection)
 
 \section{Conclusions} \label{sec:conclusions}
 
 \begin{enumerate}
 \item Four global products now share one co-registered grid over \pmsixty, 86.6\% of Mars, with the THEMIS pair never
-resampled and the elevation model reproduced exactly at 200~m.
-\item Viking colour, day infrared and night infrared span about three dimensions locally, night infrared nearly independent of the others, but the held THEMIS
-mosaics carry local contrast only; calibrated thermal inertia follows Viking colour across the planet (\paperI). Their
-gradients mark the geologic map's unit contacts only faintly, the five bands together a little more than any one (Q6).
-%% the material-label and THEMIS-inertia sentences of this item went to Paper I, 2026-12-05
+resampled and the elevation model reproduced exactly at 200~m. Night infrared is the band least like the others; the
+bands' gradients mark the geologic map's unit contacts only faintly, the five together a little more than any one
+(Q6); and classes clustered from the composite repeat across trainings less than those of any single input (H3,
+adjusted Rand index 0.40 against 0.61 to 0.89).
+%% step 6 of the Paper II condensation (issue #2), 2026-12-05: items 1 and 2 merged, the THEMIS sentence left to
+%% Paper I, H3's verdict added; the material-label and THEMIS-inertia sentences of item 2 went to Paper I earlier
 \item The four-class landform map scores a balanced accuracy of 66.7\% (73.8\%, \kap\,0.58 overall) on blocks it never
 saw, where geography alone, the nearest training polygon's class, gives 61.3\% (83.2\% overall); the thermal bands add
 a resolved 1.4 to 2.0 points of overall accuracy and none by balanced accuracy (\paperI). A U-Net reaches 98.9\% as a
@@ -881,20 +866,20 @@ terrain-province map.
 %% step 2 of the Paper II condensation (issue #2), 2026-12-05: the item's thermal-band sentences went to Paper I
 \item Revised to seven classes, the maps separate impact craters from volcanoes and name volcanic edifices, aprons
 and fluvial channels: the U-Net scored 69.0\%, \kap\,0.606 and the support vector machine 42.5\% on 237 held-out
-polygons, below the four-class maps on the original classes.
+polygons, below the four-class maps on the original classes, and were kept for what they name.
 \item On a third label set of more and smaller polygons the U-Net scores 87.6\%, \kap\,0.844 on the same polygons and
 49.6\% against 21.7\% on a probability sample, a resolved gain on both, though the sample's labels failed their check and
 the set was asked for after the earlier scores were read; on two draws of 14 other blocks, held out from retrained models,
 it scores 86.6\% and 85.4\%, and its gain over the second label set comes about equally from cutting the polygons and from adding
 new ones. The support vector machine gains nothing resolved (39.1\%,
 \kap\,0.288; 40.2\% on the sample) and fails the rule set for it, held by one pixel's seven bands rather than by its
-sample of 1,000 pixels a class or by its labels; both lead this paper. A retraining of the U-Net with Normal Ground
-squares on its extra volcanic edifice failed four of five predictions (73.0\% on the 1,652 polygons) in a training
-that went unlike the others; trained again at the control's learning rate it keeps its score (88.5\% and 86.4\%)
-and brings the extra edifice from 15.4\% to 6.7\% of the ground off the edifice units, but misses the validation bound
-by 0.4 points and halves Crater, so both are reported as tests.
-\item Lava flows are not separable in these bands, and the geologic map remains the lava-flow reference (\paperI).   %% H1 went to Paper I, 2026-12-05; the H2 clause to Paper III, step 1 of the Paper II condensation (issue #2), 2026-12-05
+sample of 1,000 pixels a class or by its labels; both lead this paper.
+%% step 6, 2026-12-05: the sentence on the retraining against the extra edifice went with it to Supplement S6
+\item A class at one pixel is one training's and one method's reading: a second training moves the lead U-Net's score
+by under a point but its map on 26.8\% of the ground, and the two lead maps agree on 47.5\% of \pmsixty, most on
+the smooth northern plains. %% step 6, 2026-12-05: new item, from Sections sec:scores and sec:agree (KB §69.46, §69.81, §69.106)
 \end{enumerate}
+%% step 6, 2026-12-05: the lava-flow item is Paper I's (its conclusions hold it)
 
 \section*{Data availability}
 
