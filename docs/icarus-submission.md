@@ -9,6 +9,7 @@ subscription route, which has no publication charge. Requirements below are from
 | Item | Icarus asks | State |
 |---|---|---|
 | Manuscript | editable source (`.tex`) and a PDF; LaTeX may be two-column; the Elsevier LaTeX template is encouraged, not required | done: `papers/*/icarus/*.tex`, generated from the AASTeX papers by `tools/make_icarus.py` (two-column 5p, author-year, line numbers); built in CI |
+| LaTeX upload | Editorial Manager cannot process subfolders: every file at one level ([Elsevier's LaTeX instructions](https://www.elsevier.com/researcher/author/policies-and-guidelines/latex-instructions), read 2026-12-05); if a PDF is allowed, the PDF as item "Manuscript" and one archive of the sources as "LaTeX source files"; LaTeX never as supplementary material | done: `tools/pack_icarus.py` writes `upload/icarus/<doc>/` with `<doc>-latex-source.zip`, `<doc>.pdf` and `<doc>-highlights.txt`, and proves the zip builds alone; CI's `<paper>-icarus-upload` artifact holds the same |
 | Abstract | at most 250 words | done (#18): Paper I 242, Paper II 146, Paper III 244 |
 | Highlights | 3 to 5 bullets, each at most 85 characters with spaces, uploaded as a separate file with "highlights" in its name | drafted: `papers/*/icarus/highlights.txt`; numbers checked by `tools/check_numbers.py` |
 | Keywords | 3 to 5, in English, avoiding multi-word phrases with "and" or "of" | drafted: `papers/*/icarus/keywords.txt`; they replace the UAT keywords in the Elsevier template |
@@ -21,7 +22,9 @@ subscription route, which has no publication charge. Requirements below are from
 | Cover letter | short, under a page; no funding, declarations or reviewers in it | to write; one letter can introduce the three companions |
 | Graphical abstract | encouraged, optional | none |
 
-Paper II's supplement goes as supplementary material. Each companion still under review is cited as such; send the
+Paper II's supplement goes as supplementary material, as its PDF (`upload/icarus/p2-supplement/p2-supplement.pdf`),
+since Elsevier asks that LaTeX not be uploaded as supplementary material; Paper II's pack already prints the
+supplement's numbers (Supplement S1, Table S1), so it does not need the supplement's files. Each companion still under review is cited as such; send the
 editor copies with the submission.
 
 ## Draft declarations (the author confirms or rewrites each before use)
@@ -55,7 +58,9 @@ Investigation, Data curation, Visualization, Writing – original draft, Writing
    footnote, on each Icarus manuscript; enter it in Editorial Manager's author profile too.
 2. Zenodo DOI for `data-2026-11-12`; cite it in each paper's data statement.
 3. Confirm the four declarations above and add them to each paper.
-4. Regenerate the Icarus manuscripts after the last edit (`python tools/make_icarus.py`) and upload
-   `papers/*/icarus/*.tex` with their PDFs and figures.
+4. After the last edit: `python tools/make_icarus.py`, `python tools/build.py`, `python tools/pack_icarus.py`.
+   Upload from `upload/icarus/<paper>/` (or the CI run's `<paper>-icarus-upload` artifact for the merged commit):
+   the PDF as "Manuscript", the zip as "LaTeX source files", the highlights as "Highlights"; never the files in
+   `papers/*/icarus/` directly.
 5. Preprints (arXiv astro-ph.EP) if wanted; Elsevier's sharing policy allows them.
 6. Cover letter, then submit the three together.

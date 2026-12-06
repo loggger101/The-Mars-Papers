@@ -13,3 +13,5 @@ __pycache__/
 *.pyc
 # OneDrive conflict copies
 *-DESKTOP-PJS73RO.*
+# Icarus upload packs (tools/pack_icarus.py; CI keeps them as run artifacts)
+upload/

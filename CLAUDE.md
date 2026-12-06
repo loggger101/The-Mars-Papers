@@ -30,6 +30,10 @@ Two journal papers split from the final report of the coursework repository
   `elsarticle`, for Icarus). Never edit them: edit the AASTeX source, then rerun the script and commit both; CI
   (`make_icarus.py --check`) fails on a stale copy. `tools/build.py` builds them too (`tlmgr.bat install elsarticle
   lineno`, 2026-12-05, on this laptop).
+- **Upload only the packs.** Editorial Manager takes no subfolders and does not see the companion's `.aux`, so the
+  manuscripts in `papers/*/icarus/` cannot be uploaded as they are. `tools/pack_icarus.py` (after `tools/build.py`)
+  writes `upload/icarus/<doc>/` (git-ignored): a flat source zip, its PDF and the highlights, and fails unless the
+  zip builds alone to the same pages, labels and citations. CI keeps them as the `<paper>-icarus-upload` artifact.
 
 - Both papers use AASTeX 7. Build and check with `python tools/build.py` before every commit that touches a paper;
   it runs CI's steps (`.github/workflows/papers.yml`) and fails on a LaTeX error, an undefined citation, or an

@@ -91,3 +91,14 @@ jobs:
             papers/${{ matrix.paper }}/*.log
             papers/${{ matrix.paper }}/icarus/*.pdf
             papers/${{ matrix.paper }}/icarus/*.log
+      - name: Icarus upload packs build alone (tools/pack_icarus.py)
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work \
+            texlive/texlive@sha256:07e8062637249c4f780ca59f42cc2ed592bc2dc1db4320769406aee3f98aa70e bash -c '
+              set -e
+              if ! command -v python3 > /dev/null; then apt-get update -qq && apt-get install -y -qq python3 > /dev/null; fi
+              python3 tools/pack_icarus.py ${{ matrix.paper }}'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.paper }}-icarus-upload
+          path: upload/icarus/
