@@ -143,3 +143,21 @@ bands*, *The thermal bands mapped over ±60°*), copied unchanged; the supplemen
 | II | one new summary paragraph in place of T1; the thermal-share sentence of *Against earlier automated mapping* and the thermal sentences of conclusion 5 cut to a citation of Paper I |
 
 Paper I: 14 -> 16 pages, 11 -> 13 figures. Paper II: 29 -> 27 pages, 29 -> 27 figure panels.
+
+**Steps 3-5 (2026-12-05): the history goes to the supplement.** `tools/condense_p2.py steps3to5` moved, unchanged
+but for references, these Paper II units to three new supplement sections:
+
+| Supplement | What | From Paper II |
+|---|---|---|
+| S4 *The four- and seven-class rounds* (`app:rounds`) | the four-class map paragraphs and figures (`fig:landforms`, `fig:accuracy`, `fig:zoom`), *Seven classes* (`fig:landforms7`), *Deep learning* (`fig:dl`, `fig:unet`, `fig:unet7`), and `fig:t8` | Results |
+| S5 *Object-based classes and H3 at Ius Chasma* (`app:h3`) | *Object-based classes at the type area* (`fig:segsweep`), *Whether the composite's classes repeat (H3)* (`tab:t6`, `fig:t6`) | Methods, Results |
+| S6 *The retraining against the extra volcanic edifice* (`app:squares`) | the squares paragraph | *The third label set* |
+
+Each new section opens with one or two new sentences. Paper II gained *How the labels evolved* (`sec:evolved`), two
+new paragraphs summarising the first two rounds, followed by what stayed of *The landform classification*: the
+geography and height baselines, `fig:baselines`, `tab:svm` and the T1 summary. A one-sentence stub replaces the
+squares paragraph. Main-text `Section~\ref` to a moved label became `Supplement~\ref`, and in the moved text
+`Supplement~\ref` to a supplement label became `Section~\ref`, each with its `%% was` comment. Figure and table
+references needed no change: `xr` prints them with their S.
+
+Paper II: 27 -> 20 pages, 27 -> 14 figure panels. Supplement: 7 -> 14 pages, 0 -> 13 figure panels.

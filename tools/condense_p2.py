@@ -348,8 +348,161 @@ def step2():
           f"Paper II {len(p2.splitlines())} -> {len(p2_new.splitlines())} lines")
 
 
+STEPS35 = "steps 3-5 of the Paper II condensation (issue #2), 2026-12-05"
+
+EVOLVED = (
+    "\\subsection{How the labels evolved} \\label{sec:evolved}\n"
+    "\n"
+    "The labels went through three rounds, and the maps of each are kept; the first two are given in full in\n"
+    "Supplement~\\ref{app:rounds}. In the first, 512 polygons hand-drawn in four classes, the support vector machine map\n"
+    "with an $11\\times11$ majority filter scores 73.8\\%, \\kap\\,0.583, and a balanced accuracy of 66.7\\% on the 183\n"
+    "held-out polygons, against 58.6\\% for one class everywhere. Lava tube is not a usable class (user's accuracy\n"
+    "2.4\\%), and at full resolution the map follows terrain rather than naming landforms. The U-Net scores 98.9\\%,\n"
+    "\\kap\\,0.980, on the same polygons, but as a map of terrain provinces: it labels 91.3\\% of the ground inside named\n"
+    "craters as Crater and 82.6\\% of the ring around them, so its score measures agreement with the hand-drawn areas at\n"
+    "the scale of its 51~km view. A RetinaNet detector, tried first, never named hills or lava tube.\n"
+    "\n"
+    "An audit of those labels found five Crater polygons drawn around volcanoes, Arsia Mons alone 31\\% of the held-out\n"
+    "Crater area. The second round therefore narrowed Crater to impact craters and added volcanic edifice, apron and\n"
+    "fluvial channel: 971 polygons, 237 of them held out in the same 14 blocks. On those polygons the seven-class support\n"
+    "vector machine scores 42.5\\%, \\kap\\,0.310, and the U-Net 69.0\\%, \\kap\\,0.606, against 29.5\\% for one class\n"
+    "everywhere. Both failed the rule written before they ran, on the four original classes, and each over-paints one\n"
+    "new class: the support vector machine gives fluvial channel 33.0\\% of \\pmsixty\\ and the U-Net volcanic edifice\n"
+    "40.0\\%. The seven classes were kept for what they name. The third round, asked for after those scores were read,\n"
+    "cut the polygons into smaller pieces and added new ones by rule (Section~\\ref{sec:v3}).\n"
+    "%% New, " + STEPS35 + ": summarises the four-class, seven-class and deep-learning subsections, now\n"
+    "%% Supplement S4 (KB §55.3, §57, §66.2, §66.6--§66.9, §68.1--§68.4, §69.24--§69.26)\n"
+    "\n"
+)
+
+SQUARES_STUB = (
+    "A retraining with Normal Ground squares placed on the U-Net's extra volcanic edifice, judged first on validation\n"
+    "blocks of its own, failed four of its five predictions in a training that went unlike the others; trained again at\n"
+    "the control's learning rate it kept its score but missed the validation bound, so the lead map is not changed\n"
+    "(Supplement~\\ref{app:squares}). %% " + STEPS35 + ": the full paragraph is Supplement S6 (KB §69.125, §69.126)\n"
+)
+
+S4_HEAD = (
+    "\\section{The four- and seven-class rounds} \\label{app:rounds}\n"
+    "\n"
+    "This section gives the first two rounds of labels as the report gave them. Section~\\ref{sec:evolved} summarises\n"
+    "them, and their scores are in Table~\\ref{tab:svm} and Figure~\\ref{fig:baselines}.\n"
+    "%% Moved from Paper II's results, " + STEPS35 + "; unchanged but for references\n"
+    "\n"
+)
+S5_HEAD = (
+    "\\section{Object-based classes and H3 at Ius Chasma} \\label{app:h3}\n"
+    "\n"
+    "Two studies of the Ius Chasma type area that the landform maps do not depend on: the object-based classes, and\n"
+    "the test of H3, whose verdict Section~\\ref{sec:hypdisc} gives.\n"
+    "%% Moved from Paper II's methods and results, " + STEPS35 + "; unchanged but for references\n"
+    "\n"
+)
+S6_HEAD = (
+    "\\section{The retraining against the extra volcanic edifice} \\label{app:squares}\n"
+    "\n"
+    "%% Moved from Paper II's Section sec:v3, " + STEPS35 + "; unchanged but for references\n"
+)
+
+
+def subsection(text, heading):
+    """A whole subsection: from its heading to the next \\subsection, \\section or separator line."""
+    i = text.index(heading)
+    if text.count(heading) != 1:
+        sys.exit(f"heading found {text.count(heading)} times: {heading}")
+    m = re.compile(r"^(\\subsection\{|\\section\{|%% =+\n)", re.M).search(text, i + len(heading))
+    return text[i:m.start()]
+
+
+def retarget(text, labels_here, word_from, word_to):
+    """`word_from~\\ref{X}` -> `word_to~\\ref{X}` for X in labels_here, old form kept in a `%% was` comment."""
+    out = []
+    for line in text.splitlines(keepends=True):
+        m_c = re.search(r"(?<!\\)%", line)
+        code, comment = (line[:m_c.start()], line[m_c.start():]) if m_c else (line, "")
+        was = []
+
+        def sub(m):
+            if m.group(1) not in labels_here:
+                return m.group(0)
+            was.append(m.group(0).replace("~", " "))
+            return word_to + "~\\ref{" + m.group(1) + "}"
+
+        code = re.sub(re.escape(word_from) + r"~\\ref\{([^}]+)\}", sub, code)
+        line = code + comment
+        if was:
+            body, nl = line.rstrip("\n"), "\n" if line.endswith("\n") else ""
+            sep = "; was " if re.search(r"(?<!\\)%", body) else "   %% was "
+            line = body + sep + ", ".join(was) + nl
+        out.append(line)
+    return "".join(out)
+
+
+def steps3to5():
+    p2 = P2.read_text(encoding="utf-8", newline="")
+    supp = SUPP.read_text(encoding="utf-8", newline="")
+    if "\\label{sec:evolved}" in p2:
+        sys.exit("steps 3-5 have run: Paper II already has sec:evolved")
+
+    # Step 3: the four-class part of 'The landform classification', 'Seven classes' and 'Deep learning' go to S4.
+    landforms = subsection(p2, "\\subsection{The landform classification} \\label{sec:landforms}")
+    keep_from = landforms.index("Geography alone is a stronger baseline")
+    four, kept = landforms[:keep_from], landforms[keep_from:]
+    seven = subsection(p2, "\\subsection{Seven classes}")
+    dl = subsection(p2, "\\subsection{Deep learning} \\label{sec:dl}")
+    if p2.count(landforms + seven + dl) != 1:
+        sys.exit("the three subsections are not contiguous")
+    # Step 4: from the lead-maps section, the squares retraining to S6 and the four-class enrichment figure to S4.
+    squares = span(p2, "The retraining against the extra volcanic edifice was judged first", "%% KB §69.125, §69.126\n",
+                   include_end=True)
+    f_t8 = figure_env(p2, "fig:t8")
+    # Step 5: the object-based classes and H3 to S5.
+    segments = subsection(p2, "\\subsection{Object-based classes at the type area} \\label{sec:segments}")
+    h3 = subsection(p2, "\\subsection{Whether the composite's classes repeat (H3)} \\label{sec:h3}")
+
+    moved_text = four + seven + dl + f_t8 + squares + segments + h3
+    to_supp = labels(moved_text) | {"app:rounds", "app:h3", "app:squares"}
+    supp_labels = labels(supp) | to_supp
+
+    # The supplement: S4-S6 before the bibliography; inside them, Supplement~\ref to its own labels reads Section~\ref.
+    def into_supp(block):
+        out = retarget(block, supp_labels, "Supplement", "Section")
+        if not same_but_refs(block, out):
+            sys.exit("a moved block changed beyond its references")
+        return out
+
+    s4 = S4_HEAD + into_supp(four) + "\n" + into_supp(f_t8) + "\n" + into_supp(seven) + into_supp(dl)
+    s5 = S5_HEAD + into_supp(segments) + into_supp(h3)
+    s6 = S6_HEAD + into_supp(squares) + "\n"
+    supp_new = once(supp, "\\clearpage\n\\bibliography{", s4 + s5 + s6 + "\\clearpage\n\\bibliography{")
+    supp_new = once(supp_new, "bands' effect in Section~\\ref{sec:landforms}, wrote their predictions",
+                    "bands' effect in \\paperI, wrote their predictions")
+    supp_new = once(supp_new, "wrote their predictions the same way, before each first run, as did the\n",
+                    "wrote their predictions the same way, before each first run, as did the   %% was Section \\ref{sec:landforms}, "
+                    + STEPS35 + "\n")
+    supp_new = once(supp_new, "and the U-Net trainings class by class and block by block. Section, figure and",
+                    "the U-Net trainings class by class and block by block, the first two label rounds, the object-based\n"
+                    "classes and H3, and the retraining against the extra volcanic edifice. Section, figure and")
+
+    # Paper II: the new summary subsection in place of the moved ones; stubs for the rest.
+    p2_new = once(p2, landforms + seven + dl, EVOLVED + kept)
+    p2_new = once(p2_new, squares, SQUARES_STUB)
+    p2_new = once(p2_new, f_t8 + "\n", "")
+    p2_new = once(p2_new, segments, "")
+    p2_new = once(p2_new, h3, "")
+    p2_new = retarget(p2_new, to_supp, "Section", "Supplement")
+    for lab in to_supp:
+        if "\\label{" + lab + "}" in code_of(p2_new):
+            sys.exit(f"{lab} is defined in both Paper II and its supplement")
+
+    SUPP.write_text(supp_new, encoding="utf-8", newline="")
+    P2.write_text(p2_new, encoding="utf-8", newline="")
+    print(f"steps 3-5: Paper II {len(p2.splitlines())} -> {len(p2_new.splitlines())} lines; "
+          f"supplement {len(supp.splitlines())} -> {len(supp_new.splitlines())} lines")
+
+
 if __name__ == "__main__":
-    steps = {"step1": step1, "step2": step2}
+    steps = {"step1": step1, "step2": step2, "steps3to5": steps3to5}
     if len(sys.argv) != 2 or sys.argv[1] not in steps:
         sys.exit("usage: condense_p2.py " + "|".join(steps))
     steps[sys.argv[1]]()
