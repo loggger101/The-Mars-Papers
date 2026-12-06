@@ -1,0 +1,7 @@
+# Icarus keywords, drafted 2026-12-05: 3 to 5, in English, avoiding multi-word phrases joined by "and" or "of".
+# They replace the AASTeX UAT keywords when the paper moves to the Elsevier template.
+Mars
+Thermal inertia
+Infrared
+Lava
+Remote sensing

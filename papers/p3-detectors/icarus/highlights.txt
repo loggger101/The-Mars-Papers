@@ -1,0 +1,8 @@
+# Icarus highlights, drafted 2026-12-05 from this paper's abstract and results; every number is in the paper.
+# 3 to 5 bullets of at most 85 characters each, including spaces. Upload as a separate file named with
+# "highlights"; lines starting with # are notes, not highlights.
+- Fill depth yields 465,354 closed depressions of 1 km and more over 86.6% of Mars
+- They recover about half of catalogued craters of 5 km and up, fewer as rims degrade
+- Image gradients find the rims of 104 of 109 named craters larger than 100 km
+- Routed channels meet mapped valleys no more often than a rotated valley map
+- Stream order follows the catchment threshold: a parameter, not a measurement

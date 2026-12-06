@@ -11,6 +11,6 @@ done but for the title.
 
 - Source: `p2-landforms.tex`, seeded 2026-12-05 by `tools/split_report.py`.
 - Figures: put new or changed figures in `figures/` here; anything else comes from `source/figures/`.
-- Venue: not chosen. Candidates discussed: Earth and Space Science (AGU) as a data-and-methods paper; The Planetary
-  Science Journal (AAS).
+- Venue: *Icarus* (chosen 2026-12-05, with the other two papers as companions). Highlights and keywords in
+  `icarus/`; what is left before submitting is in `docs/icarus-submission.md`.
 - To do: milestone *Paper 2* in the issues; dangling references in `docs/split-map.md`.
