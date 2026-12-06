@@ -48,6 +48,8 @@ def main():
         found = set()
         for f in [d / f"{paper}.tex"] + sorted(d.glob("*-supplement.tex")):  # a supplement is checked with its paper
             found |= numbers(f.read_text(encoding="utf-8"))
+        for f in sorted(d.glob("icarus/*.txt")):  # the journal's highlights and keywords, '#' lines being notes
+            found |= numbers("\n".join(ln for ln in f.read_text(encoding="utf-8").splitlines() if not ln.startswith("#")))
         new = sorted(found - report - allowed, key=lambda s: float(s.replace(",", "")))
         print(f"{paper}: {len(found)} distinct numbers; not in the report and not listed as new: {new or 'none'}")
         ok = ok and not new

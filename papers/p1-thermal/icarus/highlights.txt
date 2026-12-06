@@ -1,0 +1,8 @@
+# Icarus highlights, drafted 2026-12-05 from this paper's abstract and results; every number is in the paper.
+# 3 to 5 bullets of at most 85 characters each, including spaces. Upload as a separate file named with
+# "highlights"; lines starting with # are notes, not highlights.
+- THEMIS global infrared mosaics are 8-bit display products stretched by region
+- Dusty and rocky provinces differ by -0.19 and +0.02 DN in THEMIS day and night
+- Viking red separates them by 47.67 DN; TES inertia shows a fivefold contrast
+- Night infrared ranks THEMIS inertia within 10 km tiles, less across a type area
+- Day infrared does not show lava-flow margins that visible colour misses

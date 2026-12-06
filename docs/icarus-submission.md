@@ -1,0 +1,59 @@
+# Submitting the three papers to Icarus
+
+Chosen 2026-12-05 (issues #3, #4, #9): all three papers go to *Icarus* (Elsevier) together, as companions, on the
+subscription route, which has no publication charge. Requirements below are from the Icarus Guide for Authors
+(sciencedirect.com/journal/icarus/publish/guide-for-authors), read 2026-12-05; check it again before submitting.
+
+## What each paper needs, and where it stands
+
+| Item | Icarus asks | State |
+|---|---|---|
+| Manuscript | editable source (`.tex`) and a PDF; LaTeX may be two-column; the Elsevier LaTeX template is encouraged, not required | AASTeX now; move to the Elsevier template (`elsarticle`) before submitting |
+| Abstract | at most 250 words | done (#18): Paper I 242, Paper II 146, Paper III 244 |
+| Highlights | 3 to 5 bullets, each at most 85 characters with spaces, uploaded as a separate file with "highlights" in its name | drafted: `papers/*/icarus/highlights.txt`; numbers checked by `tools/check_numbers.py` |
+| Keywords | 3 to 5, in English, avoiding multi-word phrases with "and" or "of" | drafted: `papers/*/icarus/keywords.txt`; they replace the UAT keywords in the Elsevier template |
+| Reference style | author-year (Harvard) | the papers already cite author-year through natbib |
+| Generative-AI declaration | a section before the references, *Declaration of generative AI and AI-assisted technologies in the manuscript preparation process* | **the author's to write**; draft below |
+| Competing interests | the declarations tool, and a statement | **the author's**; draft below |
+| Funding | a statement, including when there was none | **the author's**; draft below |
+| Author contributions | CRediT roles | **the author's**; draft below |
+| Research data | deposit in a repository and give a link at submission, or state why not | the release `data-2026-11-12` is on GitHub; archive it on Zenodo for a DOI (**the author's account**) |
+| Cover letter | short, under a page; no funding, declarations or reviewers in it | to write; one letter can introduce the three companions |
+| Graphical abstract | encouraged, optional | none |
+
+Paper II's supplement goes as supplementary material. Each companion still under review is cited as such; send the
+editor copies with the submission.
+
+## Draft declarations (the author confirms or rewrites each before use)
+
+These are statements only the author can make. Each is a draft from what the repository records; none is in a paper
+yet.
+
+**Declaration of generative AI and AI-assisted technologies in the manuscript preparation process.** During the
+preparation of this work the author used Claude (Anthropic), an AI assistant, to split the project report into these
+three papers, to condense and edit their text, and to draft their abstracts and highlights. After using this tool,
+the author reviewed and edited the content as needed and takes full responsibility for the content of the
+publication.
+
+The analysis itself also used the assistant (the analysis code, and the automated readings each paper reports with
+their measured agreement); that is research use, described in each paper's methods and acknowledgments, not
+manuscript preparation.
+
+**Declaration of competing interest.** The author declares no known competing financial interests or personal
+relationships that could have appeared to influence the work reported in this paper.
+
+**Funding.** This research did not receive any specific grant from funding agencies in the public, commercial, or
+not-for-profit sectors. *(Confirm: the work was coursework for OCN 4704 at the Florida Institute of Technology; name
+any support that did exist.)*
+
+**CRediT author statement.** Logan M Edwards: Conceptualization, Methodology, Software, Validation, Formal analysis,
+Investigation, Data curation, Visualization, Writing – original draft, Writing – review and editing.
+
+## Before submitting
+
+1. ORCID iD (the Icarus guide read here does not say it is required; most journals ask for one).
+2. Zenodo DOI for `data-2026-11-12`; cite it in each paper's data statement.
+3. Confirm the four declarations above and add them to each paper.
+4. Move each paper to the Elsevier template, with the Icarus keywords, and build it.
+5. Preprints (arXiv astro-ph.EP) if wanted; Elsevier's sharing policy allows them.
+6. Cover letter, then submit the three together.

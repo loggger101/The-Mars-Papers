@@ -22,7 +22,8 @@ region, so they track calibrated thermal inertia only weakly. It also holds the 
 Paper 2 is the ±60° landform map: the support vector machine and U-Net classifications and the open data release.
 Paper 3 is the detectors: closed depressions and image-gradient crater rims against the crater catalogue, and routed
 channels against the valley map, with hypotheses H2 and H4. [`docs/split-map.md`](docs/split-map.md) lists which section of the report went
-to which paper. Neither venue is chosen yet; progress is tracked in the
+to which paper. All three go to *Icarus* together ([`docs/icarus-submission.md`](docs/icarus-submission.md));
+progress is tracked in the
 [issues](https://github.com/loggger101/The-Mars-Papers/issues) and one milestone per paper.
 
 ## Layout
@@ -39,6 +40,8 @@ to which paper. Neither venue is chosen yet; progress is tracked in the
 | `tools/condense_p2.py` | The steps of paper 2's condensation (issue #2), one function each; each step runs once. |
 | `tools/trim_p3.py` | The trim of paper 3 to the crater and channel paper (issue #9; run once, 2026-12-05). |
 | `docs/split-map.md` | Which report section went where, and the cross-references each paper has lost. |
+| `docs/icarus-submission.md` | What Icarus asks for at submission, where each item stands, and draft declarations for the author. |
+| `papers/*/icarus/` | Each paper's Icarus highlights and keywords; `tools/check_numbers.py` checks their numbers too. |
 
 ## Where the numbers come from
 

@@ -10,5 +10,6 @@ channel results (routed channels against the valley map, H2). The shared section
 question Q5, the candidate review and its checks, the crater and valley comparisons, and the detector limits.
 
 - Source: `p3-detectors.tex`. Figures come from `source/figures/`; new ones go in `figures/` here.
-- Venue: not chosen.
+- Venue: *Icarus* (chosen 2026-12-05, with the other two papers as companions). Highlights and keywords in
+  `icarus/`; what is left before submitting is in `docs/icarus-submission.md`.
 - To do: milestone *Paper 3* in the issues.

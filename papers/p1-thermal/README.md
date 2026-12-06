@@ -9,5 +9,6 @@ availability are shared with paper 2 and still whole; trim them to this paper.
 
 - Source: `p1-thermal.tex`, seeded 2026-12-05 by `tools/split_report.py`.
 - Figures: put new or changed figures in `figures/` here; anything else comes from `source/figures/`.
-- Venue: not chosen. Candidates discussed: Earth and Space Science (AGU), The Planetary Science Journal (AAS), Icarus.
+- Venue: *Icarus* (chosen 2026-12-05, with the other two papers as companions). Highlights and keywords in
+  `icarus/`; what is left before submitting is in `docs/icarus-submission.md`.
 - To do: milestone *Paper 1* in the issues; dangling references in `docs/split-map.md`.
