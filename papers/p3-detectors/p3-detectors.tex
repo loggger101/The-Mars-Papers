@@ -244,6 +244,40 @@ Channel centrelines come from D8 flow routing on the filled surface \citep{OCall
 accumulation threshold, ordered after \citet{Strahler1957}. Because \texttt{Fill} turns closed basins into synthetic
 lakes, only stream cells where the fill raised the surface by at most 1~m are kept. %% KB §25.1, §25.2
 
+%% Copied whole from Paper II, step 1 of the Paper II condensation (issue #2), 2026-12-05; to be trimmed to Paper III under issue #9
+\subsection{Who judged what} \label{sec:who}
+
+Three kinds of judgement enter the results, and they are kept apart. The author drew the 512 four-class polygons,
+reviewed the proposals of the seven-class scheme, and reviewed 3,791 of the 9,287 type-area candidates as accept,
+reject or unsure (Figure~\ref{fig:review}). Written rules, fixed before they ran, screened the apron and fluvial proposals of the second label
+set and placed every polygon of the third (\paperII's supplement); no one looked at those rows to accept them.   %% was Supplement \ref{app:rules}
+The rest was read by an automated process: the remaining candidate channels at Athabasca Valles and the origin of each accepted channel, the lava
+margins traced on the Context Camera mosaic, the probability sample of \paperII{}, and six edifice   %% was Section \ref{sec:sample}
+polygons outside Tharsis. %% KB §69.33, §69.55, §69.105
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/14_validation.png}
+\caption{The type-area candidates as reviewed, over the 100~m hillshade: accepted, rejected, unsure or not reviewed,
+with the crater database's craters of at least 1~km \citep{Robbins2012} as dots and, at Athabasca Valles, the lava
+margins traced on Context Camera images. At Ius Chasma 94 channels were accepted and 80 rejected of 2,610, and 168
+depressions accepted and 1,476 rejected of 1,685; at Athabasca Valles 108 and 290 of 3,283 channels, 200 of them
+decided by the automated reading, which accepted 3, and 213 and 1,475 of 1,709 depressions. No feature the
+detectors missed was drawn in, so the review measures precision and not recall. \label{fig:review}}
+\end{figure*}
+
+Each of the automated readings was given a check, registered before it began, and the checks are reported whether
+or not they passed. The process read candidates from contact sheets that show each one in four panels at 100~m (local relief,
+a hillshade, Viking colour and day infrared) with no review field, index or slope shown. Blind on 48 candidates the
+author had already judged, it agreed with the author at chance (46.5\%, \kap\,0.08), so the candidate review stayed
+the author's. On the hidden calibration points of the probability sample, 35 points inside the author's own
+polygons, it scored 66.7\%, \kap\,0.60, under the gate set for it. Its channel review and its channel origins failed
+their repeat checks as well. At the author's decision those readings are in the data all the same, each row marked
+as automated, and no decision of the author's is overwritten by one; the paper gives each with its measured
+agreement and says so wherever a number rests on them. The traced margins were read a second time by the
+same process, blind to the confidence it had first given each line, and that second reading kept 56 of 85; no one
+else has checked them. %% KB §69.51, §69.52, §69.53, §69.55, §69.105
+
 \section{Results} \label{sec:results}
 
 \subsection{Craters} \label{sec:craters}
@@ -536,6 +570,28 @@ Q6 & Composite gradient shows contacts & faintly; composite best & AUC 0.545, ba
 \end{tabular}
 \end{table*}
 
+%% Copied whole from Paper II, step 1 of the Paper II condensation (issue #2), 2026-12-05; to be trimmed to Paper III under issue #9
+\subsection{Against earlier automated mapping}
+
+Each product here falls short of the method built for its own landform, and the comparison shows where. A
+convolutional network on lunar elevation models recovers 92\% of a human-made test set's craters
+\citep{Silburt2019}; fill depth on the Mars model recovers 52.4\% of the catalogued craters $\ge5$~km and does not see
+degraded or breached rims, which a learned detector was not tried on here. The global valley map of \citet{Luo2009}
+was found by an algorithm on topography and then edited by eye; unedited, the routed network here meets the valley
+lines of \citet{Alemanno2018} no more often than the same map rotated in longitude, so the editing is the method, and
+the candidate review stands in for it. DoMars16k \citep{Wilhelm2020} trains a network on 16,150 Context Camera samples
+of fifteen landforms; the classes here rest on 971 hand-drawn polygons at 200~m (the third label set's 10,269
+training and 1,652 held-out polygons are cut from them or placed by rule), which is why every score sits beside a
+geography-only baseline and why the U-Net's lead reads as a province map. Unsupervised classes from topographic
+attributes \citep{Bue2006} need no labels but name nothing; the supervised maps here name their classes and are scored
+on blocks they never saw. What the stack adds is the one grid: the three families are mapped from co-registered
+visible, thermal and elevation data, and the thermal bands' share is measured rather than assumed: for the support
+vector machine small (1.4 to 2.0 points on four classes) and, by balanced accuracy, absent; for the seven-class U-Net,
+larger (6.4 to 7.6 points, where a second training with them moves under one) but not resolved by block; and for a support vector machine given
+the U-Net's 51~km of surroundings, 8.0 to 9.9 points and resolved, all of it in the surroundings and most or all
+of it recovered by the point's map coordinates instead, so it is not shown to be material.
+%% KB §69.40, §69.50 (W3), §69.86, §69.99, §69.100, §69.101
+
 \subsection{Limits}
 
 The central limit is in the data held. The THEMIS mosaics used here are display products, stretched region by region,
@@ -612,6 +668,23 @@ against the author's 22 and agreed with the author no better than chance ($\kapp
 are each reading's standard, not ground truth. The digitised classes hold 202 channels (199 accepted by the author, 3 by
 the automated process) and 381 crater rims, and the 86 traced lava margins, so the machine products are presented as
 candidates with measured recall and precision. %% KB §66.5, §6, §69.33, §69.52, §69.55, NEXT-STEPS §6
+
+%% Copied whole from Paper II, step 1 of the Paper II condensation (issue #2), 2026-12-05; to be trimmed to Paper III under issue #9
+\subsection{Future work}
+
+Five steps would move these results furthest. The probability sample needs labels from an analyst who passes its
+check (\paperII{}), to give unbiased accuracies and class areas with intervals, free of where the   %% was Section \ref{sec:sample}
+polygons were drawn. Material labels from photo interpretation, rather than landforms, unit groups or inertia
+classes or thermophysical units, would test what the thermal bands add to mapping geologic materials, and THEMIS-derived inertia \citep{Fergason2006}, where it exists,
+would replace the display mosaics' local contrast. A check of the lava margins traced on Context Camera images
+\citep{Malin2007} by an analyst would make H1's test independent, and rilles mapped at a finer scale would give H2's
+second stage more than seven volcanic lines. The retraining judged on validation blocks of its own (\paperII{}) shows the form the next should take,   %% was Section \ref{sec:v3}
+with the learning rate fixed and not left to the tool, as in its second training, so that only the labels change, and
+with predictions written for that training before it runs; the models also need labels
+checked by eye rather than placed by rule: the lead U-Net's lava tube (user's accuracy 8.0\%) and its volcanic
+edifice, denser inside none of ten small named edifices, come first. For the craters, a rim-based diameter or merged
+nested basins would recover the 23\% of missed craters that hold only a smaller closed basin, 72\% of the
+misses at $\ge50$~km.
 
 %% ====================================================================================================
 \section{Conclusions} \label{sec:conclusions}
