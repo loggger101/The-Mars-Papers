@@ -18,7 +18,7 @@ SOURCE = ROOT / "source" / "mars_global_mosaic.tex"
 PAPERS = ["p1-thermal", "p2-landforms", "p3-detectors"]
 
 COMMENT = re.compile(r"(?<!\\)%.*")
-NOISE = re.compile(r"\\(?:label|ref|eqref|citep?|citet|citealp|includegraphics|uat|hyphenation|graphicspath|"
+NOISE = re.compile(r"\\(?:author|label|ref|eqref|citep?|citet|citealp|includegraphics|uat|hyphenation|graphicspath|"
                    r"bibliography|bibliographystyle|setlength|vspace|email|affiliation|hypersetup)"
                    r"(?:\[[^\]]*\])?\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}(?:\{[^{}]*\})?")
 SIZES = re.compile(r"\[(?:width|height)=[^\]]*\]|\{(?:0\.\d+)?\\(?:textwidth|columnwidth)\}|[\d.]+pt")
