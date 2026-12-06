@@ -14,7 +14,7 @@ This repository holds only the work on the papers.
 | | Working title | Folder | Status |
 |---|---|---|---|
 | 1 | The THEMIS Global Mosaics of Mars Hold Thermal Inertia Only as Local Contrast | [`papers/p1-thermal`](papers/p1-thermal) | trimmed, with test T1 on the landform labels moved in from paper 2 (16 pages, 13 figures): own title, abstract, introduction, scoring method, limits, conclusions and predictions appendix |
-| 2 | A Landform Map of Mars at ±60° from a Co-registered Visible, Thermal-Infrared and Elevation Stack | [`papers/p2-landforms`](papers/p2-landforms) | own abstract; crater and channel detection moved to paper 3; appendices moved to a supplement; being condensed by the plan on issue #2, steps 1 and 2 done (27 pages, 27 figures; supplement 7 pages) |
+| 2 | A Landform Map of Mars at ±60° from a Co-registered Visible, Thermal-Infrared and Elevation Stack | [`papers/p2-landforms`](papers/p2-landforms) | own abstract; crater and channel detection moved to paper 3; appendices moved to a supplement; being condensed by the plan on issue #2, steps 1-5 done: leads with the third label set, earlier rounds in the supplement (20 pages, 14 figure panels; supplement 14 pages, 13) |
 | 3 | Impact Craters, Closed Depressions and Channels on Mars at ±60° from an Elevation Model and Image Gradients | [`papers/p3-detectors`](papers/p3-detectors) | seeded from paper 2, with its own predictions appendix and Paper II's candidate review (18 pages, 15 figures); to be cut and rewritten |
 
 Paper 1 covers the thermal-infrared finding: the THEMIS day and night mosaics are 8-bit products stretched region by
@@ -33,7 +33,7 @@ to which paper. Neither venue is chosen yet; progress is tracked in the
 | `papers/p1-thermal/`, `papers/p2-landforms/`, `papers/p3-detectors/` | One folder per paper, each with its own `.tex`. Figures in a paper's own `figures/` take precedence over `source/figures/`. |
 | `bib/references.bib` | The shared bibliography, started as a copy of the report's. |
 | `tools/split_report.py` | The script that seeded papers 1 and 2 from `source/` (run once, 2026-12-05). `--check` proves the seed. |
-| `papers/p2-landforms/p2-supplement.tex` | Paper 2's supplement: its three former appendices, sections S1–S3. Paper and supplement read each other's labels (`xr`) and are built together. |
+| `papers/p2-landforms/p2-supplement.tex` | Paper 2's supplement: its three former appendices (S1–S3), the first two label rounds (S4), the object-based classes and H3 (S5), and the retraining against the extra edifice (S6). Paper and supplement read each other's labels (`xr`) and are built together. |
 | `tools/make_supplement.py` | The script that moved paper 2's appendices into the supplement (run once, 2026-12-05). |
 | `tools/split_paper3.py` | The script that moved crater and channel detection from paper 2 into paper 3 (run once, 2026-12-05). |
 | `tools/condense_p2.py` | The steps of paper 2's condensation (issue #2), one function each; each step runs once. |
