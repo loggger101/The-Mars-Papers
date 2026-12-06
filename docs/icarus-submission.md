@@ -19,8 +19,9 @@ subscription route, which has no publication charge. Requirements below are from
 | Funding | a statement, including when there was none | **the author's**; draft below |
 | Author contributions | CRediT roles | **the author's**; draft below |
 | Research data | deposit in a repository and give a link at submission, or state why not | the release `data-2026-12-06` on GitHub holds every file the papers cite (data-2026-11-12, the thermal-change rasters and report of final-2026-11-29, and the repository at 48cf014); archive it on Zenodo for a DOI (**the author's account**) |
-| Cover letter | short, under a page; no funding, declarations or reviewers in it | to write; one letter can introduce the three companions |
+| Cover letter | short, under a page; no funding, declarations or reviewers in it | drafted 2026-12-06: `docs/cover-letter.md`, one letter for the three companions; **the author's to confirm**, including that none is under consideration elsewhere |
 | Graphical abstract | encouraged, optional | none |
+| Figure resolution | Elsevier's artwork guide: halftones at least 300 dpi, combination art (images with labels or lines) at least 500 dpi, at the printed size; check the guide again before production | **short**: measured 2026-12-06 at the Icarus template's widths (522 pt text, 252 pt column), 24 of the 49 raster figures print below 300 dpi, the full-width maps at 268--284 dpi and `crater_limit` (205), `ius_segmentation_sweep` (227) and `20_labels_v3` (245) lowest; none reaches 500 dpi at full width. Every figure comes from `source/figures` (frozen); re-rendered copies go in each paper's own `figures/` folder, which takes precedence. `pipeline.pdf` is vector |
 
 Paper II's supplement goes as supplementary material, as its PDF (`upload/icarus/p2-supplement/p2-supplement.pdf`),
 since Elsevier asks that LaTeX not be uploaded as supplementary material; Paper II's pack already prints the
@@ -63,4 +64,5 @@ Investigation, Data curation, Visualization, Writing – original draft, Writing
    the PDF as "Manuscript", the zip as "LaTeX source files", the highlights as "Highlights"; never the files in
    `papers/*/icarus/` directly.
 5. Preprints (arXiv astro-ph.EP) if wanted; Elsevier's sharing policy allows them.
-6. Cover letter, then submit the three together.
+6. Figures re-rendered at the resolution the table above asks for, before production at the latest.
+7. Cover letter (`docs/cover-letter.md`, confirmed by the author), then submit the three together.
