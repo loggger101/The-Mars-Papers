@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "source" / "mars_global_mosaic.tex"
-PAPERS = ["p1-thermal", "p2-landforms"]
+PAPERS = ["p1-thermal", "p2-landforms", "p3-detectors"]
 
 COMMENT = re.compile(r"(?<!\\)%.*")
 NOISE = re.compile(r"\\(?:label|ref|eqref|citep?|citet|citealp|includegraphics|uat|hyphenation|graphicspath|"
