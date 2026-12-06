@@ -161,3 +161,17 @@ squares paragraph. Main-text `Section~\ref` to a moved label became `Supplement~
 references needed no change: `xr` prints them with their S.
 
 Paper II: 27 -> 20 pages, 27 -> 14 figure panels. Supplement: 7 -> 14 pages, 0 -> 13 figure panels.
+
+**Step 6 (2026-12-05): the shared sections cut to the landform paper.** Hand edits, each marked in a `%% step 6`
+comment:
+
+| Where | Change |
+|---|---|
+| Introduction | "the three families" became "landform classes"; the goals list says which goals Papers I and III serve; a semicolon left by step 1 became a full stop |
+| What each score measures | the block-independence paragraph cut to what the landform scores need; the numbers are Paper I's |
+| Limits | the THEMIS data limit and the material-label numbers left to Paper I; the label audit, now in *How the labels evolved*, cut to what it does not say; the squares reference points at S6; "the catalogue the crater results are checked against" became "the crater catalogue" |
+| Future work | the material-label and THEMIS-inertia step left to Paper I (three steps became two); the squares reference points at S6 |
+| Conclusions | eight items in the report, now five: stack with Q6 and H3; the four-class map and baselines; seven classes; the lead maps; a new item on what one pixel's class means (second training, agreement) |
+
+Paper I: its *Lava flows* discussion pointed to "the calibrated products named under Future work", a section Paper I
+does not have; it now points to *Limits* (`sec:limits`, new label), which names them.
