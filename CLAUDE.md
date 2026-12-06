@@ -26,6 +26,11 @@ Two journal papers split from the final report of the coursework repository
 
 ## Working
 
+- **`papers/*/icarus/*.tex` are generated** by `tools/make_icarus.py` from the AASTeX papers (Elsevier's
+  `elsarticle`, for Icarus). Never edit them: edit the AASTeX source, then rerun the script and commit both; CI
+  (`make_icarus.py --check`) fails on a stale copy. `tools/build.py` builds them too (`tlmgr.bat install elsarticle
+  lineno`, 2026-12-05, on this laptop).
+
 - Both papers use AASTeX 7. Build and check with `python tools/build.py` before every commit that touches a paper;
   it runs CI's steps (`.github/workflows/papers.yml`) and fails on a LaTeX error, an undefined citation, or an
   undefined `\ref` (both papers are `strict_refs: true` since 2026-12-05). On this laptop AASTeX came from TinyTeX

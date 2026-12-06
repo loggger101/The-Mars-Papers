@@ -8,7 +8,7 @@ subscription route, which has no publication charge. Requirements below are from
 
 | Item | Icarus asks | State |
 |---|---|---|
-| Manuscript | editable source (`.tex`) and a PDF; LaTeX may be two-column; the Elsevier LaTeX template is encouraged, not required | AASTeX now; move to the Elsevier template (`elsarticle`) before submitting |
+| Manuscript | editable source (`.tex`) and a PDF; LaTeX may be two-column; the Elsevier LaTeX template is encouraged, not required | done: `papers/*/icarus/*.tex`, generated from the AASTeX papers by `tools/make_icarus.py` (two-column 5p, author-year, line numbers); built in CI |
 | Abstract | at most 250 words | done (#18): Paper I 242, Paper II 146, Paper III 244 |
 | Highlights | 3 to 5 bullets, each at most 85 characters with spaces, uploaded as a separate file with "highlights" in its name | drafted: `papers/*/icarus/highlights.txt`; numbers checked by `tools/check_numbers.py` |
 | Keywords | 3 to 5, in English, avoiding multi-word phrases with "and" or "of" | drafted: `papers/*/icarus/keywords.txt`; they replace the UAT keywords in the Elsevier template |
@@ -54,6 +54,7 @@ Investigation, Data curation, Visualization, Writing – original draft, Writing
 1. ORCID iD (the Icarus guide read here does not say it is required; most journals ask for one).
 2. Zenodo DOI for `data-2026-11-12`; cite it in each paper's data statement.
 3. Confirm the four declarations above and add them to each paper.
-4. Move each paper to the Elsevier template, with the Icarus keywords, and build it.
+4. Regenerate the Icarus manuscripts after the last edit (`python tools/make_icarus.py`) and upload
+   `papers/*/icarus/*.tex` with their PDFs and figures.
 5. Preprints (arXiv astro-ph.EP) if wanted; Elsevier's sharing policy allows them.
 6. Cover letter, then submit the three together.

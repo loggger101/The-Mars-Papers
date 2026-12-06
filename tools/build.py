@@ -8,7 +8,8 @@ A paper's folder may hold a supplement (*-supplement.tex) that reads the paper's
 through xr; the two are built together: pdflatex on each, bibtex on each, then pdflatex twice on each. Prints each
 document's page count, any undefined citation or reference, and overfull boxes over 10 pt. Exit 1 on a LaTeX error or
 undefined citation, and on an undefined reference for a paper whose matrix entry in papers.yml has strict_refs: true
-(or with --strict). Needs AASTeX 7 (tlmgr install aastex).
+(or with --strict). Needs AASTeX 7 (tlmgr install aastex). A paper's generated Icarus copy (icarus/, from
+tools/make_icarus.py) is built after it the same way; it needs elsarticle and lineno (tlmgr install elsarticle lineno).
 """
 import argparse
 import re
@@ -35,12 +36,20 @@ def latex(doc, d):
 
 
 def build(paper, strict):
+    """The AASTeX paper, then its generated Icarus copy (icarus/, tools/make_icarus.py) with the same checks."""
     d = ROOT / "papers" / paper
+    ok = build_dir(d, paper, strict, "")
+    if (d / "icarus" / f"{paper}.tex").exists():
+        ok = build_dir(d / "icarus", paper, strict, "icarus/") and ok
+    return ok
+
+
+def build_dir(d, paper, strict, prefix):
     docs = [paper] + sorted(p.stem for p in d.glob("*-supplement.tex"))
     for doc in docs:
         if latex(doc, d) != 0:
             log = (d / f"{doc}.log").read_text(errors="replace")
-            print(f"{doc}: LaTeX error on the first pass\n" + "".join(log.splitlines(True)[-30:]))
+            print(f"{prefix}{doc}: LaTeX error on the first pass\n" + "".join(log.splitlines(True)[-30:]))
             return False
     for doc in docs:
         if "\\bibliography{" in (d / f"{doc}.tex").read_text(encoding="utf-8") and run(["bibtex", doc], d) not in (0, 1):
@@ -49,7 +58,7 @@ def build(paper, strict):
     for _ in range(2):
         for doc in docs:
             if latex(doc, d) != 0:
-                print(f"{doc}: LaTeX error on a later pass")
+                print(f"{prefix}{doc}: LaTeX error on a later pass")
                 return False
     ok = True
     for doc in docs:
@@ -58,7 +67,7 @@ def build(paper, strict):
         cites = sorted(set(re.findall(r"Citation `([^']+)' .*undefined", text)))
         refs = sorted(set(re.findall(r"Reference `([^']+)' .*undefined", text)))
         boxes = [float(x) for x in re.findall(r"Overfull \\hbox \(([\d.]+)pt too wide", text)]
-        print(f"{doc}: {out.group(1) if out else '?'} pages; undefined citations {cites or 'none'}; "
+        print(f"{prefix}{doc}: {out.group(1) if out else '?'} pages; undefined citations {cites or 'none'}; "
               f"undefined references {refs or 'none'}; overfull boxes over 10 pt: {sum(b > 10 for b in boxes)}")
         ok = ok and not cites and not (strict and refs)
     return ok
