@@ -11,7 +11,7 @@ Two journal papers split from the final report of the coursework repository
   it is. Read it; change nothing.
 - **Never edit `source/`.** It is the report frozen at coursework commit `48cf014`; CI fails if a byte changes
   (`source/SHA256SUMS`). New or changed figures go in the paper's own `figures/` folder, which takes precedence.
-- **Never rerun `tools/split_report.py --force`, `tools/split_paper3.py`, `tools/make_supplement.py`, `tools/trim_p3.py` or a finished step of `tools/condense_p2.py`** once a paper has been edited by hand: it overwrites the papers with
+- **Never rerun `tools/split_report.py --force`, `tools/split_paper3.py`, `tools/make_supplement.py`, `tools/trim_p3.py`, `tools/cut_abstracts.py` or a finished step of `tools/condense_p2.py`** once a paper has been edited by hand: it overwrites the papers with
   the seed. `--check` is only expected to pass while the papers are untouched.
 
 ## Numbers
