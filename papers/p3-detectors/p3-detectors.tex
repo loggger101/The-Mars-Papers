@@ -95,7 +95,7 @@ unsupervised classes than any single input; and H4, that crater rims found from 
 projecting the elevation model changes slope to whether image gradients reveal unit boundaries beyond any one source;
 Section~\ref{sec:hypdisc} answers each; H1, with what the thermal infrared says of surface materials, is tested in a
 companion paper, \paperI. Each test below wrote its prediction and verdict rule into its script before it   %% sentence added 2026-12-05
-ran. %% KB §14.1, §47, §51.1, §69.132
+ran (Appendix~\ref{app:predictions}). %% KB §14.1, §47, §51.1, §69.132
 
 %% ====================================================================================================
 \section{Data} \label{sec:data}
@@ -678,6 +678,49 @@ readings of \paperII{}; the author directed the work and is responsible for its 
 
 \software{ArcGIS Pro \citep{ArcGISPro}, GDAL \citep{GDAL}, NumPy \citep{Harris2020}, Matplotlib \citep{Hunter2007},
 PyTorch \citep{Paszke2019}}
+
+\appendix
+
+\section{Predictions written before each test, and their outcomes} \label{app:predictions}
+
+Each test of the crater rims, the unit contacts and the channels had its predictions, and where a choice hung
+on it a rule, written into its script before it ran; nothing was adjusted afterwards, and each prediction is
+reported held or not held whichever way it fell. The three groups are copied unchanged from the project's
+list, which \paperII's supplement gives in full; Q6 is the unit-contact question of \paperII. %% KB §69.132;
+%% the groups are the report's appendix verbatim (source/mars_global_mosaic.tex), added 2026-12-05
+
+\emph{H4 and Q6} (six; four held).
+\begin{enumerate}
+\item[H4-1] The five spectral bands' gradient finds the rims of more than half the large named craters. \emph{Held}: 104
+of 109. The agent expected this one to fail.
+\item[H4-2] Each spectral input finds more than its chance, the binomial lower bound above 5\%. \emph{Held} for all.
+\item[H4-3] Slope finds more than the composite, and the composite fewer than fill depth's 68\%. \emph{Not held}: 104
+each, and more than fill depth.
+\item[Q6-1] The composite marks the geologic map's contacts better than any single band, resolved. \emph{Held}: $+0.007$.
+\item[Q6-2] Every input does better than at the contacts rotated in longitude. \emph{Held}.
+\item[Q6-3] Slope does better than every spectral input. \emph{Not held}: $-0.004$ against the composite, unresolved.
+\end{enumerate}
+
+\emph{H2 at its second stage, on the geologic map's rilles and channels} (four; two held), \emph{and across its
+settings} (four; three held).
+\begin{enumerate}
+\item[P1] In the five shared blocks the rilles are steeper, resolved. \emph{Not held}: $+3.25$, unresolved.
+\item[P2] Thermal does not separate them, $|d|<0.5$. \emph{Held}, narrowly: $-0.49$.
+\item[P3] So H2 is not supported. \emph{Held}.
+\item[P4] Over every mapped piece the rilles are steeper, resolved. \emph{Not held}: $+0.50$, unresolved.
+\item[S1] Not supported in all nine settings of floor window and piece length. \emph{Held}.
+\item[S2] The rilles steeper in at least seven of nine. \emph{Held}: all nine.
+\item[S3] $|d|<0.5$ in at least five of nine. \emph{Held}: six.
+\item[S4] The smallest resolvable shift exceeds the observed difference. \emph{Not held}: the two are equal, $+3.25$.
+\end{enumerate}
+
+\emph{H4 below 100~km} (four; four held).
+\begin{enumerate}
+\item[K1] The composite finds more than half of the 50--100~km craters. \emph{Held}: 79.4\%.
+\item[K2] Its share falls with size. \emph{Held}: 62.3, 77.3 and 79.4\%.
+\item[K3] Fresh rims are found more often than degraded ones in every bin. \emph{Held}.
+\item[K4] Night infrared finds fewer than the composite in every bin. \emph{Held}: 26.4 to 34.6\%.
+\end{enumerate}
 
 \bibliography{../../bib/references}{}   % the shared, editable copy of source/references.bib
 \bibliographystyle{aasjournalv7}

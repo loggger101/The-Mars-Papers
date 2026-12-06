@@ -93,3 +93,11 @@ Co-registration, Results and Discussion headings, *The hypotheses and questions*
 availability, to be trimmed. Every reference to a label that now lives in another paper names that paper
 (`\paperI`/`\paperII`/`\paperIII`), and the old label is kept in a comment; comments themselves were not rewritten.
 Paper II: 36 pages, 30 figures. Paper III: 16 pages, 14 figures.
+
+## Paper II's supplement (2026-12-05)
+
+The author decided to move Paper II's three appendices to a supplement. `tools/make_supplement.py` moved them,
+unchanged, into `papers/p2-landforms/p2-supplement.tex` as sections S1-S3 (tables S1-S3). The paper and the
+supplement read each other's labels through `xr`, so "Appendix~\ref{...}" became "Supplement~\ref{...}" in the paper
+and nothing else in either text changed. Paper II: 36 -> 30 pages. Papers I and III each carry their own predictions
+appendix, copied verbatim from the report's groups that belong to them; the supplement keeps the whole list.
