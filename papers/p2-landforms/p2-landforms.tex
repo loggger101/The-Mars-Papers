@@ -61,24 +61,20 @@ and every script are released openly.
 %% ====================================================================================================
 \section{Introduction} \label{sec:intro}
 
-Athabasca Valles, a young channel system south of Elysium, was read for decades as an outflow channel carved by
-water released from the Cerberus Fossae \citep{Burr2002, Plescia2003}. High-resolution imaging later showed the
-channel floor draped by a single turbulent flood of lava \citep{Jaeger2007, Jaeger2010}, and the USGS geologic map
-places it in the Late Amazonian volcanic unit \lAv\ \citep{Tanaka2014}. The case makes the question of this project
-concrete: can a co-registered visible and thermal-infrared mosaic separate lava, water and impact landforms, and how
-much of the answer comes from the thermal infrared? %% KB §14.4, §41
+%% 2026-12-06: the report's Athabasca Valles paragraph and its thermal-inertia framing are Paper I's question and stay
+%% only there; this paragraph is rebuilt from the report's second paragraph, its sentences reused (KB §14.4, §41)
+Each of three global data sets carries part of what tells one landform on Mars from another. Topography carries the
+morphology of craters, channels and flow fronts; visible albedo separates bright dust from dark basalt
+\citep{Ruff2002}; and the diurnal temperature contrast seen in thermal infrared follows thermal inertia, a property of
+particle size and induration \citep{Mellon2000, Fergason2006, Putzig2007}. The global mosaics that hold each of
+these quantities have been available for years \citep{Archinal2003, Edwards2011, Fergason2018}, but they come on
+three different coordinate frames, and a usable stack of them is not a given. Whether one stack of them can separate
+lava, water and impact landforms was the question of the project behind this paper.
 
-Thermal infrared is the natural candidate. Rock and coarse debris hold heat through the night while dust cools
-quickly, so the diurnal temperature contrast follows thermal inertia, a property of particle size and induration
-\citep{Mellon2000, Fergason2006, Putzig2007}. Visible albedo also separates bright dust from dark basalt
-\citep{Ruff2002}, and topography carries the morphology of craters, channels and flow fronts. The global mosaics that
-hold each of these quantities have been available for years \citep{Archinal2003, Edwards2011, Fergason2018}, but
-they come on three different coordinate frames, and a usable stack of them is not a given.
-
-Automated mapping of Mars has mostly taken one landform at a time. Crater detection has moved from handcrafted
-image features to convolutional neural networks \citep{DeLatte2019}, which find craters in lunar elevation models
-\citep{Silburt2019} and in Mars data \citep{Lee2019}; valley networks were mapped across the planet by an algorithm
-that recognises valleys in topography, its output then edited by eye \citep{Luo2009}. Landform classes have been
+Automated mapping of Mars has mostly taken one landform at a time, craters and valley networks above all, each with
+methods of its own \citep{DeLatte2019, Luo2009}; \paperIII\ sets the project's crater and channel detectors against
+them. %% 2026-12-06: the crater-detection (DeLatte, Silburt, Lee) and valley-network (Luo) sentences are Paper III's introduction; one clause and a pointer stay
+Landform classes have been
 mapped without labels, from topographic attributes \citep{Bue2006}, and with a convolutional network trained on
 fifteen landforms in Context Camera images \citep{Wilhelm2020}. Here the visible, thermal-infrared and elevation
 mosaics are stacked first, and landform classes are mapped from the one stack. %% KB §69.40; "the three families" before step 6 of issue #2
@@ -135,17 +131,15 @@ HRSC/MOLA blend DEM v2 & $0.0033741^{\circ}$ & $106{,}694\times53{,}347$ & geogr
 
 \subsection{Reference data}
 
-Seven independent references score the products \citep{Congalton1991}. The USGS Geologic Map of Mars, SIM~3292
-\citep{Tanaka2014}, supplies 1,311 unit polygons and is the lava-flow reference. The Robbins and Hynek database
-\citep{Robbins2012}, 2020 release, holds 385,049 craters $\ge1$~km. TES thermal inertia \citep{Christensen2001, Putzig2007}, dayside and
+Independent references score the products \citep{Congalton1991}. The USGS Geologic Map of Mars, SIM~3292
+\citep{Tanaka2014}, supplies 1,311 unit polygons. The Robbins and Hynek database
+\citep{Robbins2012}, 2020 release, holds 385,049 craters $\ge1$~km. The IAU gazetteer \citep{Gazetteer} names
+141 craters larger than 100~km. TES thermal inertia \citep{Christensen2001, Putzig2007}, dayside and
 nightside at 20 pixels per degree, is the only calibrated thermal product. TES Lambert albedo
-\citep{Christensen2001}, from the USGS Astrogeology mosaic at 8 pixels per degree (7,410~m, values 0.06 to 0.32,
-fetched for the material-label tests), is crossed with it to give thermophysical units. Two more enter only those
-tests: the TES dust cover index \citep{Ruff2002}, as the colour map at 16 pixels per degree that Arizona State
-University serves (mars.asu.edu), and the 100~m quantitative THEMIS thermal inertia mosaic \citep{Fergason2006} of the
-USGS Astrogeology Science Center, read over the two type areas only. The IAU gazetteer \citep{Gazetteer} names
-141 craters larger than 100~km. The Athabasca Valles floor falls in unit \lAv\ of the geologic map, as
-published. %% KB §41, §6, §69.134; the IAU-Robbins match (H4) went to Paper III under issue #9, 2026-12-05
+\citep{Christensen2001}, from the USGS Astrogeology mosaic at 8 pixels per degree (7,410~m, values 0.06 to 0.32),
+is crossed with it to give thermophysical units. %% KB §41, §6, §69.134; the IAU-Robbins match (H4) went to Paper III under issue #9, 2026-12-05
+%% 2026-12-06: the dust cover index and the 100~m THEMIS inertia mosaic, used only in Paper I's material-label tests,
+%% the lava-flow reference and the Athabasca floor's unit left to Paper I; "Seven independent references" became "Independent references"
 
 \subsection{The analysis extent and the type areas}
 
@@ -154,24 +148,18 @@ No global THEMIS night mosaic exists: coverage stops at $\pm60^{\circ}$. The ana
 Mars lies within \pmsixty. Relief inside the band equals global relief (29,754~m, Hellas Planitia to Olympus Mons); the
 polar layered deposits and ice caps, none of them a target landform, are lost. Two type areas prove methods before
 they run at \pmsixty: Ius Chasma ($271$--$286^{\circ}$E, $6$--$13^{\circ}$S), a canyon with the Louros Valles
-tributaries, and Athabasca Valles ($150$--$162^{\circ}$E, $4$--$14^{\circ}$N), the flood lava (Figures~\ref{fig:locator}
-and \ref{fig:athabasca}). %% KB §14.3, §15.4, §16, §42.1
+tributaries, and Athabasca Valles ($150$--$162^{\circ}$E, $4$--$14^{\circ}$N), the flood lava
+(Figure~\ref{fig:locator}; \paperI\ shows the Athabasca window band by band). %% KB §14.3, §15.4, §16, §42.1
+%% 2026-12-06: the Athabasca type-area figure (15_athabasca_type_area.png) is Paper I's alone, where H1 is tested
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/10_global60_locator.png}
 \caption{The analysis extent (\pmsixty) over Viking MDIM~2.1 colour, the two type areas, and the volcanic units of the
-USGS geologic map SIM~3292 \citep{Tanaka2014} in orange, the lava-flow reference of this study. Geographic
+USGS geologic map SIM~3292 \citep{Tanaka2014} in orange. Geographic
 coordinates, centred on $0^{\circ}$E. \label{fig:locator}}
 \end{figure*}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.80\textwidth]{figures/15_athabasca_type_area.png}
-\caption{The Athabasca Valles type area on the 100~m stack: (A) Viking colour, (B) THEMIS night infrared, (C) THEMIS
-day infrared, (D) the HRSC/MOLA elevation model ($-4{,}495$ to $1{,}945$~m) over hillshade. The orange outline is unit
-\lAv, Late Amazonian volcanic, of SIM~3292. \label{fig:athabasca}}
-\end{figure*}
+%% 2026-12-06: "the lava-flow reference of this study" cut from the caption; the lava-flow tests are Paper I's
 
 \begin{figure*}[t]
 \centering
@@ -186,7 +174,7 @@ round 2 and the reference data, Section~\ref{sec:v3}) and scored on whole $15^{\
 Scores are area-weighted accuracy and \kap\ on the held-out polygons: for seven classes the lead maps on the 237
 second-round polygons, for four classes on 183, so the two lines in a box are not directly comparable. Run again
 without the two THEMIS bands, the four-class SVM changes class over 14.9\% of \pmsixty, against 1.4 points of
-held-out accuracy (Section~\ref{sec:results}). \label{fig:pipeline}}
+held-out accuracy (\paperI). \label{fig:pipeline}}   %% was Section~\ref{sec:results}; test T1 is Paper I's since step 2 of issue #2 (2026-12-06)
 \end{figure*}
 %% KB §69.38 (the diagram, docs/pipeline.svg, rendered by build\make_fig_pipeline.py); scores §69.24, §69.25, §57, §66.8; boxes updated §69.155 (§69.148, §69.152)
 
@@ -219,6 +207,17 @@ warning of the degree-grid products. %% KB §28.1, §28.2, §20
 The DEM's last column proved defective (nodata in 24,335 rows and wrong values elsewhere; the file also ends 0.46
 pixel short of $+180^{\circ}$), which painted a 2~km stripe of spurious classes along $180^{\circ}$. It was replaced
 by the mean of its two neighbours and the affected products were recomputed over that column only. %% KB §54
+
+\subsection{The classification stack} \label{sec:stack}
+%% 2026-12-06: moved from Paper I, unchanged; the landform classifiers here are what the stack was built for,
+%% and Paper I now points here for it
+
+The seven-band stack for classification is on G200 with 97.33\% of pixels valid in every band: Viking R, G and B
+(bilinear from 231.5~m), THEMIS night and day infrared ($2\times2$ averages on their own grid), slope in degrees, and
+local relief in a $9\times9$ window (1.8~km). Every band is stretched from its 1st and 99th percentiles over \pmsixty\
+to 1--255. Elevation itself is excluded: a raw elevation band beside 8-bit bands dominates any distance-based classifier,
+and an earlier map built with one was 62\% reproducible from elevation alone. The Viking bands still carry its
+shading (Section~\ref{sec:data}). %% KB §31.2, §30.3, §14.2, §69.50 (W5)
 
 \subsection{Supervised classification and its score}
 
@@ -328,9 +327,9 @@ the Deep Learning Libraries of ArcGIS Pro, built on PyTorch \citep{Paszke2019}. 
 
 \subsection{Uncertainty}
 
-Intervals are 95\% paired bootstrap intervals \citep{Efron1993} over whole held-out polygons (1,000 resamples), over
-contacts for the flow-margin test and over 50~km cells for the channel test, so that spatially correlated pixels are
-never treated as independent. Polygons in one held-out block share its geology and its errors, so the map scores are
+Intervals are 95\% paired bootstrap intervals \citep{Efron1993} over whole held-out polygons (1,000 resamples),
+so that spatially correlated pixels are
+never treated as independent. %% 2026-12-06: the flow-margin (Paper I) and channel (Paper III) intervals left to those papers Polygons in one held-out block share its geology and its errors, so the map scores are
 also given with block intervals \citep{Kunsch1989}, which resample the 14 held-out blocks (10,000 resamples, every map on the same
 draw). %% KB §69.44
 
@@ -717,7 +716,7 @@ Five of the six questions of the plan are answered in the lower half of Table~\r
 on the way: slope from an elevation model in geographic degrees came out in percent rise with a z-factor of one, so the
 model is projected first (Section~\ref{sec:methods}); Composite Bands completes in seconds on a bounded, harmonised extent;
 the 8-bit depth matters less than the mosaics' stretch region by region; and night infrared is the band least like any
-other ($|r|\le0.12$ in the type area). Q5, on tributary orders, is answered in \paperIII. Q6, whether
+other ($|r|\le0.12$ in the type area; \paperI\ gives the correlations and the stretch). %% pointer added 2026-12-06 Q5, on tributary orders, is answered in \paperIII. Q6, whether
 image gradients reveal unit boundaries beyond any one source, was examined last, on the 44 units of the geologic map
 at 1.6~km: within 5~km of a contact every band's gradient is a little higher than 16 to 40~km away, and the gradient of
 the five spectral bands together a little more than any one band's (area under the curve 0.545 against 0.531 to 0.538,
@@ -887,8 +886,8 @@ build script and the project record are published at \citet{Edwards2026data}: th
 layers in the repository, the rasters and models as the files of its release \texttt{data-2026-12-06}; the code under
 the MIT licence and everything else under CC~BY~4.0. A script there regenerates every product and figure, and the
 repository lists the software and versions that each machine ran. The source mosaics, the elevation model, the
-geologic map, the thermal-inertia, albedo and dust-cover maps, the THEMIS inertia mosaic and the crater database are public from the sources cited in
-Section~\ref{sec:data}. %% KB §69.105 (D23); release data-2026-12-06 (gh release view data-2026-12-06), which holds every file of data-2026-11-12, 2026-12-06
+geologic map, the thermal-inertia and albedo maps, the crater database, the IAU names and the valley map are public
+from the sources cited in Sections~\ref{sec:data} and~\ref{sec:methods}. %% 2026-12-06: the dust-cover map and THEMIS inertia mosaic are Paper I's; the IAU names and valley map, which Paper II uses, added %% KB §69.105 (D23); release data-2026-12-06 (gh release view data-2026-12-06), which holds every file of data-2026-11-12, 2026-12-06
 
 \begin{acknowledgments}
 This work was carried out for OCN~4704 Remote Sensing at the Florida Institute of Technology. The THEMIS mosaics are

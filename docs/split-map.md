@@ -199,3 +199,35 @@ passages were extracted from the file, not retyped; new or rewritten text carrie
 
 Co-registration was left whole, as in Paper I. Paper II dropped its IAU-Robbins matching sentence, now Paper III's.
 Paper III: 18 -> 16 pages.
+
+## The stack goes to Paper II; each paper keeps only its own (2026-12-06)
+
+The author decided that Paper II, whose first goal is the co-registered stack, holds the description of the stack in
+full, and that Papers I and III keep only what their own tests rest on and cite Paper II for the rest, so that the
+three companions do not repeat the same 1.5 pages to the journal. A read of all three papers for anything in the wrong
+paper found the rest of the changes below. Kept passages were not retyped; the two moved paragraphs were copied by
+script, byte for byte. Each change carries a dated `2026-12-06` comment.
+
+| Paper | Change |
+|---|---|
+| II | *The classification stack* (`sec:stack`) moved in whole from Paper I: Paper II classifies on it and never described it |
+| II | Introduction opens on the three data sets, not on Paper I's Athabasca Valles question; the crater and valley literature cut to a clause and a pointer to Paper III |
+| II | Reference data: the dust cover index and the 100 m THEMIS inertia mosaic (Paper I's material-label tests only), "the lava-flow reference" and the Athabasca floor's unit left to Paper I; the IAU gazetteer kept |
+| II | the Athabasca type-area figure left to Paper I; the locator caption no longer says "the lava-flow reference of this study" |
+| II | Uncertainty: the flow-margin (Paper I) and channel (Paper III) intervals cut; the pipeline caption points to Paper I for T1; Q4 points to Paper I for the band correlations; the data statement names the IAU names and the valley map, not the dust cover and THEMIS inertia maps |
+| I | Data and Methods condensed: no table of the source mosaics, no locator figure, the extent in two sentences, co-registration in one paragraph (the THEMIS pair never resampled, the DEM exact at 200 m), the classification stack in two sentences, all pointing to Paper II; the THEMIS display-product paragraph kept whole, since the paper rests on it |
+| I | the Athabasca discussion names Paper III for the closed-depression detector's reversed crater order and the channel candidates' gradients and thermal response |
+| I | Limits gains the report's block-independence paragraph (KB §69.141), which Paper II cites Paper I for and which only Paper I's appendix (group B) had reported |
+| I | appendix: T13, about Paper II's maps on the thermophysical units, cut (material-label group 22 -> 18 predictions, 18 -> 15 held); acknowledgment names Paper I's own automated reading (the traced margins) |
+| I, III | the grid conclusion item, Paper II's, cut |
+| III | Introduction opens on what an elevation model finds (fill, routing), not on Paper I's question |
+| III | Data and Methods condensed like Paper I's: no table, locator, Athabasca or processing-chain figure (the review figure shows both windows); co-registration keeps the DEM warp, Horn's method and the last-column repair, which the detectors rest on |
+| III | appendix: Q6-1 to Q6-3 cut (Q6 is Paper II's; group 6 -> 3 predictions, 4 -> 2 held); Limits no longer counts the 86 traced margins among the detector products; review caption names Paper I for the margins; PyTorch and TES left out of software and facilities |
+
+Shared 12-word runs between the papers' prose (comments removed), before -> after: I-II 1,765 -> 840 words of
+Paper I, I-III 1,684 -> 676, II-III 1,998 -> 899 words of Paper II. What is left is mostly the author block, keywords,
+acknowledgments, data statements, the type-area sentence, the shared references, Paper I's THEMIS paragraph and the
+DEM sentences Paper III's detectors rest on.
+
+Paper I: 16 -> 15 pages, 13 -> 12 figures. Paper II: 20 -> 19 pages, 14 -> 13 figure panels. Paper III: 16 -> 13
+pages, 15 -> 12 figures. Supplement unchanged.
