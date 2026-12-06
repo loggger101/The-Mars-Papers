@@ -8,6 +8,7 @@ papers/**/*.fls
 papers/**/*.fdb_latexmk
 papers/**/*.synctex.gz
 papers/**/*.pdf
+papers/**/*.spl
 __pycache__/
 *.pyc
 # OneDrive conflict copies

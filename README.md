@@ -41,7 +41,8 @@ progress is tracked in the
 | `tools/trim_p3.py` | The trim of paper 3 to the crater and channel paper (issue #9; run once, 2026-12-05). |
 | `docs/split-map.md` | Which report section went where, and the cross-references each paper has lost. |
 | `docs/icarus-submission.md` | What Icarus asks for at submission, where each item stands, and draft declarations for the author. |
-| `papers/*/icarus/` | Each paper's Icarus highlights and keywords; `tools/check_numbers.py` checks their numbers too. |
+| `papers/*/icarus/` | Each paper's Icarus manuscript, generated (never edited) by `tools/make_icarus.py`, with its highlights and keywords; `tools/check_numbers.py` checks the highlights' numbers. |
+| `tools/make_icarus.py` | Generates the Icarus (`elsarticle`) manuscripts from the AASTeX papers; `--check` (in CI) fails on a stale copy. |
 
 ## Where the numbers come from
 
