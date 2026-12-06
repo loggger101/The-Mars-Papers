@@ -64,19 +64,16 @@ candidates with measured precision and recall.
 %% ====================================================================================================
 \section{Introduction} \label{sec:intro}
 
-Athabasca Valles, a young channel system south of Elysium, was read for decades as an outflow channel carved by
-water released from the Cerberus Fossae \citep{Burr2002, Plescia2003}. High-resolution imaging later showed the
-channel floor draped by a single turbulent flood of lava \citep{Jaeger2007, Jaeger2010}, and the USGS geologic map
-places it in the Late Amazonian volcanic unit \lAv\ \citep{Tanaka2014}. The case makes the question of this project
-concrete: can a co-registered visible and thermal-infrared mosaic separate lava, water and impact landforms, and how
-much of the answer comes from the thermal infrared? %% KB §14.4, §41
-
-Thermal infrared is the natural candidate. Rock and coarse debris hold heat through the night while dust cools
-quickly, so the diurnal temperature contrast follows thermal inertia, a property of particle size and induration
-\citep{Mellon2000, Fergason2006, Putzig2007}. Visible albedo also separates bright dust from dark basalt
-\citep{Ruff2002}, and topography carries the morphology of craters, channels and flow fronts. The global mosaics that
-hold each of these quantities have been available for years \citep{Archinal2003, Edwards2011, Fergason2018}, but
-they come on three different coordinate frames, and a usable stack of them is not a given.
+%% 2026-12-06: the report's Athabasca Valles paragraph and its thermal-inertia framing are Paper I's question and stay
+%% only there; this paragraph is new, from this paper's Methods (the fill and routing sentences) and the report's
+%% second paragraph (KB §14.4, §41, §26.2, §25.1)
+Craters and channels are the landforms an elevation model should find most directly. A fresh crater is a closed
+depression, which the \texttt{Fill} operation of hydrological software floods \citep{Jenson1988}, and a channel is
+where flow routed downhill on the filled surface gathers \citep{OCallaghan1984}. Visible albedo separates bright dust
+from dark basalt \citep{Ruff2002}, and the diurnal temperature contrast seen in thermal infrared follows thermal
+inertia \citep{Mellon2000, Putzig2007}, so both may add what the elevation model misses. The global mosaics that hold
+each of these quantities have been available for years \citep{Archinal2003, Edwards2011, Fergason2018}, but they come
+on three different coordinate frames; \paperII\ describes the one stack they were brought onto.
 
 Automated mapping of Mars has mostly taken one landform at a time. Crater detection has moved from handcrafted
 image features to convolutional neural networks \citep{DeLatte2019}, which find craters in lunar elevation models
@@ -103,34 +100,14 @@ into its script before it ran (Appendix~\ref{app:predictions}). %% KB §14.1, §
 
 \subsection{The source mosaics}
 
-Four global or near-global products were used (Table~\ref{tab:data}). The THEMIS mosaics \citep{Christensen2004,
-Edwards2011} are single-band 8-bit display products: the night mosaic's label gives a base of 0 and a multiplier of 1,
-with no scaling to radiance or temperature, and the two mosaics were stretched independently (2nd and 98th percentiles
-of 35 and 205~DN by day, 58 and 203~DN by night over Ius Chasma). Calibrated thermal inertia cannot be derived from
-them. Viking MDIM~2.1 has every one of its 4.25 billion pixels valid, but it is not calibrated albedo either: its
-images were high-pass filtered at about 50~km to remove regional albedo and normalised so that equal slopes show equal
-contrast, and the colour product is an older colourised mosaic blended over it \citep{Archinal2003, USGS2009Viking}. The Viking bands therefore carry
-topographic shading and local albedo under an uncalibrated colour, called Viking colour here. The HRSC/MOLA blend
-\citep{Smith2001, Jaumann2007, Fergason2018} is signed 16-bit metres on a geographic grid. %% KB §3, §24.1, §69.50 (W5)
-
-\begin{table*}[t]
-\centering
-\caption{The source mosaics, as held \label{tab:data}}
-\small
-\setlength{\tabcolsep}{4.5pt}
-\begin{tabular}{lcccl}
-\hline\hline
-Product & Cell & Size (px) & Frame & Holds \\
-\hline
-Viking MDIM 2.1 colour & 231.5 m & $92{,}160\times46{,}080\times3$ & cylindrical, CM $0^{\circ}$ & visible colour, RGB \\
-THEMIS Day IR v12 & 100 m & $213{,}390\times106{,}696$ & cylindrical, CM $180^{\circ}$ & day brightness, 8-bit \\
-THEMIS Night IR v14 & 100 m & $213{,}388\times71{,}130$ & cylindrical, CM $180^{\circ}$, \pmsixty & night brightness, 8-bit \\
-HRSC/MOLA blend DEM v2 & $0.0033741^{\circ}$ & $106{,}694\times53{,}347$ & geographic, degrees & elevation, $-8.5$ to $+21.2$ km \\
-\hline
-\end{tabular}
-\par\vspace{3pt}\noindent\parbox{\textwidth}{\footnotesize Note: THEMIS 6.8--14.9~$\mu$m. All four are uncompressed and stored one scanline per block; together about 62~GB. The DEM cell is 199.99999~m on the 3,396,190~m sphere.}
-\end{table*}
-%% KB §3, §15, §28.2, §45
+Four global or near-global products were used; \paperII\ lists their cells, sizes and frames. The detectors run on the
+HRSC/MOLA blend \citep{Smith2001, Jaumann2007, Fergason2018}, signed 16-bit metres on a geographic grid. The other
+three are images: Viking MDIM~2.1 colour \citep{Archinal2003, USGS2009Viking}, high-pass filtered at about 50~km and
+normalised so that equal slopes show equal contrast, so that it carries topographic shading and local albedo under an
+uncalibrated colour; and the THEMIS day and night infrared mosaics \citep{Christensen2004, Edwards2011}, 8-bit display
+products stretched region by region, from which calibrated thermal inertia cannot be derived (\paperI).
+%% KB §3, §24.1, §69.50 (W5); condensed 2026-12-06 from the report's subsection, which Paper II keeps whole with the
+%% table of the source mosaics (KB §3, §15, §28.2, §45); the sentences are the report's, reordered to lead with the DEM
 
 \subsection{Reference data}
 
@@ -146,69 +123,31 @@ references (Section~\ref{sec:channels}). %% KB §41, §6, §69.134, §54.4; trim
 \subsection{The analysis extent and the type areas}
 
 No global THEMIS night mosaic exists: coverage stops at $\pm60^{\circ}$. The analysis stack was therefore bounded at
-\pmsixty, which removes a third of the rows of a simple cylindrical grid but only 13.4\% of the surface: 86.6\% of
-Mars lies within \pmsixty. Relief inside the band equals global relief (29,754~m, Hellas Planitia to Olympus Mons); the
-polar layered deposits and ice caps, none of them a target landform, are lost. Two type areas prove methods before
+\pmsixty; 86.6\% of Mars lies within it (\paperII\ maps the extent). Two type areas prove methods before
 they run at \pmsixty: Ius Chasma ($271$--$286^{\circ}$E, $6$--$13^{\circ}$S), a canyon with the Louros Valles
-tributaries, and Athabasca Valles ($150$--$162^{\circ}$E, $4$--$14^{\circ}$N), the flood lava (Figures~\ref{fig:locator}
-and \ref{fig:athabasca}). %% KB §14.3, §15.4, §16, §42.1
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/10_global60_locator.png}
-\caption{The analysis extent (\pmsixty) over Viking MDIM~2.1 colour, the two type areas, and the volcanic units of the
-USGS geologic map SIM~3292 \citep{Tanaka2014} in orange. Geographic
-coordinates, centred on $0^{\circ}$E. \label{fig:locator}}
-\end{figure*}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.80\textwidth]{figures/15_athabasca_type_area.png}
-\caption{The Athabasca Valles type area on the 100~m stack: (A) Viking colour, (B) THEMIS night infrared, (C) THEMIS
-day infrared, (D) the HRSC/MOLA elevation model ($-4{,}495$ to $1{,}945$~m) over hillshade. The orange outline is unit
-\lAv, Late Amazonian volcanic, of SIM~3292. \label{fig:athabasca}}
-\end{figure*}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/pipeline.pdf}
-\caption{The processing chain, of which this paper reports the detector branch. Four mosaics in three frames go onto
-one \pmsixty\ grid; terrain, the seven-band stack and the diurnal-contrast index are built on it, and closed
-depressions and channels are taken from the elevation model as candidates for review by hand, of which 3,791 of
-9,287 were reviewed; the accepted ones fill the digitising classes (202 channels, 381 crater rims). The landform
-classifiers and their scores are the subject of \paperII. \label{fig:pipeline}}
-\end{figure*}
-%% KB §69.38 (the diagram, docs/pipeline.svg, rendered by build\make_fig_pipeline.py); scores §69.24, §69.25, §57, §66.8; boxes updated §69.155 (§69.148, §69.152)
+tributaries, and Athabasca Valles ($150$--$162^{\circ}$E, $4$--$14^{\circ}$N), the flood lava (Figure~\ref{fig:review}).
+%% KB §14.3, §15.4, §16, §42.1; condensed 2026-12-06: the extent's rows, relief and polar losses, the locator figure and the
+%% processing-chain figure are Paper II's, the Athabasca type-area figure Paper I's; Figure fig:review shows both windows
 
 %% ====================================================================================================
 \section{Methods} \label{sec:methods}
 
-All processing ran headless through \texttt{arcpy} in ArcGIS Pro~3.7 \citep{ArcGISPro}, with GDAL \citep{GDAL} and
-NumPy \citep{Harris2020} for raster arithmetic, on a workstation with an Intel i7-8700K, 64~GB of memory and an NVIDIA
-RTX~2080~Ti; figures were drawn with Matplotlib \citep{Hunter2007} or exported from the project's map layouts. Every
-product and figure has a script that regenerates it \citep{Edwards2026data}. Figure~\ref{fig:pipeline} outlines the
-chain from the source mosaics to the maps. %% KB §2.1, §2.4, §12.1, §69.38
+Every product and figure has a script that regenerates it \citep{Edwards2026data}; \paperII\ describes the processing
+environment and outlines the whole chain from the source mosaics to the maps, of which this paper reports the
+detector branch. %% KB §2.1, §2.4, §12.1, §69.38; condensed 2026-12-06 (the software stays cited below, under \software)
 
 \subsection{Co-registration on one grid}
 
-The four sources span three frames: THEMIS on a central meridian of $180^{\circ}$ (longitudes $0$--$360^{\circ}$E),
-Viking on $0^{\circ}$ ($-180$ to $180^{\circ}$E), and the DEM in geographic degrees. A THEMIS window read at face value
-lands half a planet away, and elevation derivatives computed on the degree grid carry an undefined vertical factor. A
-global Composite Bands run on the unharmonised sources was cancelled four times by 13 September (and a fifth time on 24
-September); projected first and bounded to the type area, the same composite took 8.8~s. %% KB §4, §8, §18
-
-The common grid is read from the night mosaic itself: equidistant cylindrical, central meridian $180^{\circ}$, sphere
-radius 3,396,190~m \citep{Archinal2018}, at 100~m (G100, $213{,}388\times71{,}130$, 15.18 billion pixels) and as its
-exact $2\times2$ aggregation at 200~m (G200, $106{,}694\times35{,}565$). The day mosaic sits on the night grid at an
-offset of exactly $+1$ and $+17{,}783$ pixels, so neither THEMIS mosaic is ever resampled. The DEM cell is
+\paperII\ gives the co-registration in full; what the detectors rest on is this. The common grid is read from the
+night mosaic itself: equidistant cylindrical, central meridian $180^{\circ}$, sphere radius 3,396,190~m
+\citep{Archinal2018}, at 100~m (G100) and as its exact $2\times2$ aggregation at 200~m (G200). The DEM cell is
 199.99999~m on this sphere, so a nearest-neighbour warp to G200 reproduces 262,144 of 262,144 sampled source pixels
 exactly, where a cubic warp alters 36\% of them by up to 28~m; terrain is therefore computed on G200 and imagery on
-G100. Slope, aspect and hillshade are computed by Horn's method \citep{Horn1981} in metres on the projected grid, which removes the vertical-factor
-warning of the degree-grid products. %% KB §28.1, §28.2, §20
-
-The DEM's last column proved defective (nodata in 24,335 rows and wrong values elsewhere; the file also ends 0.46
-pixel short of $+180^{\circ}$), which painted a 2~km stripe of spurious classes along $180^{\circ}$. It was replaced
-by the mean of its two neighbours and the affected products were recomputed over that column only. %% KB §54
+G100. Slope, aspect and hillshade are computed by Horn's method \citep{Horn1981} in metres on the projected grid, which
+removes the vertical factor that derivatives on the degree grid carry. The DEM's last column proved defective (nodata
+in 24,335 rows and wrong values elsewhere); it was replaced by the mean of its two neighbours and the affected
+products were recomputed over that column only. %% KB §28.1, §28.2, §20, §54; condensed 2026-12-06 from the report's
+%% subsection, which Paper II keeps whole: the frames, the cancelled composites, the grid sizes and the THEMIS offset are there
 
 \subsection{Closed depressions and channels}
 
@@ -253,7 +192,7 @@ channels at Athabasca Valles and the origin of each accepted channel. %% KB §69
 \includegraphics[width=\textwidth]{figures/14_validation.png}
 \caption{The type-area candidates as reviewed, over the 100~m hillshade: accepted, rejected, unsure or not reviewed,
 with the crater database's craters of at least 1~km \citep{Robbins2012} as dots and, at Athabasca Valles, the lava
-margins traced on Context Camera images. At Ius Chasma 94 channels were accepted and 80 rejected of 2,610, and 168
+margins traced on Context Camera images (\paperI). At Ius Chasma 94 channels were accepted and 80 rejected of 2,610, and 168
 depressions accepted and 1,476 rejected of 1,685; at Athabasca Valles 108 and 290 of 3,283 channels, 200 of them
 decided by the automated reading, which accepted 3, and 213 and 1,475 of 1,709 depressions. No feature the
 detectors missed was drawn in, so the review measures precision and not recall. \label{fig:review}}
@@ -513,11 +452,10 @@ response and both tell the two windows' candidates apart (cross-validated AUC; 0
 Table~\ref{tab:hyp} collects the verdicts of the tests reported here. H4, that image gradients recover most of the
 large named craters, is supported as stated (Section~\ref{sec:craters}), largely through the topography the bands
 carry. H2 was tested on stand-ins (windows), and then on the geologic map's own rilles and channels in the five blocks
-that hold both, and is not supported at either (Section~\ref{sec:channels}); a second stand-in, the third of its three
-stages, agrees. That stand-in, origin taken from the valley map and the geologic map over the whole network, gives the
-same answer: the 155,236 order-$\ge2$ segments on volcanic units are shallower than the 10,799 on mapped valleys
+that hold both, and is not supported at either (Section~\ref{sec:channels}). A second stand-in, the third of its
+three stages, agrees: with origin taken from the valley map and the geologic map over the whole network, the 155,236 order-$\ge2$ segments on volcanic units are shallower than the 10,799 on mapped valleys
 (median 2.4 against 13.9~m~km$^{-1}$), and the two differ little on the thermal index (Cohen's $d=-0.21$;
-\citealt{Cohen1988}). Of the project's other hypotheses H1 is tested in \paperI\ and H3 in \paperII. %% KB §47.3, §47.5, §69.50 (A7)
+\citealt{Cohen1988}). Of the project's other hypotheses H1 is tested in \paperI\ and H3 in \paperII. %% KB §47.3, §47.5, §69.50 (A7); 2026-12-06: two sentences on the third stage joined, as they said one thing
 
 Of the six questions of the plan one belongs here: Q5, whether the elevation model resolves tributary orders, has no
 answer it supports, since the highest order follows the catchment threshold (T7, Section~\ref{sec:channels}). Q1 to
@@ -569,8 +507,9 @@ of the two areas. An automated process read the other 200 rock-floored Athabasca
 decision, and accepted 3 (186 rejected, 11 unsure); on 48 lines the author had reviewed, the same reading accepted 3
 against the author's 22 and agreed with the author no better than chance ($\kappa=0.14$), so the channel precisions
 are each reading's standard, not ground truth. The digitised classes hold 202 channels (199 accepted by the author, 3 by
-the automated process) and 381 crater rims, and the 86 traced lava margins, so the machine products are presented as
+the automated process) and 381 crater rims, so the machine products are presented as
 candidates with measured recall and precision. %% KB §66.5, §6, §69.33, §69.52, §69.55, NEXT-STEPS §6
+%% 2026-12-06: ", and the 86 traced lava margins" cut after "crater rims"; the margins are Paper I's and not a detector product
 
 %% trimmed to Paper III under issue #9, 2026-12-05: the sample, material-label, lava-margin and retraining steps are Paper II's and Paper I's
 \subsection{Future work}
@@ -583,8 +522,7 @@ craters that hold only a smaller closed basin, 72\% of the misses at $\ge50$~km.
 \section{Conclusions} \label{sec:conclusions}
 
 \begin{enumerate}
-\item Four global products now share one co-registered grid over \pmsixty, 86.6\% of Mars, with the THEMIS pair never
-resampled and the elevation model reproduced exactly at 200~m.
+%% 2026-12-06: the grid item (the report's first) is Paper II's conclusion, which holds the stack
 \item Image gradients find the rims of 104 of 109 large named craters (H4), largely through the topography the
 Viking and day-infrared mosaics carry, against 38 for night infrared; fill depth sizes 68\% of the 117 such craters within $\pm58^{\circ}$ to within half their diameter and gives 465,354 closed depressions $\ge1$~km whose precision
 against Robbins rises from 15.3\% to 63.2\% at 5~km; recall, 52.4\% at 5~km, falls with rim degradation, from 83.1\%
@@ -619,31 +557,29 @@ distributed by the USGS Astrogeology Science Center; and the crater database by 
 readings of Section~\ref{sec:who}; the author directed the work and is responsible for its content.
 \end{acknowledgments}
 
-\facilities{Mars Odyssey (THEMIS), Viking Orbiter, MGS (MOLA, TES), Mars Express (HRSC)}
+\facilities{Mars Odyssey (THEMIS), Viking Orbiter, MGS (MOLA), Mars Express (HRSC)}   % TES left to Papers I and II, 2026-12-06
 
-\software{ArcGIS Pro \citep{ArcGISPro}, GDAL \citep{GDAL}, NumPy \citep{Harris2020}, Matplotlib \citep{Hunter2007},
-PyTorch \citep{Paszke2019}}
+\software{ArcGIS Pro \citep{ArcGISPro}, GDAL \citep{GDAL}, NumPy \citep{Harris2020}, Matplotlib \citep{Hunter2007}}   % PyTorch, for the U-Net, is Paper II's (2026-12-06)
 
 \appendix
 
 \section{Predictions written before each test, and their outcomes} \label{app:predictions}
 
-Each test of the crater rims, the unit contacts and the channels had its predictions, and where a choice hung
+Each test of the crater rims and the channels had its predictions, and where a choice hung
 on it a rule, written into its script before it ran; nothing was adjusted afterwards, and each prediction is
 reported held or not held whichever way it fell. The three groups are copied unchanged from the project's
-list, which \paperII's supplement gives in full; Q6 is the unit-contact question of \paperII. %% KB §69.132;
+list, which \paperII's supplement gives in full, but for the unit-contact question Q6, which is \paperII's. %% KB §69.132;
 %% the groups are the report's appendix verbatim (source/mars_global_mosaic.tex), added 2026-12-05
+%% 2026-12-06: Q6-1 to Q6-3 cut (Q6 is answered in Paper II), so the first group went from "H4 and Q6 (six; four held)"
+%% to "H4 (three; two held)"
 
-\emph{H4 and Q6} (six; four held).
+\emph{H4} (three; two held).
 \begin{enumerate}
 \item[H4-1] The five spectral bands' gradient finds the rims of more than half the large named craters. \emph{Held}: 104
-of 109. The agent expected this one to fail.
+of 109. The AI assistant that wrote it expected this one to fail.   %% 2026-12-06: "The agent" named as the acknowledgments name it
 \item[H4-2] Each spectral input finds more than its chance, the binomial lower bound above 5\%. \emph{Held} for all.
 \item[H4-3] Slope finds more than the composite, and the composite fewer than fill depth's 68\%. \emph{Not held}: 104
 each, and more than fill depth.
-\item[Q6-1] The composite marks the geologic map's contacts better than any single band, resolved. \emph{Held}: $+0.007$.
-\item[Q6-2] Every input does better than at the contacts rotated in longitude. \emph{Held}.
-\item[Q6-3] Slope does better than every spectral input. \emph{Not held}: $-0.004$ against the composite, unresolved.
 \end{enumerate}
 
 \emph{H2 at its second stage, on the geologic map's rilles and channels} (four; two held), \emph{and across its
