@@ -57,27 +57,28 @@ jobs:
           docker run --rm -v "$PWD:/work" -w "/work/papers/${{ matrix.paper }}" \
             texlive/texlive@sha256:07e8062637249c4f780ca59f42cc2ed592bc2dc1db4320769406aee3f98aa70e bash -c '
               set -e
-              p=${{ matrix.paper }}
-              tex="pdflatex -interaction=nonstopmode -halt-on-error $p.tex"
-              $tex > /dev/null || { tail -40 $p.log; exit 1; }
-              bibtex $p || [ $? -eq 1 ]
-              $tex > /dev/null
-              $tex > /dev/null || { tail -40 $p.log; exit 1; }'
+              # the paper and any supplement, built together: each reads the other s labels through xr
+              docs="${{ matrix.paper }} $(ls *-supplement.tex 2>/dev/null | sed "s/[.]tex$//")"
+              run_tex() { pdflatex -interaction=nonstopmode -halt-on-error $1.tex > /dev/null || { tail -40 $1.log; exit 1; }; }
+              for d in $docs; do run_tex $d; done
+              for d in $docs; do if grep -q "bibliography{" $d.tex; then bibtex $d || [ $? -eq 1 ]; fi; done
+              for i in 1 2; do for d in $docs; do run_tex $d; done; done'
       - name: undefined citations or references
         working-directory: papers/${{ matrix.paper }}
         run: |
-          log=${{ matrix.paper }}.log
-          grep -h "Output written on" $log
-          if grep -E "Citation .* undefined" $log; then exit 1; fi
-          if grep -E "Reference .* undefined" $log; then
-            n=$(grep -cE "Reference .* undefined" $log)
-            if [ "${{ matrix.strict_refs }}" = "true" ]; then exit 1; fi
-            echo "::warning title=${{ matrix.paper }}::$n undefined references (strict_refs is off; see docs/split-map.md)"
-          fi
+          for log in ${{ matrix.paper }}.log $(ls *-supplement.log 2>/dev/null); do
+            grep -h "Output written on" $log
+            if grep -E "Citation .* undefined" $log; then exit 1; fi
+            if grep -E "Reference .* undefined" $log; then
+              n=$(grep -cE "Reference .* undefined" $log)
+              if [ "${{ matrix.strict_refs }}" = "true" ]; then exit 1; fi
+              echo "::warning title=$log::$n undefined references (strict_refs is off)"
+            fi
+          done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ${{ matrix.paper }}
           path: |
-            papers/${{ matrix.paper }}/${{ matrix.paper }}.pdf
-            papers/${{ matrix.paper }}/${{ matrix.paper }}.log
+            papers/${{ matrix.paper }}/*.pdf
+            papers/${{ matrix.paper }}/*.log

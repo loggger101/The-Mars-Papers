@@ -11,7 +11,7 @@ Two journal papers split from the final report of the coursework repository
   it is. Read it; change nothing.
 - **Never edit `source/`.** It is the report frozen at coursework commit `48cf014`; CI fails if a byte changes
   (`source/SHA256SUMS`). New or changed figures go in the paper's own `figures/` folder, which takes precedence.
-- **Never rerun `tools/split_report.py --force` or `tools/split_paper3.py`** once a paper has been edited by hand: it overwrites the papers with
+- **Never rerun `tools/split_report.py --force`, `tools/split_paper3.py` or `tools/make_supplement.py`** once a paper has been edited by hand: it overwrites the papers with
   the seed. `--check` is only expected to pass while the papers are untouched.
 
 ## Numbers
@@ -33,6 +33,8 @@ Two journal papers split from the final report of the coursework repository
   may not have it yet; CI is the check there.
 - The papers are Paper I (`p1-thermal`), Paper II (`p2-landforms`) and Paper III (`p3-detectors`). Point at a
   companion with `\paperI` / `\paperII` / `\paperIII`, never `\ref` to a label that lives in the other paper; keep the old label in an end-of-line comment.
+- Paper II's supplement (`p2-supplement.tex`) and the paper read each other's labels through `xr`; always build them
+  together (`tools/build.py p2-landforms` does), and refer to its sections as `Supplement~\ref{...}`.
 - The bibliography is the shared `bib/references.bib`; add entries there, not in `source/`.
 - Track work in GitHub issues under the paper's milestone and label (`paper-1`, `paper-2`).
 - Run `date` before writing a date anywhere.

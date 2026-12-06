@@ -45,7 +45,9 @@ def main():
         if allow.exists():
             allowed = {ln.split()[0] for ln in allow.read_text(encoding="utf-8").splitlines()
                        if ln.strip() and not ln.startswith("#")}
-        found = numbers((d / f"{paper}.tex").read_text(encoding="utf-8"))
+        found = set()
+        for f in [d / f"{paper}.tex"] + sorted(d.glob("*-supplement.tex")):  # a supplement is checked with its paper
+            found |= numbers(f.read_text(encoding="utf-8"))
         new = sorted(found - report - allowed, key=lambda s: float(s.replace(",", "")))
         print(f"{paper}: {len(found)} distinct numbers; not in the report and not listed as new: {new or 'none'}")
         ok = ok and not new
