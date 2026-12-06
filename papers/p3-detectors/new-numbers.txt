@@ -1,0 +1,2 @@
+# A number new on purpose, then the script or log it comes from (tools/check_numbers.py).
+06 the release tag data-2026-12-06 in the data statement: gh release view data-2026-12-06 -R loggger101/Mars_Terrestrial_GlobalMosaic_GIS-Data

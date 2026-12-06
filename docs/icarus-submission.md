@@ -18,7 +18,7 @@ subscription route, which has no publication charge. Requirements below are from
 | Competing interests | the declarations tool, and a statement | **the author's**; draft below |
 | Funding | a statement, including when there was none | **the author's**; draft below |
 | Author contributions | CRediT roles | **the author's**; draft below |
-| Research data | deposit in a repository and give a link at submission, or state why not | the release `data-2026-11-12` is on GitHub; archive it on Zenodo for a DOI (**the author's account**) |
+| Research data | deposit in a repository and give a link at submission, or state why not | the release `data-2026-12-06` on GitHub holds every file the papers cite (data-2026-11-12, the thermal-change rasters and report of final-2026-11-29, and the repository at 48cf014); archive it on Zenodo for a DOI (**the author's account**) |
 | Cover letter | short, under a page; no funding, declarations or reviewers in it | to write; one letter can introduce the three companions |
 | Graphical abstract | encouraged, optional | none |
 
@@ -56,7 +56,7 @@ Investigation, Data curation, Visualization, Writing – original draft, Writing
 
 1. ORCID iD: done, 0009-0005-3334-2386 (2026-12-05). It is on each AASTeX paper's `\author` line and, as a
    footnote, on each Icarus manuscript; enter it in Editorial Manager's author profile too.
-2. Zenodo DOI for `data-2026-11-12`; cite it in each paper's data statement.
+2. Zenodo DOI for `data-2026-12-06` (upload its 18 assets to one record, about 14.6 GB); cite it in each paper's data statement and in `Edwards2026data`.
 3. Confirm the four declarations above and add them to each paper.
 4. After the last edit: `python tools/make_icarus.py`, `python tools/build.py`, `python tools/pack_icarus.py`.
    Upload from `upload/icarus/<paper>/` (or the CI run's `<paper>-icarus-upload` artifact for the merged commit):
