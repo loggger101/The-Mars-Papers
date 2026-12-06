@@ -5,8 +5,9 @@ Gradients
 
 The report's detection material, moved out of paper 2 on 2026-12-05 by `tools/split_paper3.py`: the closed-depression
 and channel methods, the crater results (fill depth against the Robbins catalogue, image-gradient rims, H4) and the
-channel results (routed channels against the valley map, H2). Introduction, Data, Co-registration, the hypotheses
-discussion, Limits, Conclusions and Data availability are copied whole from paper 2; trim them to this paper.
+channel results (routed channels against the valley map, H2). The shared sections were trimmed to this paper on
+2026-12-05 by `tools/trim_p3.py` (issue #9; `docs/split-map.md`): its own abstract, the hypotheses H2 and H4 and
+question Q5, the candidate review and its checks, the crater and valley comparisons, and the detector limits.
 
 - Source: `p3-detectors.tex`. Figures come from `source/figures/`; new ones go in `figures/` here.
 - Venue: not chosen.
