@@ -43,6 +43,7 @@ progress is tracked in the
 | `docs/icarus-submission.md` | What Icarus asks for at submission, where each item stands, and draft declarations for the author. |
 | `papers/*/icarus/` | Each paper's Icarus manuscript, generated (never edited) by `tools/make_icarus.py`, with its highlights and keywords; `tools/check_numbers.py` checks the highlights' numbers. |
 | `tools/make_icarus.py` | Generates the Icarus (`elsarticle`) manuscripts from the AASTeX papers; `--check` (in CI) fails on a stale copy. |
+| `tools/pack_icarus.py` | Packs each Icarus manuscript for Editorial Manager: one flat zip of the source and figures (references to the companion resolved to their numbers), its PDF and the highlights, in `upload/icarus/` (git-ignored; CI's `<paper>-icarus-upload` artifact). Fails unless the zip builds alone exactly as the repository's build does. |
 
 ## Where the numbers come from
 
