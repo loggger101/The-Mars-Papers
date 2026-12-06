@@ -10,7 +10,8 @@ Paper II and its supplement still read each other's labels through xr.
 What changes, and nothing else:
   * class and preamble: elsarticle (two-column 5p, author-year), line numbers, hyperref, xr-hyper for xr; AASTeX's
     \\shorttitle, \\shortauthors and \\journalinfo dropped; paths one level deeper;
-  * front matter: title, author, e-mail, affiliation and abstract go into elsarticle's frontmatter; the UAT keywords
+  * front matter: title, author, e-mail, affiliation and abstract go into elsarticle's frontmatter, the author's
+    ORCID iD (AASTeX's \\author[ORCID]) becoming a footnote, as elsarticle has no field for it; the UAT keywords
     give way to icarus/keywords.txt (the highlights stay a separate file, as Icarus asks);
   * the acknowledgments environment becomes a section; \\facilities and \\software print as labelled lines;
   * the bibliography style becomes elsarticle-harv.
@@ -94,7 +95,11 @@ def convert(src, paper):
 
     # front matter
     s_title, e_title, title = command(t, "title", what)
-    _, _, author = command(t, "author", what)
+    m = re.search(r"\\author\[(\d{4}-\d{4}-\d{4}-\d{3}[\dX])\]\{([^{}]*)\}[^\n]*\n", t)   # AASTeX's \author[ORCID]{name}
+    if not m:
+        sys.exit(f"{what}: expected \\author[ORCID]{{name}}")
+    orcid, author = m.groups()
+    t = t[:m.start()] + "\\author{" + author + "}\n" + t[m.end():]   # elsarticle has no ORCID field: a footnote below
     _, _, affil = command(t, "affiliation", what)
     _, _, email = command(t, "email", what)
     if affil != AFFILIATION:
@@ -115,7 +120,8 @@ def convert(src, paper):
             sys.exit(f"{what}: text between the abstract and the keywords")
         front_end = e_kw
         kw = f"\\begin{{keyword}}\n{keywords(paper)}\n\\end{{keyword}}\n"
-    front = (f"\\begin{{frontmatter}}\n\\title{{{title}}}\n\\author{{{author}}}\n\\ead{{{email}}}\n"
+    front = (f"\\begin{{frontmatter}}\n\\title{{{title}}}\n\\author{{{author}\\fnref{{orcid}}}}\n\\ead{{{email}}}\n"
+             f"\\fntext[orcid]{{ORCID: \\href{{https://orcid.org/{orcid}}}{{{orcid}}}}}\n"
              f"\\affiliation{{{AFFIL_KEYS}}}\n\n{abstract}\n\n{kw}\\end{{frontmatter}}\n\\linenumbers\n")
     t = t[:s_title] + front + t[front_end:]
 

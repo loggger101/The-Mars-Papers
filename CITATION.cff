@@ -6,6 +6,7 @@ authors:
   - family-names: Edwards
     given-names: Logan M
     affiliation: "Florida Institute of Technology"
+    orcid: "https://orcid.org/0009-0005-3334-2386"
 abstract: >-
   Drafts of three journal papers split from the final report of OCN 4704 Remote Sensing (Fall 2026),
   "A Co-registered Visible, Thermal-Infrared and Elevation Stack of Mars at ±60°: What It Maps and What It
@@ -32,5 +33,6 @@ references:
       - family-names: Edwards
         given-names: Logan M
         affiliation: "Florida Institute of Technology"
+        orcid: "https://orcid.org/0009-0005-3334-2386"
     repository-code: "https://github.com/loggger101/Mars_Terrestrial_GlobalMosaic_GIS-Data"
     year: 2026

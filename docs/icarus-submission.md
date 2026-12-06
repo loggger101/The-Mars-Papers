@@ -51,7 +51,8 @@ Investigation, Data curation, Visualization, Writing – original draft, Writing
 
 ## Before submitting
 
-1. ORCID iD (the Icarus guide read here does not say it is required; most journals ask for one).
+1. ORCID iD: done, 0009-0005-3334-2386 (2026-12-05). It is on each AASTeX paper's `\author` line and, as a
+   footnote, on each Icarus manuscript; enter it in Editorial Manager's author profile too.
 2. Zenodo DOI for `data-2026-11-12`; cite it in each paper's data statement.
 3. Confirm the four declarations above and add them to each paper.
 4. Regenerate the Icarus manuscripts after the last edit (`python tools/make_icarus.py`) and upload
