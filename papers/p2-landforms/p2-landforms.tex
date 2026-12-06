@@ -519,79 +519,16 @@ $^{a}$The four-class map of Figure~\ref{fig:landforms}. $^{b}$Figure~\ref{fig:la
 \end{table}
 %% KB §55.3, §57, §66.8, §69.18, §69.24, §69.25, §69.81, §69.82
 
-Whether the thermal bands help (test T1) was measured twice, with the prediction of little or no gain written first.
-A Gaussian maximum-likelihood ablation on 2.69 million held-out pixels (Figure~\ref{fig:ablation}) finds that the
-thermal bands add $+1.3$ points (interval $+0.6$ to $+2.2$), that slope and relief alone (68.6\%) match all seven bands
-(67.0\%), and that without terrain the visible and thermal bands score below the one-class baseline (42.4\%).
-Retraining ArcGIS Pro's support vector machine over all of \pmsixty\ without each band group confirms it
-(Table~\ref{tab:t1}): the thermal gain is the one difference resolved at both cells, and at 200~m it stays resolved
-when whole held-out blocks are resampled ($+0.46$ to $+2.67$ points). It is not uniform: thermal helps
-Crater (producer's $+1.9$ points, nine more polygons won) and hills ($+5.5$ points) and hurts lava tube ($-8.5$
-points). Weighted by class rather than by area, the gain disappears: balanced accuracy is 63.1\% with the thermal
-bands and 63.4\% without at 200~m, 63.5\% and 63.4\% at 400~m, because Crater and hills hold most of the held-out
-area. Terrain alone ties the score but makes a poor crater map (34 of 124 crater polygons won, against 103). The
-hand-drawn classes are landform classes, a terrain property, and cannot price a material signal. %% KB §40.1, §56, §56.1, §69.18
-
-Over the whole of \pmsixty, rather than on the held-out polygons, the thermal bands decide much more of the map than
-their score suggests (Figure~\ref{fig:thermalchange}). Classified without them, 14.9\% of the four-class map at
-200~m changes class, about a seventh of the extent, where the held-out accuracy moved by 1.4 points; the predictions
-written first (Supplement~\ref{app:predictions}, M1--M3) held, the largest single change being Normal Ground with the
-bands and Crater without (3.7\% of \pmsixty). Hills (44.4\% of their area) and lava tube (24.6\%) change most, and
-lava tube covers 12.3\% of the extent without the bands against 10.7\% with them. The south changes more than the
-north, 17.4 to 18.8\% in each $10^{\circ}$ band from the equator to $50^{\circ}$S against 7.4 to 14.8\% north of it,
-and the Hellas floor most of all: from $25^{\circ}$ to $115^{\circ}$E and $25^{\circ}$ to $55^{\circ}$S 22.7\% of the
-ground changes, half of it between Crater and lava tube. Set against the other band groups at 400~m, the thermal
-bands decide the least: without them 17.1\% of the map changes, without the visible bands 27.4\% and with slope and
-relief alone 28.9\% (M4--M6), so those two terrain bands give 71.1\% of the map its all-band class. The held-out
-polygons measure how often a map is right where a class was drawn; they do not show how much of the rest a band
-group decides. %% KB §69.148, §69.149
-
-
-The seven-class U-Net was retrained once without the two thermal bands, on the third label set, with the prediction
-written first that it would score within 3 points. It scores 81.2\% on the 237 polygons against 87.5\% with them (Figure~\ref{fig:extraruns}), and
-78.7\% against 86.4\% on the 1,652, so the prediction does not hold: the drop is about five times the support vector
-machine's gain. It is not resolved when the blocks are resampled ($-1.4$ to $+14.8$ and $-0.7$ to $+15.8$ points): two
-blocks carry most of it and one goes the other way, and apron, hills and lava tube lose while volcanic edifice gains
-10.7 points. The drop is almost all one confusion in one place: apron polygons in the Tharsis block, read as volcanic
-edifice without the thermal bands, cost 7.75 and 8.34 points. Across the whole of the 14 blocks the two maps differ
-on 28.1\% of the ground, mostly by swaps that leave the class areas where they were. A second training with all
-seven bands and every setting unchanged, its predictions written first, prices one training against another. It
-scores 86.8\% and 85.5\% ($-1.6$ to $+2.4$ and $-0.9$ to $+2.4$ points from the first), so the score moves by under
-a point where the bands' removal cost 6.4 to 7.6, and apron, which lost 26.3 and 27.3 points of producer's accuracy
-without the bands, moves by 3.0 and 3.4. Yet its map differs from the first on 26.8\% of the ground, nearly the
-28.1\%, and volcanic edifice moves by 9.8 and 9.9 points, about the 10.7 it gained without the bands. The drop's size
-and its apron part are larger than one training against another; the edifice gain and the extent of the change are
-not. %% KB §69.106
-A second classifier narrows this further: the scikit-learn stand-in of Section~\ref{sec:v3}, given each band's mean and spread over windows to 51~km, was
-fitted again without the two thermal bands, with the prediction written first that it would move by under 3 points. It
-falls 8.0 points on both sets (62.0 to 54.0\% on the 237 polygons, 59.0 to 51.0\% on the 1,652), and the drop
-is resolved by block ($+0.91$ to $+11.99$ and $+1.66$ to $+11.48$ points). Apron again loses most (producer's 36.15 to
-19.74\%, 4.79 of the 8.02 points), then volcanic edifice (1.93) and Crater (0.87). Per pixel the thermal bands add under
-2 points; seen with their surroundings they carry as much for a support vector machine as for the U-Net. Two more
-fits, predicted first, place it: their pixel values alone add $+0.14$ points ($-0.79$ to $+0.81$), so
-the share lies in their statistics over the surroundings; and the point's map coordinates, given in their place,
-make up 8.67 of the 8.02 points ($+2.28$ to $+13.77$), apron returning to 39.90\%. On a second draw of the points the
-thermal bands' loss is 9.94 points, the pixel values' share again nil, and the coordinates make up 7.94 of it.
-In blocks never seen, where a point lies does most or all of the thermal statistics' work, as a contrast
-stretch set region by region would; the share is not shown to be material. %% KB §69.86, §69.87, §69.91, §69.99, §69.100, §69.101
-
-\begin{table}[t]
-\centering
-\caption{Test T1 with ArcGIS Pro's support vector machine \label{tab:t1}}
-\small
-\begin{tabular}{llcc}
-\hline\hline
-Cell & Left out & Gain (pt) & 95\% interval \\
-\hline
-200 m & thermal & $+1.36$ & $+0.46$, $+2.47$ \\
-400 m & thermal & $+1.97$ & $+1.08$, $+3.35$ \\
-400 m & visible & $-4.26$ & $-10.96$, $+2.18$ \\
-400 m & visible and thermal & $-0.30$ & $-6.54$, $+7.73$ \\
-\hline
-\end{tabular}
-\par\vspace{3pt}\noindent\parbox{\columnwidth}{\footnotesize Note: Gain is the held-out accuracy of the all-band map minus that of the map without the group; paired bootstrap over 183 polygons, 1,000 resamples.}
-\end{table}
-%% KB §56.1
+Whether the thermal bands help this classification (test T1) is reported in full in \paperI, with its table and
+figures. They add 1.36 and 1.97 points of held-out accuracy to the support vector machine at 200 and 400~m, a gain
+resolved at both cells, and none by balanced accuracy, and in a maximum-likelihood ablation slope and relief alone
+(68.6\%) match all seven bands (67.0\%). Over the whole extent they decide more than their score suggests: without
+them 14.9\% of the four-class map changes class. Given 51~km of surroundings they carry more, 6.4 to 7.6 points for
+the U-Net (not resolved by block) and 8.0 for a support vector machine, but for the latter the point's map
+coordinates, given in their place, make up all of it: there the bands tell a classifier where a pixel lies rather
+than what it is made of.
+%% KB §56.1, §69.18, §69.86, §69.99--§69.101, §69.106, §69.148; step 2 of the Paper II condensation (issue #2), 2026-12-05: test T1, Table tab:t1 and
+%% Figures fig:ablation and fig:thermalchange went to Paper I (Section sec:t1); this paragraph is new
 
 \subsection{Seven classes}
 
@@ -614,23 +551,6 @@ volcanic shields that the four-class Crater class took in, and name volcanic edi
 which four classes cannot; the cost, measured above and in Section~\ref{sec:dl}, falls on the original classes.
 The four-class maps are kept beside them, and the maps the paper leads with are those on the third label set
 (Section~\ref{sec:v3}). %% KB §69.26 (D28), §69.82 (D36)
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/thermal_ablation.png}
-\caption{Test T1, first form: held-out accuracy of a Gaussian maximum-likelihood classifier on each band set at 400~m.
-The dashed line is one class everywhere. \label{fig:ablation}}
-\end{figure}
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/21_thermal_change.png}
-\caption{Where the thermal bands change the four-class map: the support vector machine at 200~m trained on the same
-polygons with all seven bands and without the two THEMIS bands, compared pixel by pixel. (A) The share of each
-0.5$^{\circ}$ cell whose class differs, 14.9\% over \pmsixty; the box is panel B. (B) The Hellas basin, $25^{\circ}$
-to $115^{\circ}$E and $25^{\circ}$ to $55^{\circ}$S, at 200~m, by kind of change: 22.7\% of the window changes.
-Weighted by the cosine of latitude; $1^{\circ}$ either side of $180^{\circ}$ is left out. \label{fig:thermalchange}}
-\end{figure*}
 
 \begin{figure*}[t]
 \centering
@@ -1098,13 +1018,10 @@ training and 1,652 held-out polygons are cut from them or placed by rule), which
 geography-only baseline and why the U-Net's lead reads as a province map. Unsupervised classes from topographic
 attributes \citep{Bue2006} need no labels but name nothing; the supervised maps here name their classes and are scored
 on blocks they never saw. What the stack adds is the one grid: the landform classes are mapped from co-registered
-visible, thermal and elevation data, and the thermal bands' share is measured rather than assumed: for the support
-vector machine small (1.4 to 2.0 points on four classes) and, by balanced accuracy, absent; for the seven-class U-Net,
-larger (6.4 to 7.6 points, where a second training with them moves under one) but not resolved by block; and for a support vector machine given
-the U-Net's 51~km of surroundings, 8.0 to 9.9 points and resolved, all of it in the surroundings and most or all
-of it recovered by the point's map coordinates instead, so it is not shown to be material.
+visible, thermal and elevation data, and the thermal bands' share is measured rather than assumed (\paperI).
 %% KB §69.40, §69.50 (W3), §69.86, §69.99, §69.100, §69.101
 %% step 1 of the Paper II condensation (issue #2), 2026-12-05: the crater (Silburt) and valley (Luo, Alemanno) comparisons went to Paper III
+%% step 2 of the Paper II condensation (issue #2), 2026-12-05: the thermal share's numbers went to Paper I
 
 \subsection{Limits}
 
@@ -1197,12 +1114,9 @@ gradients mark the geologic map's unit contacts only faintly, the five bands tog
 %% the material-label and THEMIS-inertia sentences of this item went to Paper I, 2026-12-05
 \item The four-class landform map scores a balanced accuracy of 66.7\% (73.8\%, \kap\,0.58 overall) on blocks it never
 saw, where geography alone, the nearest training polygon's class, gives 61.3\% (83.2\% overall); the thermal bands add
-a resolved 1.4 to 2.0 points of overall accuracy and none by balanced accuracy, yet without them 14.9\% of the map
-changes class, against 28.9\% when only slope and relief are kept. A seven-class U-Net trained once
-without them scores 6.4 to 7.6 points lower, a difference not resolved by block but larger than a second
-training's under one point; a support vector machine given 51~km
-of surroundings loses 8.0 points without them, a resolved difference that the point's map coordinates largely make up. A U-Net reaches 98.9\% as a
+a resolved 1.4 to 2.0 points of overall accuracy and none by balanced accuracy (\paperI). A U-Net reaches 98.9\% as a
 terrain-province map.
+%% step 2 of the Paper II condensation (issue #2), 2026-12-05: the item's thermal-band sentences went to Paper I
 \item Revised to seven classes, the maps separate impact craters from volcanoes and name volcanic edifices, aprons
 and fluvial channels: the U-Net scored 69.0\%, \kap\,0.606 and the support vector machine 42.5\% on 237 held-out
 polygons, below the four-class maps on the original classes.

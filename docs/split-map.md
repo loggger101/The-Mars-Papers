@@ -126,3 +126,20 @@ automated mapping* and *Future work*; references to labels only Paper II defines
 | Conclusions | items on crater rims and routed channels, and the H2 clause | III |
 
 Paper II: 30 -> 29 pages, 30 -> 29 figure panels. Paper III: 17 -> 18 pages.
+
+**Step 2 (2026-12-05): test T1 moves to Paper I.** Whether the thermal bands help the landform classification is
+Paper I's question, and Paper I already summarised it from Paper II. The four T1 units of Paper II's results (the
+maximum-likelihood ablation and the SVM retrained without each band group; how much of the map the thermal bands
+decide; the U-Net and the scikit-learn stand-in retrained without them; Table `tab:t1`) and its two figures
+(`fig:ablation`, `fig:thermalchange`) moved, unchanged but for references, into a new Paper I results subsection,
+*The thermal bands on landform labels* (`sec:t1`), before *Lava flows*, under one new paragraph saying where the
+maps are. References to Paper II's `fig:extraruns` and `sec:v3` point at `\paperII`; the predictions reference
+now names Paper I's own appendix, which gained the supplement's two T1 groups (*The U-Net without the thermal
+bands*, *The thermal bands mapped over ±60°*), copied unchanged; the supplement keeps the whole list.
+
+| Paper | Change |
+|---|---|
+| I | new `sec:t1`; one new abstract sentence and conclusion item; five pointers to "Paper II's T1" now name `sec:t1` |
+| II | one new summary paragraph in place of T1; the thermal-share sentence of *Against earlier automated mapping* and the thermal sentences of conclusion 5 cut to a citation of Paper I |
+
+Paper I: 14 -> 16 pages, 11 -> 13 figures. Paper II: 29 -> 27 pages, 29 -> 27 figure panels.
