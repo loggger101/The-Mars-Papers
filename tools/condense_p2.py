@@ -7,6 +7,13 @@ Step 1 (2026-12-05): what belongs to Papers I and III leaves Paper II.
     end-of-line `%% was ...` comment). Paper III trims them under issue #9.
   * Paper II's own copies are then cut to the landform paper by the replacements in STEP1_P2.
 
+Step 2 (2026-12-05): test T1, whether the thermal bands help the landform classification, moves to Paper I.
+  * Its four units (the ablation and SVM paragraph, the map-change paragraph, the U-Net and stand-in retrainings,
+    Table tab:t1) and its two figures (fig:ablation, fig:thermalchange) move byte-exact, but for references, into
+    a new Paper I results subsection, sec:t1, before Lava flows; a new opening paragraph says where the maps are.
+  * The supplement's two T1 prediction groups are copied, unchanged, into Paper I's predictions appendix.
+  * Paper II keeps one new summary paragraph in their place; Paper I's pointers to "Paper II's T1" now point at sec:t1.
+
 Each step refuses to run twice. Do not rerun a finished step: later hand edits would be lost.
 """
 import re
@@ -16,7 +23,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 P2 = ROOT / "papers" / "p2-landforms" / "p2-landforms.tex"
 P3 = ROOT / "papers" / "p3-detectors" / "p3-detectors.tex"
+P1 = ROOT / "papers" / "p1-thermal" / "p1-thermal.tex"
+SUPP = ROOT / "papers" / "p2-landforms" / "p2-supplement.tex"
 STEP1 = "step 1 of the Paper II condensation (issue #2), 2026-12-05"
+STEP2 = "step 2 of the Paper II condensation (issue #2), 2026-12-05"
 
 
 def once(text, old, new):
@@ -56,7 +66,11 @@ def point_to_paper2(text, known):
 
         def sub(m):
             if m.group(2) in known:
-                return m.group(0)
+                if m.group(1) != "Supplement":
+                    return m.group(0)
+                # The receiving paper has the label itself (its own predictions appendix): an appendix there.
+                was.append(m.group(0).replace("~", " "))
+                return "Appendix~\\ref{" + m.group(2) + "}"
             was.append(m.group(0).replace("~", " "))
             return "\\paperII's supplement" if m.group(1) == "Supplement" else "\\paperII{}"
 
@@ -220,8 +234,122 @@ def step1():
           f"Paper III {len(p3.splitlines())} -> {len(p3_new.splitlines())} lines")
 
 
+T1_HEAD = (
+    "\\subsection{The thermal bands on landform labels} \\label{sec:t1}\n"
+    "\n"
+    "\\paperII\\ classifies \\pmsixty\\ into landforms, four classes and then seven, with a support vector machine and a\n"
+    "U-Net trained on hand-drawn polygons and scored on the same 14 held-out $15^{\\circ}$ blocks; its maps and methods are\n"
+    "given there. Test T1 asked whether the thermal bands improve that classification, and it was run on each kind of model.\n"
+    "%% New paragraph, " + STEP2 + "; the rest of this subsection, its table and its two figures moved from Paper II\n"
+    "\n"
+)
+
+T1_SUMMARY = (
+    "Whether the thermal bands help this classification (test T1) is reported in full in \\paperI, with its table and\n"
+    "figures. They add 1.36 and 1.97 points of held-out accuracy to the support vector machine at 200 and 400~m, a gain\n"
+    "resolved at both cells, and none by balanced accuracy, and in a maximum-likelihood ablation slope and relief alone\n"
+    "(68.6\\%) match all seven bands (67.0\\%). Over the whole extent they decide more than their score suggests: without\n"
+    "them 14.9\\% of the four-class map changes class. Given 51~km of surroundings they carry more, 6.4 to 7.6 points for\n"
+    "the U-Net (not resolved by block) and 8.0 for a support vector machine, but for the latter the point's map\n"
+    "coordinates, given in their place, make up all of it: there the bands tell a classifier where a pixel lies rather\n"
+    "than what it is made of.\n"
+    "%% KB §56.1, §69.18, §69.86, §69.99--§69.101, §69.106, §69.148; " + STEP2 + ": test T1, Table tab:t1 and\n"
+    "%% Figures fig:ablation and fig:thermalchange went to Paper I (Section sec:t1); this paragraph is new\n"
+)
+
+STEP2_P1 = [
+    # Abstract: one sentence on the landform labels.
+    ("gains nothing. No band separates",
+     "gains nothing. On landform labels the pair adds 1.4 to 2.0 points of accuracy and none by balanced accuracy, and\n"
+     "with 51~km of surroundings what it adds is made up by map coordinates. No band separates"),
+    ("needs calibrated products.\n\\end{abstract}",
+     "needs calibrated products.\n%% " + STEP2 + ": the landform-label sentence is new (KB §56.1, §69.101)\n\\end{abstract}"),
+    # Pointers to Paper II's T1 now point at the section.
+    ("with the Gaussian classifier of \\paperII's test T1 at 1.6~km",
+     "with the Gaussian classifier of test T1 (Section~\\ref{sec:t1}) at 1.6~km"),
+    ("machine of \\paperII, and none by balanced accuracy. Inside one area it",
+     "machine of \\paperII, and none by balanced accuracy (Section~\\ref{sec:t1}). Inside one area it"),
+    ("\\paperII, but map coordinates given in their place recover",
+     "\\paperII\\ (Section~\\ref{sec:t1}), but map coordinates given in their place recover"),
+    ("since slope and relief predict them alone.\nThe geologic",
+     "since slope and relief predict them alone\n(Section~\\ref{sec:t1}).\nThe geologic"),
+    ("as at 51~km on the landform labels (\\paperII).", "as at 51~km on the landform labels (Section~\\ref{sec:t1})."),
+    # Conclusions: one item on the landform labels.
+    ("\\item At Athabasca Valles the flood lava",
+     "\\item On the landform labels of \\paperII\\ the thermal pair adds a resolved 1.36 and 1.97 points of accuracy to a\n"
+     "support vector machine and none by balanced accuracy, yet without it 14.9\\% of the four-class map changes class;\n"
+     "given 51~km of surroundings, the 8.0 points it carries for a support vector machine are made up by the point's map\n"
+     "coordinates. %% " + STEP2 + ": new item, from Section sec:t1 (KB §56.1, §69.101, §69.148)\n"
+     "\\item At Athabasca Valles the flood lava"),
+    # Appendix: say what the two added groups are.
+    ("Each test of the material labels and of where", "Each test of the material and landform labels and of where"),
+    ("The two groups are copied unchanged from the project's list,",
+     "The four groups, the last two from the landform tests of\nSection~\\ref{sec:t1}, are copied unchanged from the project's list,"),
+]
+
+
+def figure_env(text, label):
+    m = re.search(r"\\begin\{(figure\*?)\}\[t\]\n(?:(?!\\end\{figure).)*?\\label\{" + re.escape(label)
+                  + r"\}\}\n\\end\{\1\}\n", text, re.S)
+    if not m or text.count(m.group(0)) != 1:
+        sys.exit(f"figure {label}: not found once")
+    return m.group(0)
+
+
+def step2():
+    p1 = P1.read_text(encoding="utf-8", newline="")
+    p2 = P2.read_text(encoding="utf-8", newline="")
+    supp = SUPP.read_text(encoding="utf-8", newline="")
+    if "\\label{sec:t1}" in p1:
+        sys.exit("step 2 has run: Paper I already has sec:t1")
+
+    # 1. Out of Paper II: the T1 units and figures.
+    t1 = span(p2, "Whether the thermal bands help (test T1) was measured twice", "%% KB §56.1\n", include_end=True)
+    if "\\label{tab:t1}" not in t1 or "\\subsection" in t1:
+        sys.exit("T1 span is not the four units it should be")
+    f_abl = figure_env(p2, "fig:ablation")
+    f_tc = figure_env(p2, "fig:thermalchange")
+
+    # 2. Into Paper I, before Lava flows; references to labels Paper I lacks point at Paper II.
+    known = labels(p1) | labels(t1) | labels(f_abl) | labels(f_tc)
+    block = t1 + "\n" + f_abl + "\n" + f_tc
+    moved = point_to_paper2(block, known)
+    if not same_but_refs(block, moved):
+        sys.exit("T1: the move changed more than references")
+    p1_new = once(p1, "\\subsection{Lava flows}", T1_HEAD + moved + "\n\\subsection{Lava flows}")
+
+    # 3. The supplement's T1 prediction groups, copied unchanged into Paper I's appendix.
+    g1 = span(supp, "\\emph{The U-Net without the thermal bands}", "\\end{enumerate}\n", include_end=True)
+    g2 = span(supp, "\\emph{The thermal bands mapped over \\pmsixty}", "\\end{enumerate}\n", include_end=True)
+    p1_new = once(p1_new, "\\end{enumerate}\n\n\\bibliography{",
+                  "\\end{enumerate}\n\n%% The next two groups are copied unchanged from Paper II's supplement, " + STEP2
+                  + "\n" + g1 + "\n" + g2 + "\n\\bibliography{")
+    for old, new in STEP2_P1:
+        p1_new = once(p1_new, old, new)
+
+    # 4. Paper II: one summary paragraph in place of T1; the figures go; two later mentions shrink.
+    p2_new = once(p2, t1, T1_SUMMARY)
+    p2_new = once(p2_new, f_abl + "\n", "")
+    p2_new = once(p2_new, f_tc + "\n", "")
+    thermal_share = span(p2_new, "and the thermal bands' share is measured rather than assumed",
+                         "\n%% KB §69.40, §69.50 (W3)")
+    p2_new = once(p2_new, thermal_share, "and the thermal bands' share is measured rather than assumed (\\paperI).")
+    p2_new = once(p2_new, "comparisons went to Paper III\n",
+                  "comparisons went to Paper III\n%% " + STEP2 + ": the thermal share's numbers went to Paper I\n")
+    conc = span(p2_new, ", yet without them 14.9\\% of the map", "A U-Net reaches 98.9")
+    p2_new = once(p2_new, conc, " (\\paperI). ")
+    p2_new = once(p2_new, "\\item Revised to seven classes, the maps separate",
+                  "%% " + STEP2 + ": the item's thermal-band sentences went to Paper I\n"
+                  "\\item Revised to seven classes, the maps separate")
+
+    P1.write_text(p1_new, encoding="utf-8", newline="")
+    P2.write_text(p2_new, encoding="utf-8", newline="")
+    print(f"step 2: Paper I {len(p1.splitlines())} -> {len(p1_new.splitlines())} lines; "
+          f"Paper II {len(p2.splitlines())} -> {len(p2_new.splitlines())} lines")
+
+
 if __name__ == "__main__":
-    steps = {"step1": step1}
+    steps = {"step1": step1, "step2": step2}
     if len(sys.argv) != 2 or sys.argv[1] not in steps:
         sys.exit("usage: condense_p2.py " + "|".join(steps))
     steps[sys.argv[1]]()
