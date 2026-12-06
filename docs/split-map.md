@@ -175,3 +175,27 @@ comment:
 
 Paper I: its *Lava flows* discussion pointed to "the calibrated products named under Future work", a section Paper I
 does not have; it now points to *Limits* (`sec:limits`, new label), which names them.
+
+## Paper III's trim (issue #9, 2026-12-05)
+
+`tools/trim_p3.py`, run once, cut the shared sections Paper III was seeded with to the crater and channel paper. Kept
+passages were extracted from the file, not retyped; new or rewritten text carries a dated `issue #9` comment.
+
+| Where | Change |
+|---|---|
+| Abstract | rewritten from Paper III's own Results; no new number |
+| Keywords | the SVM and CNN concepts dropped (Paper II's) |
+| Introduction | the landform-class sentence left to Paper II; the goals paragraph names the goals and hypotheses this paper serves: H2, H4 and Q5 |
+| Reference data | the TES and THEMIS inertia, albedo and dust references left to Paper I; the geologic map's structure layer and the two valley maps named; the IAU-Robbins match kept |
+| Figures | the locator caption no longer calls the volcanic units "the lava-flow reference of this study"; the processing-chain caption cut to the detector branch |
+| Methods | a new paragraph defines the diurnal-contrast index, which H2 reads, and the rock-floored cut ($<-0.15$) |
+| Who judged what | the candidate review and its checks only; the label-set and probability-sample readings are Paper II's |
+| The hypotheses and questions | H2 and H4, with Q5; Table `tab:hyp` keeps H2, H4, T7 and Q5 |
+| Against earlier automated mapping | the crater and valley comparisons, and one closing sentence on image gradients; the landform-class and thermal-share comparisons left to Papers II and I |
+| Limits | the detectors paragraph, a sentence on the display mosaics behind H2's thermal response, and the review paragraph (byte-exact) |
+| Future work | two steps: finer rilles for H2, a rim-based crater diameter |
+| Conclusions | the grid, crater and channel items byte-exact; new items for T2, H2 and the review |
+| Data availability, acknowledgments | only what this paper uses; the automated readings point to `sec:who` |
+
+Co-registration was left whole, as in Paper I. Paper II dropped its IAU-Robbins matching sentence, now Paper III's.
+Paper III: 18 -> 16 pages.
