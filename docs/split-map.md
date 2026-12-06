@@ -231,3 +231,16 @@ DEM sentences Paper III's detectors rest on.
 
 Paper I: 16 -> 15 pages, 13 -> 12 figures. Paper II: 20 -> 19 pages, 14 -> 13 figure panels. Paper III: 16 -> 13
 pages, 15 -> 12 figures. Supplement unchanged.
+
+### A referee's read of the three papers (2026-12-06, later)
+
+| Paper | Change |
+|---|---|
+| II | two sentences the morning's dated comments had hidden from the PDF restored: "Polygons in one held-out block share its geology and its errors" (Uncertainty) and "Q5, on tributary orders, is answered in Paper III" (Discussion); a comment had been put mid-line in front of them. Every line that commit added was checked for the same fault; no other was found |
+| II | the hypothesis table's T1 row names Paper I, where T1 is reported |
+| I | *What the thermal bands carry: calibrated material labels* (`sec:material`) moved, unchanged and by script, from the Discussion to the Results, before *Lava flows*: it reports results that the Discussion's *thermal infrared at four distances* then drew on before they were given |
+| I | the Ius Chasma classes point to the index subsection (`sec:index`), not to the Methods as a whole; T1's second paragraph no longer repeats its first; the appendix's T13 sentence reworded |
+| III | the two sentences on H2's third stage joined, as they said one thing |
+| III, supplement | prediction H4-1: "The agent expected this one to fail" names the AI assistant, as the acknowledgments do |
+
+No number changed. Pages are as above.

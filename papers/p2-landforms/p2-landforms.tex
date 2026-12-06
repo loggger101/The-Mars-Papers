@@ -329,7 +329,9 @@ the Deep Learning Libraries of ArcGIS Pro, built on PyTorch \citep{Paszke2019}. 
 
 Intervals are 95\% paired bootstrap intervals \citep{Efron1993} over whole held-out polygons (1,000 resamples),
 so that spatially correlated pixels are
-never treated as independent. %% 2026-12-06: the flow-margin (Paper I) and channel (Paper III) intervals left to those papers Polygons in one held-out block share its geology and its errors, so the map scores are
+never treated as independent. Polygons in one held-out block share its geology and its errors, so the map scores are
+%% 2026-12-06: the flow-margin (Paper I) and channel (Paper III) intervals left to those papers; this comment, put
+%% mid-line that day, hid the sentence's first half from the PDF until it was moved here the same day
 also given with block intervals \citep{Kunsch1989}, which resample the 14 held-out blocks (10,000 resamples, every map on the same
 draw). %% KB §69.44
 
@@ -716,7 +718,8 @@ Five of the six questions of the plan are answered in the lower half of Table~\r
 on the way: slope from an elevation model in geographic degrees came out in percent rise with a z-factor of one, so the
 model is projected first (Section~\ref{sec:methods}); Composite Bands completes in seconds on a bounded, harmonised extent;
 the 8-bit depth matters less than the mosaics' stretch region by region; and night infrared is the band least like any
-other ($|r|\le0.12$ in the type area; \paperI\ gives the correlations and the stretch). %% pointer added 2026-12-06 Q5, on tributary orders, is answered in \paperIII. Q6, whether
+other ($|r|\le0.12$ in the type area; \paperI\ gives the correlations and the stretch). Q5, on tributary orders, is answered in \paperIII. Q6, whether
+%% 2026-12-06: the pointer to Paper I added; its comment, put mid-line that day, hid the Q5 sentence until moved here
 image gradients reveal unit boundaries beyond any one source, was examined last, on the 44 units of the geologic map
 at 1.6~km: within 5~km of a contact every band's gradient is a little higher than 16 to 40~km away, and the gradient of
 the five spectral bands together a little more than any one band's (area under the curve 0.545 against 0.531 to 0.538,
@@ -734,7 +737,7 @@ scale the map's contacts are mostly not where the images change. Slope does no b
  & Claim & Verdict & Decisive number \\
 \hline
 H3 & Composite classes are most stable & not supported & ARI 0.40 against 0.61--0.89 \\
-T1 & Thermal IR improves the classification & slightly, by accuracy only & $+1.36$ and $+1.97$ pt, intervals above 0 \\
+T1 & Thermal IR improves the classification (\paperI) & slightly, by accuracy only & $+1.36$ and $+1.97$ pt, intervals above 0 \\
 \hline
 Q1 & Projecting the DEM changes slope & yes & unprojected: percent rise \\
 Q2 & Composite Bands runs harmonised & yes, bounded & 8.8~s, type area \\

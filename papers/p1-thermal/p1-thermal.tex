@@ -168,7 +168,7 @@ and local relief in a $9\times9$ window (1.8~km), on G200, every band stretched 
 \pmsixty\ to 1--255. Elevation itself is excluded, and the Viking bands carry topographic shading
 (Section~\ref{sec:data}). %% KB §31.2, §30.3, §14.2, §69.50 (W5); condensed 2026-12-06: the subsection moved whole to Paper II
 
-\subsection{The diurnal-contrast index}
+\subsection{The diurnal-contrast index} \label{sec:index}
 
 Since calibrated inertia is unavailable, a relative index was formed: each THEMIS band is scaled by its own 2nd and
 98th percentiles to $[0,1]$ and night is subtracted from day, giving a dimensionless value in $[-1,1]$ that is high for
@@ -233,7 +233,7 @@ Night IR & & & & & 1 \\
 \subsection{What the thermal pair can and cannot do} \label{sec:thermal}
 
 Inside one area the diurnal-contrast index behaves as a material signal should. On the object-based classes of Ius
-Chasma (Section~\ref{sec:methods}), the steep canyon wall (mean slope $21.5^{\circ}$) and the mantled chasma floor ($17.0^{\circ}$) are the two   %% was Section~\ref{sec:segments}
+Chasma (Section~\ref{sec:index}), the steep canyon wall (mean slope $21.5^{\circ}$) and the mantled chasma floor ($17.0^{\circ}$) are the two   %% was Section~\ref{sec:segments}
 steepest units, yet differ by 0.46 in the index at opposite signs, and fresh crater ejecta come out damped against the
 plateau (Figure~\ref{fig:iusindex}). The nine classes run from $-0.467$ on wall outcrop (2.6\% of the window) and
 $-0.443$ on the lower wall and floor bedrock (3.8\%) to $+0.202$ on the dust-mantled plateau, which is 43.4\% of the
@@ -332,7 +332,7 @@ U-Net trained on hand-drawn polygons and scored on the same 14 held-out $15^{\ci
 given there. Test T1 asked whether the thermal bands improve that classification, and it was run on each kind of model.
 %% New paragraph, step 2 of the Paper II condensation (issue #2), 2026-12-05; the rest of this subsection, its table and its two figures moved from Paper II
 
-Whether the thermal bands help (test T1) was measured twice, with the prediction of little or no gain written first.
+On single pixels it was measured twice, with the prediction of little or no gain written first.   %% 2026-12-06: was "Whether the thermal bands help (test T1) was measured twice", which repeated the sentence above
 A Gaussian maximum-likelihood ablation on 2.69 million held-out pixels (Figure~\ref{fig:ablation}) finds that the
 thermal bands add $+1.3$ points (interval $+0.6$ to $+2.2$), that slope and relief alone (68.6\%) match all seven bands
 (67.0\%), and that without terrain the visible and thermal bands score below the one-class baseline (42.4\%).
@@ -422,6 +422,77 @@ polygons with all seven bands and without the two THEMIS bands, compared pixel b
 to $115^{\circ}$E and $25^{\circ}$ to $55^{\circ}$S, at 200~m, by kind of change: 22.7\% of the window changes.
 Weighted by the cosine of latitude; $1^{\circ}$ either side of $180^{\circ}$ is left out. \label{fig:thermalchange}}
 \end{figure*}
+
+%% 2026-12-06: this subsection moved here unchanged from the Discussion (it was between Section sec:scales and
+%% Limits): its numbers are results the Discussion draws on, and Section sec:scales now reads it backward
+\subsection{What the thermal bands carry: calibrated material labels} \label{sec:material}
+
+The landform labels cannot say whether the thermal bands map materials, since slope and relief predict them alone
+(Section~\ref{sec:t1}).
+The geologic map's unit groups \citep{Tanaka2014} are no material
+labels either: on a 4~km lattice of the stack they are predicted no better than by their commonest group, with or
+without the thermal bands, which add at most a point. A measured material property does better as a label. On the
+same lattice and held-out blocks, TES nightside inertia \citep{Putzig2007} in three classes fixed before the run
+(below 150, 150 to 349, and 350~tiu and above, where TES measured) is predicted at 59.3\% balanced accuracy, against
+33.3\% for chance. Without the Viking bands that falls 8.5 points; without the thermal bands, 0.4 (interval 0.0 to
+1.2), with accuracy $+0.5$ ($-0.0$ to $+1.1$), so by the rule they do not help across blocks. Within blocks they add
+0.5 points of accuracy and 0.6 balanced, both resolved. The thermal pair alone reaches 44.5\%, so it holds some of
+the material signal, nearly all of it also in the Viking colour. Crossing inertia with TES albedo
+\citep{Christensen2001} at 0.20 gives the thermophysical units of \citet{Mellon2000}: dust (low inertia, bright),
+duricrust (high inertia, bright) and sand and rock (high inertia, dark). Duricrust is the test case, since only inertia
+tells it from dust. The stack predicts the three units at 68.7\% balanced accuracy across held-out blocks, and leaving
+out Viking costs 26.1 points; leaving out the thermal bands costs 1.5 points of accuracy ($+0.1$ to $+3.4$) and 0.9
+balanced ($-0.3$ to $+2.3$), so again they do not help across blocks by the rule, and duricrust, found 53.5\% of the
+time, gains nothing from them ($-0.7$, interval $-3.9$ to $+2.2$). On two calibrated label sets, then, the display
+mosaics add about a point and do not carry the inertia contrast that separates crust from dust. Neither the edges
+nor the classifier decides this. Over three sets of inertia edges and four of unit edges, each with maximum likelihood
+and with gradient-boosted trees, the thermal bands add 0.26 to 1.85 points of accuracy across held-out blocks and pass
+the rule in 2 of the 14 runs, both on one setting (inertia classes split at 100 and 300~tiu); the trees score higher
+on every label set, by 2.5 to 7.7 balanced points, but not through the thermal pair, and duricrust gains at most 1.7
+points from it. The landform maps of \paperII\ themselves carry little of this material information.
+%% KB §69.133--§69.136; the maps-on-units result and its figure moved to Paper II, 2026-12-05
+
+A third calibrated label, independent of inertia and albedo, gives the same answer. The TES dust cover index
+\citep{Ruff2002}, read from its colour steps into dusty (below 0.94), transitional and clear ($\ge0.96$) ground
+before any model ran, agrees with the thermophysical units without being the same label (Cram\'er's $V$ 0.629). The
+stack predicts it at 58.9\% balanced accuracy across held-out blocks; leaving out the Viking bands costs 18.8
+points, the thermal bands 0.2 (accuracy $+0.1$, interval $-0.1$ to $+0.3$), so they do not help by the rule; within
+blocks they add half a point. Three calibrated label sets, then, agree (Figure~\ref{fig:material}a).
+%% KB §69.142
+
+Where, then, is the inertia contrast the night mosaic ought to hold? It is local. Within 2$^{\circ}$ windows the night
+mosaic is warmer on duricrust than on dust, with the physical sign in 77\% of them, but weakly (area under the curve
+0.556, where 0.5 is none); pooled over \pmsixty\ it is 0.516, while Viking red separates the two across the planet
+(0.328, duricrust darker) and hardly within windows (Figure~\ref{fig:material}b). The day mosaic shows no sign of it
+(0.508). The small gain the thermal bands give within blocks does not survive map coordinates either: with latitude
+and longitude added to both band sets, on the inertia classes and the units, with either classifier, at either split,
+the thermal bands help in none of the eight runs, where without coordinates they helped within blocks in three of
+the four (boosted trees on the inertia classes gained no accuracy, $+0.00$ points). Where they helped, they were
+telling the classifier where it was, as at 51~km on the landform labels (Section~\ref{sec:t1}). %% KB §69.138, §69.139; was Section~\ref{sec:landforms}
+
+Calibrated THEMIS inertia \citep{Fergason2006} measures this at the mosaics' own resolution. Read over the two type
+areas from the 100~m quantitative mosaic, without downloading its 2.5~GB tiles whole, log inertia ranks with the night
+mosaic at Spearman's $\rho=+0.603$ (Ius Chasma) and $+0.509$ (Athabasca Valles) within 10~km tiles, positive in 99\%
+and 97\% of them, the strongest local relation of any input; the diurnal-contrast index is weaker, and day infrared,
+Viking red and slope carry almost none within tiles. Across each whole window the night mosaic falls to $+0.442$ and
+$+0.185$, and at Athabasca Viking red tracks inertia more closely ($-0.493$). The display mosaics therefore do carry
+thermal inertia, as local contrast within about 10~km, and lose it beyond, where the colour of dust carries the
+material signal; a classifier that must name a surface from its pixel values across regions has little to learn from
+them. %% KB §69.144
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/material_thermal_gain.png}
+\caption{What the thermal pair adds on calibrated material labels. (a) The gain in accuracy from adding the night and
+day mosaics to the five other bands, across held-out blocks with 95\% intervals from resampling whole blocks, for
+three sets of inertia edges and four of unit edges with maximum likelihood and boosted trees, the dust cover classes,
+and the inertia classes and units with map coordinates added (grey). (b) The night mosaic and Viking red separating
+duricrust from dust: area under the curve within 1, 2 and 5$^{\circ}$ windows (median, 95\%) and pooled over
+\pmsixty. \label{fig:material}}
+\end{figure*}
+%% KB §69.135, §69.138, §69.139, §69.142, §69.143
+
+%% KB §69.136, §69.143
 
 \subsection{Lava flows} \label{sec:lava}
 
@@ -521,75 +592,6 @@ labels show the same: the pair adds half a point within blocks and nothing resol
 nothing to duricrust, the unit only inertia can tell from dust.
 %% KB §24.3, §28.10, §43.1, §56.1, §69.29, §69.86, §69.99--§69.101, §69.133, §69.134
 
-\subsection{What the thermal bands carry: calibrated material labels} \label{sec:material}
-
-The landform labels cannot say whether the thermal bands map materials, since slope and relief predict them alone
-(Section~\ref{sec:t1}).
-The geologic map's unit groups \citep{Tanaka2014} are no material
-labels either: on a 4~km lattice of the stack they are predicted no better than by their commonest group, with or
-without the thermal bands, which add at most a point. A measured material property does better as a label. On the
-same lattice and held-out blocks, TES nightside inertia \citep{Putzig2007} in three classes fixed before the run
-(below 150, 150 to 349, and 350~tiu and above, where TES measured) is predicted at 59.3\% balanced accuracy, against
-33.3\% for chance. Without the Viking bands that falls 8.5 points; without the thermal bands, 0.4 (interval 0.0 to
-1.2), with accuracy $+0.5$ ($-0.0$ to $+1.1$), so by the rule they do not help across blocks. Within blocks they add
-0.5 points of accuracy and 0.6 balanced, both resolved. The thermal pair alone reaches 44.5\%, so it holds some of
-the material signal, nearly all of it also in the Viking colour. Crossing inertia with TES albedo
-\citep{Christensen2001} at 0.20 gives the thermophysical units of \citet{Mellon2000}: dust (low inertia, bright),
-duricrust (high inertia, bright) and sand and rock (high inertia, dark). Duricrust is the test case, since only inertia
-tells it from dust. The stack predicts the three units at 68.7\% balanced accuracy across held-out blocks, and leaving
-out Viking costs 26.1 points; leaving out the thermal bands costs 1.5 points of accuracy ($+0.1$ to $+3.4$) and 0.9
-balanced ($-0.3$ to $+2.3$), so again they do not help across blocks by the rule, and duricrust, found 53.5\% of the
-time, gains nothing from them ($-0.7$, interval $-3.9$ to $+2.2$). On two calibrated label sets, then, the display
-mosaics add about a point and do not carry the inertia contrast that separates crust from dust. Neither the edges
-nor the classifier decides this. Over three sets of inertia edges and four of unit edges, each with maximum likelihood
-and with gradient-boosted trees, the thermal bands add 0.26 to 1.85 points of accuracy across held-out blocks and pass
-the rule in 2 of the 14 runs, both on one setting (inertia classes split at 100 and 300~tiu); the trees score higher
-on every label set, by 2.5 to 7.7 balanced points, but not through the thermal pair, and duricrust gains at most 1.7
-points from it. The landform maps of \paperII\ themselves carry little of this material information.
-%% KB §69.133--§69.136; the maps-on-units result and its figure moved to Paper II, 2026-12-05
-
-A third calibrated label, independent of inertia and albedo, gives the same answer. The TES dust cover index
-\citep{Ruff2002}, read from its colour steps into dusty (below 0.94), transitional and clear ($\ge0.96$) ground
-before any model ran, agrees with the thermophysical units without being the same label (Cram\'er's $V$ 0.629). The
-stack predicts it at 58.9\% balanced accuracy across held-out blocks; leaving out the Viking bands costs 18.8
-points, the thermal bands 0.2 (accuracy $+0.1$, interval $-0.1$ to $+0.3$), so they do not help by the rule; within
-blocks they add half a point. Three calibrated label sets, then, agree (Figure~\ref{fig:material}a).
-%% KB §69.142
-
-Where, then, is the inertia contrast the night mosaic ought to hold? It is local. Within 2$^{\circ}$ windows the night
-mosaic is warmer on duricrust than on dust, with the physical sign in 77\% of them, but weakly (area under the curve
-0.556, where 0.5 is none); pooled over \pmsixty\ it is 0.516, while Viking red separates the two across the planet
-(0.328, duricrust darker) and hardly within windows (Figure~\ref{fig:material}b). The day mosaic shows no sign of it
-(0.508). The small gain the thermal bands give within blocks does not survive map coordinates either: with latitude
-and longitude added to both band sets, on the inertia classes and the units, with either classifier, at either split,
-the thermal bands help in none of the eight runs, where without coordinates they helped within blocks in three of
-the four (boosted trees on the inertia classes gained no accuracy, $+0.00$ points). Where they helped, they were
-telling the classifier where it was, as at 51~km on the landform labels (Section~\ref{sec:t1}). %% KB §69.138, §69.139; was Section~\ref{sec:landforms}
-
-Calibrated THEMIS inertia \citep{Fergason2006} measures this at the mosaics' own resolution. Read over the two type
-areas from the 100~m quantitative mosaic, without downloading its 2.5~GB tiles whole, log inertia ranks with the night
-mosaic at Spearman's $\rho=+0.603$ (Ius Chasma) and $+0.509$ (Athabasca Valles) within 10~km tiles, positive in 99\%
-and 97\% of them, the strongest local relation of any input; the diurnal-contrast index is weaker, and day infrared,
-Viking red and slope carry almost none within tiles. Across each whole window the night mosaic falls to $+0.442$ and
-$+0.185$, and at Athabasca Viking red tracks inertia more closely ($-0.493$). The display mosaics therefore do carry
-thermal inertia, as local contrast within about 10~km, and lose it beyond, where the colour of dust carries the
-material signal; a classifier that must name a surface from its pixel values across regions has little to learn from
-them. %% KB §69.144
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/material_thermal_gain.png}
-\caption{What the thermal pair adds on calibrated material labels. (a) The gain in accuracy from adding the night and
-day mosaics to the five other bands, across held-out blocks with 95\% intervals from resampling whole blocks, for
-three sets of inertia edges and four of unit edges with maximum likelihood and boosted trees, the dust cover classes,
-and the inertia classes and units with map coordinates added (grey). (b) The night mosaic and Viking red separating
-duricrust from dust: area under the curve within 1, 2 and 5$^{\circ}$ windows (median, 95\%) and pooled over
-\pmsixty. \label{fig:material}}
-\end{figure*}
-%% KB §69.135, §69.138, §69.139, §69.142, §69.143
-
-%% KB §69.136, §69.143
-
 \subsection{Limits} \label{sec:limits}
 
 The central limit is in the data held. The THEMIS mosaics used here are display products, stretched region by region,
@@ -672,7 +674,7 @@ Each test of the material and landform labels and of where the thermal signal li
 hung on it a rule, written into its script before it ran; nothing was adjusted afterwards, and each prediction is
 reported held or not held whichever way it fell. The four groups, the last two from the landform tests of
 Section~\ref{sec:t1}, are copied unchanged from the project's list,
-which \paperII's supplement gives in full, but for T13, on \paperII's maps, which is left to it. %% KB §69.133--§69.144;
+which \paperII's supplement gives in full; T13, on \paperII's maps, is left to it. %% KB §69.133--§69.144; 2026-12-06: the T13 clause reworded;
 %% the groups are the report's appendix verbatim (source/mars_global_mosaic.tex), added 2026-12-05
 %% 2026-12-06: T13 (four predictions, three held) cut; its result is Paper II's (the maps on the thermophysical units),
 %% so the group's counts went from twenty-two and eighteen to eighteen and fifteen
