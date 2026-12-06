@@ -119,7 +119,7 @@ The screens rejected 161 Crater pieces that lay outside rims, 345 edifice, 146 a
 pieces, and 680 new valley strips. Of 1,049 craters measured for a new disc 693 were placed, of 1,269 valley strips
 589, and of 592 troughs 119. Against the second label set the hills train in 150 blocks where they trained in 2, and
 the lava tubes in 11 where they trained in 3; the edifice polygons still train in 23 blocks and are held out in 3,
-which is why their score is Tharsis ground (Section~\ref{sec:discussion}). %% KB §69.49
+which is why their score is Tharsis ground (Section~\ref{sec:limits}). %% KB §69.49; 2026-12-06: was Section~\ref{sec:discussion}, which holds this in its Limits
 
 Two rules were changed after the first polygons were read on hillshade sheets and before the set that stands was
 written. The first run placed 315 lava-tube chains from closed depressions outside crater rims; at full resolution
@@ -312,7 +312,7 @@ differ by a few tenths from the lead map's; ``trained again'' the same labels an
 thermal'' the same labels on five bands; ``cut only'' and ``added only'' the two halves of the third label set's
 change (Section~\ref{sec:v3}); ``with squares'' the retraining against the extra edifice, trained on the first
 other draw's polygons and the 420 squares; ``rate fixed'' the same squares trained again at the control's learning
-rate, a run decided after ``with squares'' was scored (Appendix~\ref{app:predictions}). Each column is one training. %% KB §69.110, §69.125, §69.126
+rate, a run decided after ``with squares'' was scored (Section~\ref{app:predictions}). Each column is one training. %% KB §69.110, §69.125, §69.126; 2026-12-06: "Appendix" became "Section", as elsewhere in the supplement
 \begin{table*}[t]
 \centering
 \caption{Producer's accuracy by class, and the overall scores, of each U-Net training (per cent; $\kappa$ as a fraction). \label{tab:perclass}}
@@ -376,9 +376,10 @@ $5,\,-2$ & 74.2 & 89.1 & 92.7 & 93.2 & 91.4 & 95.3 & 83.1 & 88.1 \\
 
 \section{The four- and seven-class rounds} \label{app:rounds}
 
-This section gives the first two rounds of labels as the report gave them. Section~\ref{sec:evolved} summarises
+This section gives the first two rounds of labels in full. Section~\ref{sec:evolved} summarises
 them, and their scores are in Table~\ref{tab:svm} and Figure~\ref{fig:baselines}.
 %% Moved from Paper II's results, steps 3-5 of the Paper II condensation (issue #2), 2026-12-05; unchanged but for references
+%% 2026-12-06: "as the report gave them" became "in full": the coursework report is not a source a reader can see
 
 \subsection{The landform classification} \label{sec:landforms}
 
@@ -450,11 +451,11 @@ edifice units, 4.15 times its share of \pmsixty, and apron 36.7\% of the apron u
 however, takes 33.0\% of \pmsixty\ against 6.5\% of the held-out label area, and lava tube's producer's accuracy
 falls from 0.665 to 0.063. %% KB §69.24; logs\d18_verdict.json, logs\geomap_check_v2.json
 
-Seven classes are nevertheless the scheme this paper presents. They separate impact craters from the
+Seven classes are nevertheless the scheme \paperII\ presents. They separate impact craters from the
 volcanic shields that the four-class Crater class took in, and name volcanic edifices, aprons and fluvial channels,
 which four classes cannot; the cost, measured above and in Section~\ref{sec:dl}, falls on the original classes.
 The four-class maps are kept beside them, and the maps the paper leads with are those on the third label set
-(Section~\ref{sec:v3}). %% KB §69.26 (D28), §69.82 (D36)
+(Section~\ref{sec:v3}). %% KB §69.26 (D28), §69.82 (D36); 2026-12-06: "this paper" became \paperII, the supplement not being a paper
 
 \begin{figure*}[t]
 \centering
@@ -615,7 +616,7 @@ four or five bands the clusters are free to settle differently in each half, whi
 terrain and is smooth. Stability across trainings is therefore not evidence that a class means something, and its
 absence is not evidence against: the composite's classes are the ones that follow the canyon walls, floor and plateau.
 The supervised runs later in the project showed the same pair of properties at larger scale, a second training of the
-lead U-Net moving its score by under a point and its edifice area by half (Section~\ref{sec:discussion}). %% KB §47.3, §47.5, §69.106
+lead U-Net moving its score by under a point and its edifice area by half (Section~\ref{sec:limits}). %% KB §47.3, §47.5, §69.106; 2026-12-06: was Section~\ref{sec:discussion}
 
 \begin{figure*}[t]
 \centering

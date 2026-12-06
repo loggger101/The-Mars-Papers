@@ -244,3 +244,21 @@ pages, 15 -> 12 figures. Supplement unchanged.
 | III, supplement | prediction H4-1: "The agent expected this one to fail" names the AI assistant, as the acknowledgments do |
 
 No number changed. Pages are as above.
+
+## The bibliography checked and the supplement read (2026-12-06)
+
+Each of the 44 DOIs in `bib/references.bib` was resolved at doi.org and its registered title, year, authors, journal,
+volume and pages compared with the entry. 40 matched outright. The four flagged were sound: Tanaka2014's title names
+the map's series and scale; Ronneberger2015 is registered under its Lecture Notes series; Kunsch1989 differed by a
+LaTeX umlaut; GDAL cites the project's concept DOI as GDAL asks, which resolves to the latest release. Mellon2000's
+registered record lists only its first author; Semantic Scholar lists the four the entry gives. He2016 and Lin2017
+gained DOIs, each matched at doi.org and OpenAlex, and Lin2017's pages became the IEEE record's (2999--3007, not the
+CVF open-access 2980--2988). The three claims quoted from other papers were read in their abstracts and hold:
+Silburt2019's 92%, Wilhelm2020's 16,150 samples of fifteen landforms, Luo2009's map edited by eye.
+
+| Document | Change |
+|---|---|
+| supplement | S1 and S5 pointed to Paper II's whole Discussion for statements in its Limits; now to `sec:limits` (label added in Paper II) |
+| supplement | S3 cited "Appendix S2"; now "Section S2", as elsewhere; S4 no longer says "as the report gave them" (a source the reader cannot see) or "this paper" for Paper II |
+
+Every prediction count in S2 was re-added from its items: 33 and 21 held, 61 and 45, 94 and 66, each group's own.
