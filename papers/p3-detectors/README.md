@@ -1,7 +1,7 @@
 # Paper 3: craters, closed depressions and channels
 
-**Working title:** Impact Craters, Closed Depressions and Channels on Mars at ±60° from an Elevation Model and Image
-Gradients
+**Title:** An Elevation Model Finds Half of Mars's Craters and Few of Its Valleys:
+Closed Depressions, Image-Gradient Rims and Routed Channels at ±60°
 
 The report's detection material, moved out of paper 2 on 2026-12-05 by `tools/split_paper3.py`: the closed-depression
 and channel methods, the crater results (fill depth against the Robbins catalogue, image-gradient rims, H4) and the
