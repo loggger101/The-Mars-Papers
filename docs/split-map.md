@@ -101,3 +101,28 @@ unchanged, into `papers/p2-landforms/p2-supplement.tex` as sections S1-S3 (table
 supplement read each other's labels through `xr`, so "Appendix~\ref{...}" became "Supplement~\ref{...}" in the paper
 and nothing else in either text changed. Paper II: 36 -> 30 pages. Papers I and III each carry their own predictions
 appendix, copied verbatim from the report's groups that belong to them; the supplement keeps the whole list.
+
+## Paper II's condensation (issue #2)
+
+The author decided not to split Paper II again but to condense it: lead with the third label set, move the four- and
+seven-class rounds to the supplement, move test T1 to Paper I, and move the four-class map to the supplement. The
+plan, step by step, is on issue #2. `tools/condense_p2.py` does each step once.
+
+**Step 1 (2026-12-05): what belongs to Papers I and III leaves Paper II.** Three subsections Paper III had no copy of
+were copied into it whole: *Who judged what* (with the candidate-review figure, `fig:review`), *Against earlier
+automated mapping* and *Future work*; references to labels only Paper II defines point at `\paperII`, each with its
+`%% was ...` comment. Paper III trims them under issue #9. Paper II then lost:
+
+| Where | What went | To |
+|---|---|---|
+| Abstract | closed depressions, routed channels, lava flows, the hypothesis count and H4's rims; H3's verdict came in | III, I |
+| Introduction | "Section answers each" now says which paper tests which hypothesis | |
+| Pipeline caption | the candidate counts | III |
+| Who judged what | the candidate review, `fig:review`, the margins and channel readings and their checks | III, I |
+| Hypotheses | the H1, H2 and H4 discussion; Q5 and T7; table rows H1, H2, H4, T3, T7, Q5 | I, III |
+| Against earlier automated mapping | the crater (Silburt) and valley (Luo, Alemanno) comparisons | III |
+| Limits | the detector paragraph and the candidate-review precisions | III (already in its Limits) |
+| Future work | the H1 margins, H2 rilles and crater-diameter steps (five steps become three) | I, III |
+| Conclusions | items on crater rims and routed channels, and the H2 clause | III |
+
+Paper II: 30 -> 29 pages, 30 -> 29 figure panels. Paper III: 17 -> 18 pages.
