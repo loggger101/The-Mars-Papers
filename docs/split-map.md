@@ -262,3 +262,19 @@ Silburt2019's 92%, Wilhelm2020's 16,150 samples of fifteen landforms, Luo2009's 
 | supplement | S3 cited "Appendix S2"; now "Section S2", as elsewhere; S4 no longer says "as the report gave them" (a source the reader cannot see) or "this paper" for Paper II |
 
 Every prediction count in S2 was re-added from its items: 33 and 21 held, 61 and 45, 94 and 66, each group's own.
+
+## Each paper and its materials stand alone, with no passage repeated that one of them does not need (2026-12-06)
+
+| Document | Change |
+|---|---|
+| supplement | S2 listed all 94 of the project's predictions, those of Papers I and III among them (word for word as their own appendices give them). It now lists only Paper II's: the runs behind the lead maps, Q6 and T13; 38 predictions, 25 held. The U-Net retrained without the thermal bands (T1, T2) is Paper I's test and stays in Paper I's appendix. Papers I's and III's appendix openings no longer say the supplement gives their predictions in full |
+| II | the THEMIS paragraph cut to one sentence that points to Paper I, whose argument rests on the labels and stretches; the Viking sentences said in Paper II's own shorter words; the T1 summary cut to its verdict; the diurnal-contrast index in the pipeline caption points to Paper I |
+| III | the project's four goals, listed in Paper II, cut to one clause; the "global mosaics ... available for years" framing, the extent, the methods opening, the co-registration and the automated-readings sentence reworded and shortened so as not to repeat Papers I's and II's; the cubic-warp comparison left to Paper II |
+| I | the "available for years ... three coordinate frames" framing, Paper II's, cut to one clause; the data statement lists this paper's products, not Paper II's maps and models; the T1 section names the three label sets, their held-out polygons and the seven classes, so the 237 and 1,652 polygons read without Paper II |
+| tools | `check_numbers.py` ignores `\citealt` and the citation-alias commands, as it did `\citep`; a planted number is still caught |
+
+Shared 12-word runs, words of the first document, before -> after this pass: I-II 697 -> 620, I-III 492 -> 492
+(Paper III's reworded sentences were mostly shared with Paper II), II-III 680 -> 617, I-supplement 731 -> 60,
+III-supplement 382 -> 60. What is left is what each paper needs to stand alone and journals expect to recur: the
+author block and keywords, the acknowledgments, the data statements' licences, the reference data's identities, the
+two type areas' coordinates and the appendices' opening sentence.

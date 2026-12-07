@@ -50,8 +50,8 @@
 \affiliation{organization={Florida Institute of Technology}, city={Melbourne}, state={FL}, postcode={32901}, country={USA}}
 
 \begin{abstract}   % AASTeX sets the title block when the abstract ends, so the supplement's note is its abstract
-This supplement to \citet[hereafter Paper~II]{EdwardsPaperII} holds the rules of its third label set, the predictions written before each run of
-the project with their outcomes, the U-Net trainings class by class and block by block, the first two label rounds, the object-based
+This supplement to \citet[hereafter Paper~II]{EdwardsPaperII} holds the rules of its third label set, the predictions written before each of its
+runs and tests with their outcomes, the U-Net trainings class by class and block by block, the first two label rounds, the object-based
 classes and H3, and the retraining against the extra volcanic edifice. Section, figure and
 table numbers without an S refer to \paperII. %% made 2026-12-05 by tools/make_supplement.py from Paper II's
 %% three appendices, unchanged
@@ -146,10 +146,13 @@ flanks of the Tharsis volcanoes, so those deposits pass without it, which added 
 
 Each run behind the lead maps had its predictions, and where a choice hung on it a rule, written into its script
 before it ran; nothing was adjusted afterwards, and each prediction is reported held or not held whichever way it
-fell. They are listed here in the order the runs were made, with the number that decided each. Of the 33 written for those runs, 21
-held; with the 61 written since for the tests that followed, 45 of them held, 66 of 94 held. A prediction that failed is as much a result as one that held: the U-Net's score on the third label set was
+fell. They are listed here in the order the runs were made, with the number that decided each. Of the 31 written for those runs, 20
+held; with the 7 written since for this paper's tests that followed, 5 of them held, 25 of 38 held. A prediction that failed is as much a result as one that held: the U-Net's score on the third label set was
 above the range written for it, which is why a leak was sought before the score was believed
 (Section~\ref{sec:v3}). %% KB §69.76, §69.81, §69.84, §69.86, §69.88, §69.93, §69.96, §69.106, §69.108, §69.125
+%% 2026-12-06: the counts are this section's own items, added up: 9+10+4+3+5 = 31 written for the runs, 5+9+3+2+1 = 20
+%% held; Q6 (3, 2 held) and T13 (4, 3 held) = 7 and 5; 38 and 25 in all. Was 33 and 21, 61 and 45, 94 and 66,
+%% when the section also listed Papers I's and III's predictions and the U-Net without the thermal bands
 
 \emph{The maps on the third label set} (nine, written while the U-Net trained and before any map existed; five
 held). The 237 polygons are the second label set's held-out polygons, the 1,652 the third's.
@@ -180,13 +183,6 @@ random from the training blocks, and scored on them.
 \item[F6] The second draw repeats all five. \emph{Four held}: 85.4\% and 69.2\%, the lead over the support vector
 machine resolved, the support vector machine not separated from the nearest polygon. \emph{The fifth did not}: the
 lead over the nearest training polygon is not resolved by accuracy on that draw, whose polygons lean to apron.
-\end{enumerate}
-
-\emph{The U-Net without the thermal bands} (two; one held).
-\begin{enumerate}
-\item[T1] Its accuracy is within 3 points of the seven-band model's on each polygon set. \emph{Not held}: 6.4 and 7.6
-points lower.
-\item[T2] The difference is not resolved when the blocks are resampled. \emph{Held} on each set.
 \end{enumerate}
 
 \emph{Cutting the polygons and adding new ones, apart} (four; three held).
@@ -230,91 +226,29 @@ not counted above, the same five come out: E1 not held (83.2\%, 3.4 points below
 E3 held (1.0 and 0.0 points from the lead model); E4 held (6.7\%, below all three); E5 held (81.0\%).
 %% KB §69.125, §69.126
 
-\emph{The tests run after the maps}. The hypotheses and questions of
-Section~\ref{sec:hypdisc}, the crater and channel tests of \citet[hereafter Paper~III]{EdwardsPaperIII}, the material-label tests of \citet[hereafter Paper~I]{EdwardsPaperI}, and the maps of the thermal   %% was Sections~\ref{sec:craters}, \ref{sec:channels} and \ref{sec:hypdisc} ... and \ref{sec:material}
-bands' effect in \paperI, wrote their predictions the same way, before each first run, as did the   %% was Section \ref{sec:landforms}, steps 3-5 of the Paper II condensation (issue #2), 2026-12-05
-checks of their own settings. %% KB §69.132--§69.144, §69.148, §69.149
+\emph{The tests run after the maps}. The question Q6 of Section~\ref{sec:hypdisc} and the lead maps' check on
+the thermophysical units wrote their predictions the same way, before each first run. The project's other tests,
+and the U-Net retrained without the thermal bands, belong to the companion papers and are listed in their
+appendices: the material labels, the thermal signal and test T1 in \citet[hereafter Paper~I]{EdwardsPaperI},
+the crater rims and the channels in \citet[hereafter Paper~III]{EdwardsPaperIII}.
+%% KB §69.132--§69.144, §69.148, §69.149; rewritten 2026-12-06: this section now lists only Paper II's predictions
 
-\emph{H4 and Q6} (six; four held).
+\emph{The unit-contact question Q6} (three; two held).
 \begin{enumerate}
-\item[H4-1] The five spectral bands' gradient finds the rims of more than half the large named craters. \emph{Held}: 104
-of 109. The AI assistant that wrote it expected this one to fail.   %% 2026-12-06: "The agent" named as Paper II's acknowledgments name it
-\item[H4-2] Each spectral input finds more than its chance, the binomial lower bound above 5\%. \emph{Held} for all.
-\item[H4-3] Slope finds more than the composite, and the composite fewer than fill depth's 68\%. \emph{Not held}: 104
-each, and more than fill depth.
 \item[Q6-1] The composite marks the geologic map's contacts better than any single band, resolved. \emph{Held}: $+0.007$.
 \item[Q6-2] Every input does better than at the contacts rotated in longitude. \emph{Held}.
 \item[Q6-3] Slope does better than every spectral input. \emph{Not held}: $-0.004$ against the composite, unresolved.
 \end{enumerate}
 
-\emph{H2 at its second stage, on the geologic map's rilles and channels} (four; two held), \emph{and across its
-settings} (four; three held).
+\emph{The lead maps on the thermophysical units} (four; three held). Crossed with the TES dust, duricrust and sand-and-rock units (Section~\ref{sec:v3}).
 \begin{enumerate}
-\item[P1] In the five shared blocks the rilles are steeper, resolved. \emph{Not held}: $+3.25$, unresolved.
-\item[P2] Thermal does not separate them, $|d|<0.5$. \emph{Held}, narrowly: $-0.49$.
-\item[P3] So H2 is not supported. \emph{Held}.
-\item[P4] Over every mapped piece the rilles are steeper, resolved. \emph{Not held}: $+0.50$, unresolved.
-\item[S1] Not supported in all nine settings of floor window and piece length. \emph{Held}.
-\item[S2] The rilles steeper in at least seven of nine. \emph{Held}: all nine.
-\item[S3] $|d|<0.5$ in at least five of nine. \emph{Held}: six.
-\item[S4] The smallest resolvable shift exceeds the observed difference. \emph{Not held}: the two are equal, $+3.25$.
-\end{enumerate}
-
-\emph{H4 below 100~km} (four; four held).
-\begin{enumerate}
-\item[K1] The composite finds more than half of the 50--100~km craters. \emph{Held}: 79.4\%.
-\item[K2] Its share falls with size. \emph{Held}: 62.3, 77.3 and 79.4\%.
-\item[K3] Fresh rims are found more often than degraded ones in every bin. \emph{Held}.
-\item[K4] Night infrared finds fewer than the composite in every bin. \emph{Held}: 26.4 to 34.6\%.
-\end{enumerate}
-
-\emph{Material labels} (twenty-two; eighteen held). T10 on inertia classes, T11 on thermophysical units, T12 across
-edges and classifiers, T16 on dust cover; across held-out blocks unless stated.
-\begin{enumerate}
-\item[T10] Thermal adds under 3 points; more within blocks than across; Viking costs more than thermal; the stack
-reaches 43.3\% balanced. \emph{All four held}: $+0.5$; $+0.54$ against $+0.51$; 8.5 against 0.4; 59.3\%.
-\item[T11] The same four, and duricrust gains most from thermal. \emph{Three held}; \emph{not held}: more within
-blocks ($+0.8$ against $+1.5$) and duricrust ($-0.7$).
-\item[T12] Thermal does not help on any of the five new label settings with maximum likelihood (\emph{not held}: it
-helps on inertia 100/300); under 3 points in all 14 runs (\emph{held}: at most 1.85); the trees at least as good on
-five of seven (\emph{held}: seven); thermal helps with the trees on at most two (\emph{held}: one); duricrust gains
-under 2 points in all eight unit runs (\emph{held}: at most 1.7).
 \item[T13] The U-Net's edifice is dust-rich (\emph{not held}: 1.32); its craters and channels lean to sand and rock
 (\emph{held}); Cram\'er's $V$ under 0.30 on both maps (\emph{held}); the support vector machine's higher
 (\emph{held}, narrowly).
-\item[T16] On dust cover thermal does not help across blocks, helps within, costs less than Viking, and the stack
-reaches 43.3\% balanced. \emph{All four held}.
 \end{enumerate}
-
-\emph{Where the thermal signal is} (fifteen; nine held). T14 on duricrust against dust within windows, T15 with map
-coordinates, the block-size check, T17 against THEMIS inertia.
-\begin{enumerate}
-\item[T14] Night infrared is higher on duricrust within 2$^{\circ}$ windows (\emph{held}: 0.556); pooled it is under
-0.55 (\emph{held}: 0.516); it beats Viking red within windows (\emph{held}, narrowly); day infrared is lower on
-duricrust (\emph{not held}: 0.508).
-\item[T15] With coordinates the trees' thermal gain within blocks shrinks on both label sets (\emph{not held}: not on the
-inertia classes' accuracy) and still helps (\emph{not held}: on neither); coordinates alone reach 43.3\% on the units
-(\emph{held}: 80.5\%); thermal does not help across blocks with coordinates (\emph{held}).
-\item[B] Errors decorrelate within 890~km (\emph{not held}: 2,400~km for the inertia classes); 30$^{\circ}$ blocks
-widen the intervals by under half (\emph{held}); the verdicts are the same (\emph{held}).
-\item[T17] Night infrared tracks inertia over each whole window, $\rho$ above 0.3 (\emph{not held}: $+0.185$ at
-Athabasca); more within 10~km tiles (\emph{held}: $+0.603$ and $+0.509$); more than the diurnal-contrast index
-(\emph{held}); Viking red's $|\rho|$ below night infrared's (\emph{not held}: $-0.493$ at Athabasca).
-\end{enumerate}
-
-\emph{The thermal bands mapped over \pmsixty} (six; five held). The four-class support vector machine with and
-without each band group, compared pixel by pixel over the whole extent rather than on the held-out polygons.
-\begin{enumerate}
-\item[M1] Without the thermal bands under 15\% of \pmsixty\ changes class. \emph{Held}: 14.9\%.
-\item[M2] The largest single change is between Crater and Normal Ground. \emph{Held}: Normal Ground with the bands
-and Crater without, 3.7\% of \pmsixty.
-\item[M3] Without them lava tube covers more of \pmsixty. \emph{Held}: 12.3\% against 10.7\%.
-\item[M4] At 400~m, removing the visible bands changes more of the map than removing the thermal bands.
-\emph{Held}: 27.4\% against 17.1\%.
-\item[M5] Slope and relief alone change the most of the three sets. \emph{Held}: 28.9\%.
-\item[M6] Without the thermal bands the 400~m map changes within 2 points of the 200~m map's 14.9\%. \emph{Not held}:
-17.1\%.
-\end{enumerate}
+%% 2026-12-06: Q6-1 to Q6-3 and T13 copied unchanged from the groups this section used to hold, which also
+%% listed Papers I's and III's predictions (H4, H2, H4 below 100 km, the material labels, where the thermal
+%% signal is, the thermal bands mapped); those are in each paper's own appendix
 
 \section{The U-Net trainings class by class and block by block} \label{app:perclass}
 

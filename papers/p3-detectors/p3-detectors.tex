@@ -73,23 +73,23 @@ Craters and channels are the landforms an elevation model should find most direc
 depression, which the \texttt{Fill} operation of hydrological software floods \citep{Jenson1988}, and a channel is
 where flow routed downhill on the filled surface gathers \citep{OCallaghan1984}. Visible albedo separates bright dust
 from dark basalt \citep{Ruff2002}, and the diurnal temperature contrast seen in thermal infrared follows thermal
-inertia \citep{Mellon2000, Putzig2007}, so both may add what the elevation model misses. The global mosaics that hold
-each of these quantities have been available for years \citep{Archinal2003, Edwards2011, Fergason2018}, but they come
-on three different coordinate frames; \citet[hereafter Paper~II]{EdwardsPaperII} describes the one stack they were brought onto.
+inertia \citep{Mellon2000, Putzig2007}, so both may add what the elevation model misses. All three are global
+mosaics \citep{Archinal2003, Edwards2011, Fergason2018}, each on its own coordinate frame;
+\citet[hereafter Paper~II]{EdwardsPaperII} describes the one stack they were brought onto.
+%% 2026-12-06: "The global mosaics that hold each of these quantities have been available for years, but they come on
+%% three different coordinate frames" is Paper II's sentence; said here in fewer words
 
 Automated mapping of Mars has mostly taken one landform at a time. Crater detection has moved from handcrafted
 image features to convolutional neural networks \citep{DeLatte2019}, which find craters in lunar elevation models
 \citep{Silburt2019} and in Mars data \citep{Lee2019}; valley networks were mapped across the planet by an algorithm
-that recognises valleys in topography, its output then edited by eye \citep{Luo2009}. Here the visible, thermal-infrared and elevation
-mosaics are stacked first, and craters and channels are taken from the one stack and scored against independent
-catalogues. %% KB §69.40; trimmed to Paper III under issue #9, 2026-12-05 (the landform-mapping sentence went with Paper II)
+that recognises valleys in topography, its output then edited by eye \citep{Luo2009}. Here craters and channels are
+taken from an elevation model co-registered with the visible and thermal-infrared mosaics, and each detector is scored
+against catalogues it never saw. %% KB §69.40; trimmed to Paper III under issue #9, 2026-12-05 (the landform-mapping sentence went with Paper II); reworded 2026-12-06, the stacking clause being Paper II's
 
-This paper reports the crater and channel detectors built on that stack and how they score. The project behind it
-had four goals: (1) one co-registered stack of Viking visible colour, THEMIS day and night infrared and HRSC/MOLA
-topography on a single grid; (2) maps of the three landform families, first in a type area and then across the whole
-extent; (3) a test of whether the thermal infrared separates surfaces that visible light cannot; and (4) a score for
-every product against something it never saw. This paper serves goal (2) for craters and channels, and goal (4) for
-both; the landform maps of goal (2) are reported in \paperII\ and goal (3) in \citet[hereafter Paper~I]{EdwardsPaperI}. Of the four hypotheses set when
+This paper reports those detectors and how they score. It is one of three from a project that asked whether one
+stack separates lava, water and impact landforms: the landform maps made from the stack are reported in \paperII,
+and what the thermal infrared adds in \citet[hereafter Paper~I]{EdwardsPaperI}. %% 2026-12-06: the project's four goals, listed in full in Paper II, cut to the clause this paper needs
+Of the four hypotheses set when
 the project was proposed, two are tested here: H2, that fluvial channels have shallower gradients than volcanic ones
 and the two separate on gradient against thermal response; and H4, that crater rims found from image gradients recover
 most of the 141 named craters larger than 100~km. Of the six narrower questions the plan that followed asked, Q1 to
@@ -124,28 +124,26 @@ references (Section~\ref{sec:channels}). %% KB §41, §6, §69.134, §54.4; trim
 
 \subsection{The analysis extent and the type areas}
 
-No global THEMIS night mosaic exists: coverage stops at $\pm60^{\circ}$. The analysis stack was therefore bounded at
-\pmsixty; 86.6\% of Mars lies within it (\paperII\ maps the extent). Two type areas prove methods before
-they run at \pmsixty: Ius Chasma ($271$--$286^{\circ}$E, $6$--$13^{\circ}$S), a canyon with the Louros Valles
+The stack, and so every detector, covers \pmsixty, where the THEMIS night mosaic ends: 86.6\% of Mars (\paperII\
+maps the extent). Each detector was first proven in one of two type areas: Ius Chasma ($271$--$286^{\circ}$E, $6$--$13^{\circ}$S), a canyon with the Louros Valles
 tributaries, and Athabasca Valles ($150$--$162^{\circ}$E, $4$--$14^{\circ}$N), the flood lava (Figure~\ref{fig:review}).
-%% KB §14.3, §15.4, §16, §42.1; condensed 2026-12-06: the extent's rows, relief and polar losses, the locator figure and the
+%% KB §14.3, §15.4, §16, §42.1; reworded 2026-12-06 so as not to repeat Paper I's two sentences; condensed 2026-12-06: the extent's rows, relief and polar losses, the locator figure and the
 %% processing-chain figure are Paper II's, the Athabasca type-area figure Paper I's; Figure fig:review shows both windows
 
 %% ====================================================================================================
 \section{Methods} \label{sec:methods}
 
-Every product and figure has a script that regenerates it \citep{Edwards2026data}; \paperII\ describes the processing
-environment and outlines the whole chain from the source mosaics to the maps, of which this paper reports the
-detector branch. %% KB §2.1, §2.4, §12.1, §69.38; condensed 2026-12-06 (the software stays cited below, under \software)
+The detectors are one branch of the processing chain that \paperII\ outlines, with its software and workstation;
+scripts that regenerate every product and figure here are released with the data \citep{Edwards2026data}.
+%% KB §2.1, §2.4, §12.1, §69.38; condensed 2026-12-06 (the software stays cited below, under \software); reworded the same day so as not to repeat Paper I's sentence
 
 \subsection{Co-registration on one grid}
 
-\paperII\ gives the co-registration in full; what the detectors rest on is this. The common grid is read from the
-night mosaic itself: equidistant cylindrical, central meridian $180^{\circ}$, sphere radius 3,396,190~m
-\citep{Archinal2018}, at 100~m (G100) and as its exact $2\times2$ aggregation at 200~m (G200). The DEM cell is
-199.99999~m on this sphere, so a nearest-neighbour warp to G200 reproduces 262,144 of 262,144 sampled source pixels
-exactly, where a cubic warp alters 36\% of them by up to 28~m; terrain is therefore computed on G200 and imagery on
-G100. Slope, aspect and hillshade are computed by Horn's method \citep{Horn1981} in metres on the projected grid, which
+The detectors run on the grid of \paperII, which takes the night mosaic's own frame (equidistant cylindrical,
+central meridian $180^{\circ}$, on the 3,396,190~m sphere of \citealt{Archinal2018}) at 100~m (G100) and, aggregated
+$2\times2$, at 200~m (G200). On that sphere the elevation model's cell is 199.99999~m, so warping it to G200 by
+nearest neighbour reproduces every one of 262,144 sampled source pixels (\paperII\ compares other resamplings), so
+the detectors read the elevation model's own heights; terrain is computed on G200 and imagery on G100. Slope, aspect and hillshade are computed by Horn's method \citep{Horn1981} in metres on the projected grid, which
 removes the vertical factor that derivatives on the degree grid carry. The DEM's last column proved defective (nodata
 in 24,335 rows and wrong values elsewhere); it was replaced by the mean of its two neighbours and the affected
 products were recomputed over that column only. %% KB §28.1, §28.2, §20, §54; condensed 2026-12-06 from the report's
@@ -204,10 +202,9 @@ Each of the automated readings was given a check, registered before it began, an
 or not they passed. The process read candidates from contact sheets that show each one in four panels at 100~m (local
 relief, a hillshade, Viking colour and day infrared) with no review field, index or slope shown. Blind on 48
 candidates the author had already judged, it agreed with the author at chance (46.5\%, \kap\,0.08), so the candidate
-review stayed the author's. Its channel review and its channel origins failed their repeat checks too. At the
-author's decision those readings are in the data all the same, each row marked as automated, and no decision of the
-author's is overwritten by one; the paper gives each with its measured agreement and says so wherever a number rests
-on them. %% KB §69.51, §69.52, §69.53, §69.55, §69.105; trimmed to Paper III under issue #9, 2026-12-05
+review stayed the author's. Its channel review and its channel origins failed their repeat checks too. They are kept,
+at the author's decision, as rows marked automated that never replace one of the author's, and every number below
+that rests on them says so and gives their measured agreement. %% KB §69.51, §69.52, §69.53, §69.55, §69.105; trimmed to Paper III under issue #9, 2026-12-05; reworded 2026-12-06, Paper II's sentence being the report's
 
 \section{Results} \label{sec:results}
 
@@ -570,7 +567,7 @@ readings of Section~\ref{sec:who}; the author directed the work and is responsib
 Each test of the crater rims and the channels had its predictions, and where a choice hung
 on it a rule, written into its script before it ran; nothing was adjusted afterwards, and each prediction is
 reported held or not held whichever way it fell. The three groups are copied unchanged from the project's
-list, which \paperII's supplement gives in full, but for the unit-contact question Q6, which is \paperII's. %% KB §69.132;
+list. %% KB §69.132; 2026-12-06: "which Paper II's supplement gives in full, but for ... Q6" cut: the supplement now lists only Paper II's predictions, Q6 among them;
 %% the groups are the report's appendix verbatim (source/mars_global_mosaic.tex), added 2026-12-05
 %% 2026-12-06: Q6-1 to Q6-3 cut (Q6 is answered in Paper II), so the first group went from "H4 and Q6 (six; four held)"
 %% to "H4 (three; two held)"
