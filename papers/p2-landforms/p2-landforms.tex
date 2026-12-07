@@ -14,11 +14,13 @@
 \newcommand{\lAv}{\textit{lAv}}
 %% The companion paper of the pair: paper 1 (p1-thermal) is Paper I, paper 2 (p2-landforms) Paper II. Until the
 %% companion has a preprint to cite it is named this way; at submission make the name a citation (e.g. with
-%% \defcitealias and \citetalias). Each sentence that now points to it keeps, in a comment at the end of its line,
+%% \defcitealias and \citetalias). Done 2026-12-06: each is bib/references.bib's EdwardsPaperI/II/III, its first
+%% use in the body a full \citet with "hereafter", the rest \citetalias. Each sentence that now points to it keeps, in a comment at the end of its line,
 %% the report label it used to point to (docs/split-map.md).
-\newcommand{\paperI}{Paper~I}
-\newcommand{\paperII}{Paper~II}
-\newcommand{\paperIII}{Paper~III}   % p3-detectors, from 2026-12-05
+\defcitealias{EdwardsPaperI}{Paper~I}\defcitealias{EdwardsPaperII}{Paper~II}\defcitealias{EdwardsPaperIII}{Paper~III}   % 2026-12-06: the companions became citations
+\newcommand{\paperI}{\citetalias{EdwardsPaperI}}
+\newcommand{\paperII}{\citetalias{EdwardsPaperII}}
+\newcommand{\paperIII}{\citetalias{EdwardsPaperIII}}   % p3-detectors, from 2026-12-05
 \hyphenation{Volcanism}   % kept whole in the keyword line (KB §69.160)
 
 \shorttitle{Landforms of Mars at $\pm60^{\circ}$}
@@ -72,7 +74,7 @@ three different coordinate frames, and a usable stack of them is not a given. Wh
 lava, water and impact landforms was the question of the project behind this paper.
 
 Automated mapping of Mars has mostly taken one landform at a time, craters and valley networks above all, each with
-methods of its own \citep{DeLatte2019, Luo2009}; \paperIII\ sets the project's crater and channel detectors against
+methods of its own \citep{DeLatte2019, Luo2009}; \citet[hereafter Paper~III]{EdwardsPaperIII} sets the project's crater and channel detectors against
 them. %% 2026-12-06: the crater-detection (DeLatte, Silburt, Lee) and valley-network (Luo) sentences are Paper III's introduction; one clause and a pointer stay
 Landform classes have been
 mapped without labels, from topographic attributes \citep{Bue2006}, and with a convolutional network trained on
@@ -84,7 +86,7 @@ goals: (1) one co-registered stack of Viking visible colour, THEMIS day and nigh
 a single grid; (2) maps of the three landform families, first in a type area and then across the whole extent; (3) a
 test of whether the thermal infrared separates surfaces that visible light cannot; and (4) a score for every product
 against something it never saw. The crater and channel detectors of goal (2) are reported in \paperIII\ and goal (3)
-in \paperI. %% step 6 of the Paper II condensation (issue #2), 2026-12-05: says which goals this paper serves
+in \citet[hereafter Paper~I]{EdwardsPaperI}. %% step 6 of the Paper II condensation (issue #2), 2026-12-05: says which goals this paper serves
 Four hypotheses were set when the project was proposed: H1, that day infrared shows
 lava-flow margins under dust that Viking misses; H2, that fluvial channels have shallower gradients than volcanic ones
 and the two separate on gradient against thermal response; H3, that the multi-band composite gives more stable

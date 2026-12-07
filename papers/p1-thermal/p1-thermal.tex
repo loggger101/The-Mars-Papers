@@ -12,11 +12,13 @@
 \newcommand{\lAv}{\textit{lAv}}
 %% The companion paper of the pair: paper 1 (p1-thermal) is Paper I, paper 2 (p2-landforms) Paper II. Until the
 %% companion has a preprint to cite it is named this way; at submission make the name a citation (e.g. with
-%% \defcitealias and \citetalias). Each sentence that now points to it keeps, in a comment at the end of its line,
+%% \defcitealias and \citetalias). Done 2026-12-06: each is bib/references.bib's EdwardsPaperI/II/III, its first
+%% use in the body a full \citet with "hereafter", the rest \citetalias. Each sentence that now points to it keeps, in a comment at the end of its line,
 %% the report label it used to point to (docs/split-map.md).
-\newcommand{\paperI}{Paper~I}
-\newcommand{\paperII}{Paper~II}
-\newcommand{\paperIII}{Paper~III}   % p3-detectors, from 2026-12-05
+\defcitealias{EdwardsPaperI}{Paper~I}\defcitealias{EdwardsPaperII}{Paper~II}\defcitealias{EdwardsPaperIII}{Paper~III}   % 2026-12-06: the companions became citations
+\newcommand{\paperI}{\citetalias{EdwardsPaperI}}
+\newcommand{\paperII}{\citetalias{EdwardsPaperII}}
+\newcommand{\paperIII}{\citetalias{EdwardsPaperIII}}   % p3-detectors, from 2026-12-05
 \hyphenation{Volcanism}   % kept whole in the keyword line (KB §69.160)
 
 \shorttitle{THEMIS mosaics and thermal inertia}
@@ -89,7 +91,7 @@ the HRSC/MOLA elevation model on one grid over \pmsixty; their day--night contra
 thermal inertia at distances from 10~km tiles to the whole planet; the thermal bands are scored as features for three
 calibrated material labels; and the first hypothesis of the project, H1, that day infrared shows lava-flow margins
 under dust that Viking misses, is tested at Athabasca Valles. The landform maps made from the same stack, and the
-project's other hypotheses, are the subject of a companion paper, \paperII. Each test wrote its prediction and verdict
+project's other hypotheses, are the subject of a companion paper, \citet[hereafter Paper~II]{EdwardsPaperII}. Each test wrote its prediction and verdict
 rule into its script before it ran (Appendix~\ref{app:predictions}). %% KB §14.1, §47, §69.132; rewritten for this paper 2026-12-05 (the report's
 %% landform-mapping paragraph and its goals and hypotheses H2--H4 and Q1--Q6 went to Paper II)
 
@@ -560,7 +562,7 @@ none of them is thermal. The first is the geologic map: the channel floor lies i
 that unit's contacts or the margins traced on Context Camera images much above chance (day infrared separates 19.7\%
 of the profiles across the traced margins and Viking red 14.8\%, where chance is 10\%). The second is crater density
 from the catalogue, which puts \lAv\ lowest of the window's units, at 1,122 craters $\ge1$~km per $10^6$~km$^2$
-against 1,760 and 2,183; the closed-depression detector of \paperIII\ reverses that order by counting pits on flat
+against 1,760 and 2,183; the closed-depression detector of \citet[hereafter Paper~III]{EdwardsPaperIII} reverses that order by counting pits on flat
 lava, so the evidence of youth comes from the catalogue and not from the project's detector. The third is form: the
 window's channel candidates, routed on the elevation model in \paperIII, are shallow, a median of 1.4~m~km$^{-1}$
 against 10.2 at Ius Chasma, which is the setting of a lava plain and says nothing of what cut the channels. %% KB §42.2, §47.2, §51.1, §69.52

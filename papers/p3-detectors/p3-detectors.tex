@@ -12,11 +12,13 @@
 \newcommand{\lAv}{\textit{lAv}}
 %% The companion paper of the pair: paper 1 (p1-thermal) is Paper I, paper 2 (p2-landforms) Paper II. Until the
 %% companion has a preprint to cite it is named this way; at submission make the name a citation (e.g. with
-%% \defcitealias and \citetalias). Each sentence that now points to it keeps, in a comment at the end of its line,
+%% \defcitealias and \citetalias). Done 2026-12-06: each is bib/references.bib's EdwardsPaperI/II/III, its first
+%% use in the body a full \citet with "hereafter", the rest \citetalias. Each sentence that now points to it keeps, in a comment at the end of its line,
 %% the report label it used to point to (docs/split-map.md).
-\newcommand{\paperI}{Paper~I}
-\newcommand{\paperII}{Paper~II}
-\newcommand{\paperIII}{Paper~III}   % p3-detectors, from 2026-12-05
+\defcitealias{EdwardsPaperI}{Paper~I}\defcitealias{EdwardsPaperII}{Paper~II}\defcitealias{EdwardsPaperIII}{Paper~III}   % 2026-12-06: the companions became citations
+\newcommand{\paperI}{\citetalias{EdwardsPaperI}}
+\newcommand{\paperII}{\citetalias{EdwardsPaperII}}
+\newcommand{\paperIII}{\citetalias{EdwardsPaperIII}}   % p3-detectors, from 2026-12-05
 \hyphenation{Volcanism}   % kept whole in the keyword line (KB §69.160)
 
 \shorttitle{Craters and channels at $\pm60^{\circ}$}
@@ -73,7 +75,7 @@ where flow routed downhill on the filled surface gathers \citep{OCallaghan1984}.
 from dark basalt \citep{Ruff2002}, and the diurnal temperature contrast seen in thermal infrared follows thermal
 inertia \citep{Mellon2000, Putzig2007}, so both may add what the elevation model misses. The global mosaics that hold
 each of these quantities have been available for years \citep{Archinal2003, Edwards2011, Fergason2018}, but they come
-on three different coordinate frames; \paperII\ describes the one stack they were brought onto.
+on three different coordinate frames; \citet[hereafter Paper~II]{EdwardsPaperII} describes the one stack they were brought onto.
 
 Automated mapping of Mars has mostly taken one landform at a time. Crater detection has moved from handcrafted
 image features to convolutional neural networks \citep{DeLatte2019}, which find craters in lunar elevation models
@@ -87,7 +89,7 @@ had four goals: (1) one co-registered stack of Viking visible colour, THEMIS day
 topography on a single grid; (2) maps of the three landform families, first in a type area and then across the whole
 extent; (3) a test of whether the thermal infrared separates surfaces that visible light cannot; and (4) a score for
 every product against something it never saw. This paper serves goal (2) for craters and channels, and goal (4) for
-both; the landform maps of goal (2) are reported in \paperII\ and goal (3) in \paperI. Of the four hypotheses set when
+both; the landform maps of goal (2) are reported in \paperII\ and goal (3) in \citet[hereafter Paper~I]{EdwardsPaperI}. Of the four hypotheses set when
 the project was proposed, two are tested here: H2, that fluvial channels have shallower gradients than volcanic ones
 and the two separate on gradient against thermal response; and H4, that crater rims found from image gradients recover
 most of the 141 named craters larger than 100~km. Of the six narrower questions the plan that followed asked, Q1 to

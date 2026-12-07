@@ -26,7 +26,10 @@ subscription route, which has no publication charge. Requirements below are from
 Paper II's supplement goes as supplementary material, as its PDF (`upload/icarus/p2-supplement/p2-supplement.pdf`),
 since Elsevier asks that LaTeX not be uploaded as supplementary material; Paper II's pack already prints the
 supplement's numbers (Supplement S1, Table S1), so it does not need the supplement's files. Each companion still under review is cited as such; send the
-editor copies with the submission.
+editor copies with the submission. Since 2026-12-06 each paper cites its companions as `EdwardsPaperI`, `EdwardsPaperII`
+and `EdwardsPaperIII` in `bib/references.bib`, in full at the first mention ("Edwards (2026a, hereafter Paper II)")
+and as "Paper II" after it; the entries say "Submitted to Icarus", which is true only once the three are submitted
+together. Change the status, and the year if it changes, when a paper is accepted or published.
 
 ## Draft declarations (the author confirms or rewrites each before use)
 
