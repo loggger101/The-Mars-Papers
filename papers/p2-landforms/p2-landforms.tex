@@ -14,11 +14,13 @@
 \newcommand{\lAv}{\textit{lAv}}
 %% The companion paper of the pair: paper 1 (p1-thermal) is Paper I, paper 2 (p2-landforms) Paper II. Until the
 %% companion has a preprint to cite it is named this way; at submission make the name a citation (e.g. with
-%% \defcitealias and \citetalias). Each sentence that now points to it keeps, in a comment at the end of its line,
+%% \defcitealias and \citetalias). Done 2026-12-06: each is bib/references.bib's EdwardsPaperI/II/III, its first
+%% use in the body a full \citet with "hereafter", the rest \citetalias. Each sentence that now points to it keeps, in a comment at the end of its line,
 %% the report label it used to point to (docs/split-map.md).
-\newcommand{\paperI}{Paper~I}
-\newcommand{\paperII}{Paper~II}
-\newcommand{\paperIII}{Paper~III}   % p3-detectors, from 2026-12-05
+\defcitealias{EdwardsPaperI}{Paper~I}\defcitealias{EdwardsPaperII}{Paper~II}\defcitealias{EdwardsPaperIII}{Paper~III}   % 2026-12-06: the companions became citations
+\newcommand{\paperI}{\citetalias{EdwardsPaperI}}
+\newcommand{\paperII}{\citetalias{EdwardsPaperII}}
+\newcommand{\paperIII}{\citetalias{EdwardsPaperIII}}   % p3-detectors, from 2026-12-05
 \hyphenation{Volcanism}   % kept whole in the keyword line (KB §69.160)
 
 \shorttitle{Landforms of Mars at $\pm60^{\circ}$}
@@ -72,7 +74,7 @@ three different coordinate frames, and a usable stack of them is not a given. Wh
 lava, water and impact landforms was the question of the project behind this paper.
 
 Automated mapping of Mars has mostly taken one landform at a time, craters and valley networks above all, each with
-methods of its own \citep{DeLatte2019, Luo2009}; \paperIII\ sets the project's crater and channel detectors against
+methods of its own \citep{DeLatte2019, Luo2009}; \citet[hereafter Paper~III]{EdwardsPaperIII} sets the project's crater and channel detectors against
 them. %% 2026-12-06: the crater-detection (DeLatte, Silburt, Lee) and valley-network (Luo) sentences are Paper III's introduction; one clause and a pointer stay
 Landform classes have been
 mapped without labels, from topographic attributes \citep{Bue2006}, and with a convolutional network trained on
@@ -84,7 +86,7 @@ goals: (1) one co-registered stack of Viking visible colour, THEMIS day and nigh
 a single grid; (2) maps of the three landform families, first in a type area and then across the whole extent; (3) a
 test of whether the thermal infrared separates surfaces that visible light cannot; and (4) a score for every product
 against something it never saw. The crater and channel detectors of goal (2) are reported in \paperIII\ and goal (3)
-in \paperI. %% step 6 of the Paper II condensation (issue #2), 2026-12-05: says which goals this paper serves
+in \citet[hereafter Paper~I]{EdwardsPaperI}. %% step 6 of the Paper II condensation (issue #2), 2026-12-05: says which goals this paper serves
 Four hypotheses were set when the project was proposed: H1, that day infrared shows
 lava-flow margins under dust that Viking misses; H2, that fluvial channels have shallower gradients than volcanic ones
 and the two separate on gradient against thermal response; H3, that the multi-band composite gives more stable
@@ -101,14 +103,14 @@ ran. %% KB §14.1, §47, §51.1, §69.132
 \subsection{The source mosaics}
 
 Four global or near-global products were used (Table~\ref{tab:data}). The THEMIS mosaics \citep{Christensen2004,
-Edwards2011} are single-band 8-bit display products: the night mosaic's label gives a base of 0 and a multiplier of 1,
-with no scaling to radiance or temperature, and the two mosaics were stretched independently (2nd and 98th percentiles
-of 35 and 205~DN by day, 58 and 203~DN by night over Ius Chasma). Calibrated thermal inertia cannot be derived from
-them. Viking MDIM~2.1 has every one of its 4.25 billion pixels valid, but it is not calibrated albedo either: its
-images were high-pass filtered at about 50~km to remove regional albedo and normalised so that equal slopes show equal
-contrast, and the colour product is an older colourised mosaic blended over it \citep{Archinal2003, USGS2009Viking}. The Viking bands therefore carry
-topographic shading and local albedo under an uncalibrated colour, called Viking colour here. The HRSC/MOLA blend
-\citep{Smith2001, Jaumann2007, Fergason2018} is signed 16-bit metres on a geographic grid. %% KB §3, §24.1, §69.50 (W5)
+Edwards2011} are single-band 8-bit display products, stretched region by region with no scaling to radiance or
+temperature, so calibrated thermal inertia cannot be derived from them; \paperI\ gives their labels and stretches and
+measures how much inertia they keep. %% 2026-12-06: the label's base and multiplier and the Ius percentiles are Paper I's evidence and stay there
+Viking MDIM~2.1 is complete, with all 4.25 billion pixels valid, but its images were high-pass filtered at about
+50~km and normalised for equal contrast on equal slopes before an older colour mosaic was blended over them
+\citep{Archinal2003, USGS2009Viking}: its bands, called Viking colour here, hold topographic shading and local albedo,
+not calibrated albedo. The HRSC/MOLA blend \citep{Smith2001, Jaumann2007, Fergason2018} is signed 16-bit metres on a
+geographic grid. %% KB §3, §24.1, §69.50 (W5); 2026-12-06: the report's Viking sentences are Paper I's, whose argument uses them; the same facts in Paper II's own shorter words
 
 \begin{table*}[t]
 \centering
@@ -165,7 +167,7 @@ coordinates, centred on $0^{\circ}$E. \label{fig:locator}}
 \centering
 \includegraphics[width=\textwidth]{figures/pipeline.pdf}
 \caption{The processing chain. Four mosaics in three frames go onto one \pmsixty\ grid; terrain, the seven-band stack
-and the diurnal-contrast index are built on it, and closed depressions and channels are taken from the elevation model
+and the diurnal-contrast index of \paperI\ are built on it, and closed depressions and channels are taken from the elevation model
 as candidates for review by hand (\paperIII), beside 86 lava margins traced on CTX (\paperI). A support vector
 machine and a U-Net are
 trained on three rounds of labels (round 1: 512 hand-drawn in four classes; round 2: 971 in seven classes, proposed
@@ -473,14 +475,12 @@ $^{a}$The four-class map of Figure~\ref{fig:landforms}. $^{b}$Figure~\ref{fig:la
 \end{table}
 %% KB §55.3, §57, §66.8, §69.18, §69.24, §69.25, §69.81, §69.82
 
-Whether the thermal bands help this classification (test T1) is reported in full in \paperI, with its table and
-figures. They add 1.36 and 1.97 points of held-out accuracy to the support vector machine at 200 and 400~m, a gain
-resolved at both cells, and none by balanced accuracy, and in a maximum-likelihood ablation slope and relief alone
-(68.6\%) match all seven bands (67.0\%). Over the whole extent they decide more than their score suggests: without
-them 14.9\% of the four-class map changes class. Given 51~km of surroundings they carry more, 6.4 to 7.6 points for
-the U-Net (not resolved by block) and 8.0 for a support vector machine, but for the latter the point's map
-coordinates, given in their place, make up all of it: there the bands tell a classifier where a pixel lies rather
-than what it is made of.
+Whether the thermal bands help this classification (test T1) is \paperI's question and is reported there. In short,
+they add 1.36 and 1.97 points of held-out accuracy to the support vector machine at 200 and 400~m and none by
+balanced accuracy, slope and relief alone matching all seven bands; with 51~km of surroundings they carry more, but
+the point's map coordinates, given in their place, make that up: there the bands tell a classifier where a pixel
+lies rather than what it is made of.
+%% 2026-12-06: cut to its verdict; the ablation's 68.6 and 67.0%, the 14.9% of the map and the U-Net's 6.4 to 7.6 points are Paper I's
 %% KB §56.1, §69.18, §69.86, §69.99--§69.101, §69.106, §69.148; step 2 of the Paper II condensation (issue #2), 2026-12-05: test T1, Table tab:t1 and
 %% Figures fig:ablation and fig:thermalchange went to Paper I (Section sec:t1); this paragraph is new
 
@@ -786,7 +786,7 @@ visible, thermal and elevation data, and the thermal bands' share is measured ra
 %% step 1 of the Paper II condensation (issue #2), 2026-12-05: the crater (Silburt) and valley (Luo, Alemanno) comparisons went to Paper III
 %% step 2 of the Paper II condensation (issue #2), 2026-12-05: the thermal share's numbers went to Paper I
 
-\subsection{Limits}
+\subsection{Limits} \label{sec:limits}   % label added 2026-12-06 for the supplement's pointers
 
 The labels limit what the classification can show. The hand-drawn classes are landforms, and slope and relief alone
 predict them as well as the full stack; whether the thermal bands map materials needs material labels, and \paperI\

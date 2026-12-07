@@ -1,2 +1,6 @@
 # A number new on purpose, then the script or log it comes from (tools/check_numbers.py).
 06 the release tag data-2026-12-06 in the data statement: gh release view data-2026-12-06 -R loggger101/Mars_Terrestrial_GlobalMosaic_GIS-Data
+31 Supplement S2: predictions written for the runs behind the lead maps, its items counted (2026-12-06)
+20 Supplement S2: of those 31, held, its items counted (2026-12-06)
+38 Supplement S2: all its predictions, the 31 and Q6's 3 and T13's 4 (2026-12-06)
+25 Supplement S2: of those 38, held (2026-12-06)

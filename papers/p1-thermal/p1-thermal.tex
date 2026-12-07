@@ -12,11 +12,13 @@
 \newcommand{\lAv}{\textit{lAv}}
 %% The companion paper of the pair: paper 1 (p1-thermal) is Paper I, paper 2 (p2-landforms) Paper II. Until the
 %% companion has a preprint to cite it is named this way; at submission make the name a citation (e.g. with
-%% \defcitealias and \citetalias). Each sentence that now points to it keeps, in a comment at the end of its line,
+%% \defcitealias and \citetalias). Done 2026-12-06: each is bib/references.bib's EdwardsPaperI/II/III, its first
+%% use in the body a full \citet with "hereafter", the rest \citetalias. Each sentence that now points to it keeps, in a comment at the end of its line,
 %% the report label it used to point to (docs/split-map.md).
-\newcommand{\paperI}{Paper~I}
-\newcommand{\paperII}{Paper~II}
-\newcommand{\paperIII}{Paper~III}   % p3-detectors, from 2026-12-05
+\defcitealias{EdwardsPaperI}{Paper~I}\defcitealias{EdwardsPaperII}{Paper~II}\defcitealias{EdwardsPaperIII}{Paper~III}   % 2026-12-06: the companions became citations
+\newcommand{\paperI}{\citetalias{EdwardsPaperI}}
+\newcommand{\paperII}{\citetalias{EdwardsPaperII}}
+\newcommand{\paperIII}{\citetalias{EdwardsPaperIII}}   % p3-detectors, from 2026-12-05
 \hyphenation{Volcanism}   % kept whole in the keyword line (KB §69.160)
 
 \shorttitle{THEMIS mosaics and thermal inertia}
@@ -76,9 +78,10 @@ much of the answer comes from the thermal infrared? %% KB §14.4, §41
 Thermal infrared is the natural candidate. Rock and coarse debris hold heat through the night while dust cools
 quickly, so the diurnal temperature contrast follows thermal inertia, a property of particle size and induration
 \citep{Mellon2000, Fergason2006, Putzig2007}. Visible albedo also separates bright dust from dark basalt
-\citep{Ruff2002}, and topography carries the morphology of craters, channels and flow fronts. The global mosaics that
-hold each of these quantities have been available for years \citep{Archinal2003, Edwards2011, Fergason2018}, but
-they come on three different coordinate frames, and a usable stack of them is not a given.
+\citep{Ruff2002}, and topography carries the morphology of craters, channels and flow fronts. Each of the three is
+held in a global mosaic \citep{Archinal2003, Edwards2011, Fergason2018}.
+%% 2026-12-06: "...have been available for years, but they come on three different coordinate frames, and a usable stack
+%% of them is not a given" is Paper II's framing, whose subject the stack is; cut to the clause this paper needs
 
 The global THEMIS day and night mosaics, however, are display products: 8-bit images stretched region by region, with
 no scaling to radiance or temperature (Section~\ref{sec:data}). Whether they still carry the inertia contrast, and at
@@ -89,7 +92,7 @@ the HRSC/MOLA elevation model on one grid over \pmsixty; their day--night contra
 thermal inertia at distances from 10~km tiles to the whole planet; the thermal bands are scored as features for three
 calibrated material labels; and the first hypothesis of the project, H1, that day infrared shows lava-flow margins
 under dust that Viking misses, is tested at Athabasca Valles. The landform maps made from the same stack, and the
-project's other hypotheses, are the subject of a companion paper, \paperII. Each test wrote its prediction and verdict
+project's other hypotheses, are the subject of a companion paper, \citet[hereafter Paper~II]{EdwardsPaperII}. Each test wrote its prediction and verdict
 rule into its script before it ran (Appendix~\ref{app:predictions}). %% KB §14.1, §47, §69.132; rewritten for this paper 2026-12-05 (the report's
 %% landform-mapping paragraph and its goals and hypotheses H2--H4 and Q1--Q6 went to Paper II)
 
@@ -327,9 +330,14 @@ the index negative), red the opposite, grey none. Black outlines, the two type a
 
 \subsection{The thermal bands on landform labels} \label{sec:t1}
 
-\paperII\ classifies \pmsixty\ into landforms, four classes and then seven, with a support vector machine and a
-U-Net trained on hand-drawn polygons and scored on the same 14 held-out $15^{\circ}$ blocks; its maps and methods are
-given there. Test T1 asked whether the thermal bands improve that classification, and it was run on each kind of model.
+\paperII\ classifies \pmsixty\ into landforms with a support vector machine and a U-Net, scored on 14 whole
+$15^{\circ}$ blocks held out from training; its maps and methods are given there. Its first labels were 512 polygons
+drawn by hand in four classes, Crater, steep or windy hills, lava tube and Normal Ground (183 held out); a second set
+of 971 added volcanic edifice, apron and fluvial channel (237 held out); and a third set of 11,921, cut from those
+polygons or placed beside them by written rules (1,652 held out), trains its lead maps. Test T1 asked whether the
+thermal bands improve that classification, and it was run on each kind of model.
+%% 2026-12-06: the three label sets and their held-out polygons named, so that the 237 and 1,652 polygons and the
+%% classes below read without Paper II (KB §29.2, §31.3, §68.1--§68.4, §69.84)
 %% New paragraph, step 2 of the Paper II condensation (issue #2), 2026-12-05; the rest of this subsection, its table and its two figures moved from Paper II
 
 On single pixels it was measured twice, with the prediction of little or no gain written first.   %% 2026-12-06: was "Whether the thermal bands help (test T1) was measured twice", which repeated the sentence above
@@ -560,7 +568,7 @@ none of them is thermal. The first is the geologic map: the channel floor lies i
 that unit's contacts or the margins traced on Context Camera images much above chance (day infrared separates 19.7\%
 of the profiles across the traced margins and Viking red 14.8\%, where chance is 10\%). The second is crater density
 from the catalogue, which puts \lAv\ lowest of the window's units, at 1,122 craters $\ge1$~km per $10^6$~km$^2$
-against 1,760 and 2,183; the closed-depression detector of \paperIII\ reverses that order by counting pits on flat
+against 1,760 and 2,183; the closed-depression detector of \citet[hereafter Paper~III]{EdwardsPaperIII} reverses that order by counting pits on flat
 lava, so the evidence of youth comes from the catalogue and not from the project's detector. The third is form: the
 window's channel candidates, routed on the elevation model in \paperIII, are shallow, a median of 1.4~m~km$^{-1}$
 against 10.2 at Ius Chasma, which is the setting of a lava plain and says nothing of what cut the channels. %% KB §42.2, §47.2, §51.1, §69.52
@@ -646,9 +654,10 @@ supported, on the geologic map's contacts or on 1,476~km of margins traced on CT
 
 \section*{Data availability}
 
-The $\pm60^{\circ}$ landform maps, the type-area products, the candidate and label layers, the trained models, every
-build script and the project record are published at \citet{Edwards2026data}: the scripts, the record and the vector
-layers in the repository, the rasters and models as the files of its release \texttt{data-2026-12-06}; the code under
+The products behind this paper's results, among them the type-area products, the traced lava-flow margins and the
+four-class maps with and without the thermal bands, every build script and the project record are published at
+\citet{Edwards2026data}: the scripts, the record and the vector layers in the repository, the rasters as the files
+of its release \texttt{data-2026-12-06}; the code under
 the MIT licence and everything else under CC~BY~4.0. A script there regenerates every product and figure, and the
 repository lists the software and versions that each machine ran. The source mosaics, the elevation model, the
 geologic map, the thermal-inertia, albedo and dust-cover maps, the THEMIS inertia mosaic and the crater database are public from the sources cited in
@@ -673,8 +682,8 @@ reading the lava-flow margins (Section~\ref{sec:lava}); the author directed the 
 Each test of the material and landform labels and of where the thermal signal lies had its predictions, and where a choice
 hung on it a rule, written into its script before it ran; nothing was adjusted afterwards, and each prediction is
 reported held or not held whichever way it fell. The four groups, the last two from the landform tests of
-Section~\ref{sec:t1}, are copied unchanged from the project's list,
-which \paperII's supplement gives in full; T13, on \paperII's maps, is left to it. %% KB §69.133--§69.144; 2026-12-06: the T13 clause reworded;
+Section~\ref{sec:t1}, are copied unchanged from the project's list; its predictions for the landform maps
+themselves are given with \paperII. %% KB §69.133--§69.144; 2026-12-06: no longer "which Paper II's supplement gives in full", as the supplement now lists only Paper II's;
 %% the groups are the report's appendix verbatim (source/mars_global_mosaic.tex), added 2026-12-05
 %% 2026-12-06: T13 (four predictions, three held) cut; its result is Paper II's (the maps on the thermophysical units),
 %% so the group's counts went from twenty-two and eighteen to eighteen and fifteen

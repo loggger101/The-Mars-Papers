@@ -235,15 +235,19 @@
   title     = {Focal loss for dense object detection},
   booktitle = {Proceedings of the IEEE International Conference on Computer Vision (ICCV)},
   year      = 2017,
-  pages     = {2980--2988}
+  pages     = {2999--3007},
+  doi       = {10.1109/ICCV.2017.324}
 }
+% 2026-12-06: DOIs added to Lin2017 and He2016, each resolved at doi.org and matched to OpenAlex (title, authors,
+% pages); Lin2017's pages changed from the CVF open-access numbering (2980--2988) to the IEEE record's, which the DOI names
 
 @inproceedings{He2016,
   author    = {{He}, K. and {Zhang}, X. and {Ren}, S. and {Sun}, J.},
   title     = {Deep residual learning for image recognition},
   booktitle = {Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
   year      = 2016,
-  pages     = {770--778}
+  pages     = {770--778},
+  doi       = {10.1109/CVPR.2016.90}
 }
 
 @inproceedings{Ronneberger2015,
@@ -446,6 +450,34 @@
   title        = {Mars Global Mosaic: Mapping Lava Flows, Fluvial Channels, and Impact Craters in Visible and Infrared (maps, data, models and scripts), release data-2026-12-06},
   publisher    = {GitHub},
   url          = {https://github.com/loggger101/Mars_Terrestrial_GlobalMosaic_GIS-Data},
+  year         = 2026
+}
+
+% The three companion papers, cited as Paper I, II and III through \defcitealias (2026-12-06). Entry type misc because AAS's
+% style prints no article titles, and three bare "Edwards 2026, Icarus" lines could not be told apart; AAS's style
+% prints `publisher` and Elsevier's `note`, so both carry the status. Keep the titles equal to the papers' \title,
+% and the status true: change it when a paper is accepted or published.
+@misc{EdwardsPaperI,
+  author       = {{Edwards}, L.~M.},
+  title        = {The {THEMIS} Global Mosaics of {Mars} Hold Thermal Inertia Only as Local Contrast},
+  publisher    = {submitted to Icarus},
+  note         = {Submitted to Icarus},
+  year         = 2026
+}
+
+@misc{EdwardsPaperII,
+  author       = {{Edwards}, L.~M.},
+  title        = {Landform Maps of {Mars} at $\pm60^{\circ}$ from a Co-registered Visible, Thermal-Infrared and Elevation Stack, Scored on Unseen Blocks, a Geography Baseline and a Probability Sample},
+  publisher    = {submitted to Icarus},
+  note         = {Submitted to Icarus},
+  year         = 2026
+}
+
+@misc{EdwardsPaperIII,
+  author       = {{Edwards}, L.~M.},
+  title        = {An Elevation Model Finds Half of {Mars's} Craters and Few of Its Valleys: Closed Depressions, Image-Gradient Rims and Routed Channels at $\pm60^{\circ}$},
+  publisher    = {submitted to Icarus},
+  note         = {Submitted to Icarus},
   year         = 2026
 }
 
